@@ -569,7 +569,7 @@
 
   // ---------------------------------------------------------------- projects
   const PROJECTS = [
-    ...CITY_PROJECTS,
+    BORDERS,
     {
       id: 'metals',
       group: 'Earth observation and supply chains',
@@ -758,7 +758,7 @@
         };
       },
     },
-    BORDERS,
+    ...CITY_PROJECTS,
     {
       id: 'nola',
       group: 'Housing and demography',

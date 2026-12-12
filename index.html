@@ -62,30 +62,20 @@ a { color: #555; }
   .menu-wrap { width: min(calc(50vw + 360px), 1400px); }
 }
 
-/* :) — a photo that pops up and drifts around the window */
+/* :) — a photo that bounces slowly around the window, as on jackself.com */
 .smile-photo {
   position: fixed;
   left: 0;
   top: 0;
   z-index: 10;
-  width: 240px;
+  width: 250px;
   height: auto;
-  cursor: pointer;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, .25);
   will-change: transform;
 }
 .smile-photo[hidden] { display: none; }
-.smile-photo.pop { animation: smile-pop .35s cubic-bezier(.2, 1.4, .4, 1); }
-@keyframes smile-pop {
-  from { scale: .2; opacity: 0; }
-  to   { scale: 1; opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .smile-photo.pop { animation: none; }
-}
 
 @media (max-width: 640px) {
-  .smile-photo { width: 150px; }
+  .smile-photo { width: 180px; }
   .menu-wrap { flex-direction: column; gap: 0; }
   .film { width: 100%; }
 }
@@ -118,12 +108,15 @@ a { color: #555; }
 
 <script>
 (function () {
-  // :) pops the photo up and lets it drift around the window, bouncing off the
-  // edges. Click it, click :) again or press Escape to put it away.
+  // :) shows the photo bouncing slowly around the window, the way jackself.com
+  // does it: a random start, a diagonal path at 1 or 2 px per 30 ms on each
+  // axis, and no pause under the mouse. Click :) again, click the photo or
+  // press Escape to put it away.
   var toggle = document.getElementById("smile-toggle");
   var photo = document.getElementById("smile");
   var still = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var x = 0, y = 0, vx = 0, vy = 0, frame = null, last = 0, paused = false;
+  var x = 0, y = 0, vx = 0, vy = 0, frame = null, last = 0;
+  var STEP = 1000 / 30; // px per 30 ms, as px per second
 
   toggle.setAttribute("role", "button");
 
@@ -135,13 +128,11 @@ a { color: #555; }
   function step(t) {
     var dt = Math.min(50, t - (last || t)) / 1000;
     last = t;
-    if (!paused) {
-      var b = bounds();
-      x += vx * dt; y += vy * dt;
-      if (x < 0) { x = 0; vx = Math.abs(vx); } else if (x > b.w) { x = Math.max(0, b.w); vx = -Math.abs(vx); }
-      if (y < 0) { y = 0; vy = Math.abs(vy); } else if (y > b.h) { y = Math.max(0, b.h); vy = -Math.abs(vy); }
-      place();
-    }
+    var b = bounds();
+    x += vx * dt; y += vy * dt;
+    if (x < 0) { x = 0; vx = Math.abs(vx); } else if (x > b.w) { x = Math.max(0, b.w); vx = -Math.abs(vx); }
+    if (y < 0) { y = 0; vy = Math.abs(vy); } else if (y > b.h) { y = Math.max(0, b.h); vy = -Math.abs(vy); }
+    place();
     frame = requestAnimationFrame(step);
   }
 
@@ -151,19 +142,15 @@ a { color: #555; }
     cancelAnimationFrame(frame); frame = null; last = 0;
     if (!open) return;
     var b = bounds();
-    // start from the middle of the window and head off at a random angle
-    x = Math.max(0, b.w / 2); y = Math.max(0, b.h / 2);
-    var speed = 110, a = Math.random() * 2 * Math.PI;
-    vx = speed * Math.cos(a); vy = speed * Math.sin(a);
+    var pick = function () { return (Math.random() < 0.5 ? 1 : 2) * STEP * (Math.random() < 0.5 ? -1 : 1); };
+    x = Math.random() * Math.max(0, b.w); y = Math.random() * Math.max(0, b.h);
+    vx = pick(); vy = pick();
     place();
-    photo.classList.remove("pop"); void photo.offsetWidth; photo.classList.add("pop");
     if (!still.matches) frame = requestAnimationFrame(step);
   }
 
   toggle.addEventListener("click", function (e) { e.preventDefault(); setOpen(photo.hidden); });
   photo.addEventListener("click", function () { setOpen(false); toggle.focus(); });
-  photo.addEventListener("mouseenter", function () { paused = true; });
-  photo.addEventListener("mouseleave", function () { paused = false; });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !photo.hidden) { setOpen(false); toggle.focus(); }
   });

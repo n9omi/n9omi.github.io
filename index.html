@@ -62,7 +62,30 @@ a { color: #555; }
   .menu-wrap { width: min(calc(50vw + 360px), 1400px); }
 }
 
+/* :) — a photo that pops up and drifts around the window */
+.smile-photo {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 10;
+  width: 240px;
+  height: auto;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .25);
+  will-change: transform;
+}
+.smile-photo[hidden] { display: none; }
+.smile-photo.pop { animation: smile-pop .35s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes smile-pop {
+  from { scale: .2; opacity: 0; }
+  to   { scale: 1; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .smile-photo.pop { animation: none; }
+}
+
 @media (max-width: 640px) {
+  .smile-photo { width: 150px; }
   .menu-wrap { flex-direction: column; gap: 0; }
   .film { width: 100%; }
 }
@@ -79,6 +102,7 @@ a { color: #555; }
     <p><a href="/workersHLB/">Workers Hotline Bling</a></p>
     <p><a href="https://github.com/n9omi">GitHub</a></p>
     <p><a id="film-toggle" href="https://www.flickr.com/photos/kuruntang/albums/72177720323354601" aria-controls="film" aria-expanded="false">35mm</a></p>
+    <p><a id="smile-toggle" href="/img/smile.jpg" aria-controls="smile" aria-expanded="false">:)</a></p>
   </nav>
   <section id="film" class="film" aria-label="35mm photographs" hidden>
     <p class="film-more">
@@ -90,7 +114,61 @@ a { color: #555; }
   </section>
 </div>
 
+<img id="smile" class="smile-photo" src="/img/smile.jpg" alt="Naomi Luna-Tinga" width="600" height="514" hidden>
+
 <script>
+(function () {
+  // :) pops the photo up and lets it drift around the window, bouncing off the
+  // edges. Click it, click :) again or press Escape to put it away.
+  var toggle = document.getElementById("smile-toggle");
+  var photo = document.getElementById("smile");
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var x = 0, y = 0, vx = 0, vy = 0, frame = null, last = 0, paused = false;
+
+  toggle.setAttribute("role", "button");
+
+  function bounds() {
+    return { w: window.innerWidth - photo.offsetWidth, h: window.innerHeight - photo.offsetHeight };
+  }
+  function place() { photo.style.transform = "translate(" + x + "px, " + y + "px)"; }
+
+  function step(t) {
+    var dt = Math.min(50, t - (last || t)) / 1000;
+    last = t;
+    if (!paused) {
+      var b = bounds();
+      x += vx * dt; y += vy * dt;
+      if (x < 0) { x = 0; vx = Math.abs(vx); } else if (x > b.w) { x = Math.max(0, b.w); vx = -Math.abs(vx); }
+      if (y < 0) { y = 0; vy = Math.abs(vy); } else if (y > b.h) { y = Math.max(0, b.h); vy = -Math.abs(vy); }
+      place();
+    }
+    frame = requestAnimationFrame(step);
+  }
+
+  function setOpen(open) {
+    photo.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    cancelAnimationFrame(frame); frame = null; last = 0;
+    if (!open) return;
+    var b = bounds();
+    // start from the middle of the window and head off at a random angle
+    x = Math.max(0, b.w / 2); y = Math.max(0, b.h / 2);
+    var speed = 110, a = Math.random() * 2 * Math.PI;
+    vx = speed * Math.cos(a); vy = speed * Math.sin(a);
+    place();
+    photo.classList.remove("pop"); void photo.offsetWidth; photo.classList.add("pop");
+    if (!still.matches) frame = requestAnimationFrame(step);
+  }
+
+  toggle.addEventListener("click", function (e) { e.preventDefault(); setOpen(photo.hidden); });
+  photo.addEventListener("click", function () { setOpen(false); toggle.focus(); });
+  photo.addEventListener("mouseenter", function () { paused = true; });
+  photo.addEventListener("mouseleave", function () { paused = false; });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !photo.hidden) { setOpen(false); toggle.focus(); }
+  });
+})();
+
 (function () {
   // Photos come from film/shuffle.json, a snapshot of the "Shuffle" album on
   // Flickr. Run film/fetch_album.py to refresh it.

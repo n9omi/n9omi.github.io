@@ -31,6 +31,8 @@ ALBUM_ID = "72177720323354601"     # the "Shuffle" album
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shuffle.json")
 
 ALBUM_URL = f"https://www.flickr.com/photos/{USER}/albums/{ALBUM_ID}"
+# Flickr sizes to keep, by long side: n 320, z 640, c 800, l 1024. n and z are required.
+SIZES = ["n", "z", "c", "l"]
 UA = "Mozilla/5.0 (compatible; n9omi.github.io album snapshot)"
 
 # Scanner and camera file names make poor alt text.
@@ -61,7 +63,7 @@ def via_api(key):
         q = urllib.parse.urlencode({
             "method": "flickr.photosets.getPhotos", "api_key": key,
             "photoset_id": ALBUM_ID, "user_id": USER_NSID,
-            "extras": "url_n,url_z", "per_page": 500, "page": page,
+            "extras": ",".join(f"url_{k}" for k in SIZES), "per_page": 500, "page": page,
             "format": "json", "nojsoncallback": 1,
         })
         data = json.loads(get("https://api.flickr.com/services/rest/?" + q))
@@ -72,12 +74,11 @@ def via_api(key):
         for p in ps["photo"]:
             if not p.get("url_n") or not p.get("url_z"):
                 continue
-            photos.append({
-                "page": photo_page(p["id"]),
-                "alt": alt_text(p.get("title")),
-                "n": [p["url_n"], int(p["width_n"]), int(p["height_n"])],
-                "z": [p["url_z"], int(p["width_z"]), int(p["height_z"])],
-            })
+            photo = {"page": photo_page(p["id"]), "alt": alt_text(p.get("title"))}
+            for k in SIZES:
+                if p.get(f"url_{k}"):
+                    photo[k] = [p[f"url_{k}"], int(p[f"width_{k}"]), int(p[f"height_{k}"])]
+            photos.append(photo)
         page += 1
     return photos, int(ps["total"])
 
@@ -121,11 +122,14 @@ def via_pages():
         models = []
         photo_models(data, models)
         for p in models:
-            n, z = size(p, "n"), size(p, "z")
-            if p["id"] in seen or not n or not z:
+            if p["id"] in seen or not size(p, "n") or not size(p, "z"):
                 continue
             seen.add(p["id"])
-            photos.append({"page": photo_page(p["id"]), "alt": alt_text(p.get("title")), "n": n, "z": z})
+            photo = {"page": photo_page(p["id"]), "alt": alt_text(p.get("title"))}
+            for k in SIZES:
+                if size(p, k):
+                    photo[k] = size(p, k)
+            photos.append(photo)
     return photos, total
 
 

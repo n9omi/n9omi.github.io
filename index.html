@@ -54,7 +54,13 @@ a { color: #555; }
   background: #eee;
 }
 .film-status { color: #777; margin: 0; }
-.film-more { margin: 4px 0 0; font-size: 14px; }
+.film-more { margin: 0 0 10px; font-size: 14px; }
+
+/* On wide screens the photos run past the 800px text column, out to 40px from
+   the window's right edge (capped), so each of the two columns gets big. */
+@media (min-width: 900px) {
+  .menu-wrap { width: min(calc(50vw + 360px), 1400px); }
+}
 
 @media (max-width: 640px) {
   .menu-wrap { flex-direction: column; gap: 0; }
@@ -75,12 +81,12 @@ a { color: #555; }
     <p><a id="film-toggle" href="https://www.flickr.com/photos/kuruntang/albums/72177720323354601" aria-controls="film" aria-expanded="false">35mm</a></p>
   </nav>
   <section id="film" class="film" aria-label="35mm photographs" hidden>
-    <div class="film-grid"></div>
-    <p class="film-status">Loading…</p>
     <p class="film-more">
       <a href="#" id="film-shuffle" role="button">Shuffle</a> ·
       <a href="https://www.flickr.com/photos/kuruntang/albums/72177720323354601">See the album on Flickr</a>
     </p>
+    <p class="film-status">Loading…</p>
+    <div class="film-grid"></div>
   </section>
 </div>
 
@@ -141,8 +147,10 @@ a { color: #555; }
       a.rel = "noopener";
       var img = document.createElement("img");
       img.src = p.n[0];
-      img.srcset = p.n[0] + " " + p.n[1] + "w, " + p.z[0] + " " + p.z[1] + "w";
-      img.sizes = "(max-width: 640px) 47vw, 300px";
+      img.srcset = ["n", "z", "c", "l"].filter(function (k) { return p[k]; })
+        .map(function (k) { return p[k][0] + " " + p[k][1] + "w"; }).join(", ");
+      // matches the column width set in the CSS above
+      img.sizes = "(max-width: 640px) 47vw, (min-width: 2160px) 600px, (min-width: 900px) calc(25vw + 77px), 340px";
       img.width = p.n[1];
       img.height = p.n[2];
       img.loading = "lazy";

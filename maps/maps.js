@@ -307,7 +307,7 @@
             { name: 'Stormwater 2050: over 1 ft deep', layer: zone(swd, '#1b7f6a', 0.65), on: false, swatch: 'rgba(27,127,106,.75)' },
           ],
           annotations: [
-            { ll: [40.612, -73.83], html: '<b>Jamaica Bay</b> today’s 1% floodplain' },
+            { ll: [40.612, -73.83], html: '<span class="water">Jamaica Bay</span>, ringed by today’s 1% floodplain' },
             { ll: [40.578, -73.99], html: '<b>Coney Island</b>', dir: 'left' },
           ],
           panel: `<label class="filter"><input type="checkbox" data-f="bld" checked> Only lots with buildings</label><div class="summary">${summary()}</div>`,

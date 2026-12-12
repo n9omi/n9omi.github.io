@@ -54,6 +54,7 @@ a { color: #555; }
   background: #eee;
 }
 .film-status { color: #777; margin: 0; }
+.contact p:first-child { margin-top: 0; }
 .film-more { margin: 0 0 10px; font-size: 14px; }
 
 /* On wide screens the photos run past the 800px text column, out to 40px from
@@ -94,6 +95,7 @@ a { color: #555; }
     <p><a href="https://github.com/n9omi">GitHub</a></p>
     <p><a id="film-toggle" href="https://www.flickr.com/photos/kuruntang/albums/72177720323354601" aria-controls="film" aria-expanded="false">35mm</a></p>
     <p><a id="smile-toggle" href="/img/smile.jpg" aria-controls="smile" aria-expanded="false">:)</a></p>
+    <p><a id="contact-toggle" href="mailto:ngtinga@gmail.com" aria-controls="contact" aria-expanded="false">Contact</a></p>
   </nav>
   <section id="film" class="film" aria-label="35mm photographs" hidden>
     <p class="film-more">
@@ -103,15 +105,39 @@ a { color: #555; }
     <p class="film-status">Loading…</p>
     <div class="film-grid"></div>
   </section>
+  <section id="contact" class="film contact" aria-label="Contact" hidden>
+    <p><a href="mailto:ngtinga@gmail.com">Email</a></p>
+    <p><a href="https://www.linkedin.com/in/naomitinga/">LinkedIn</a></p>
+  </section>
 </div>
-
-<h2>Contact</h2>
-<p><a href="mailto:ngtinga@gmail.com">Email</a></p>
-<p><a href="https://www.linkedin.com/in/naomitinga/">LinkedIn</a></p>
 
 <img id="smile" class="smile-photo" src="/img/smile.jpg" alt="Naomi Luna-Tinga" width="600" height="514" hidden>
 
 <script>
+// 35mm and Contact open in the same spot beside the menu; opening one closes the other.
+function closeOther(id) {
+  var panel = document.getElementById(id);
+  if (!panel || panel.hidden) return;
+  panel.hidden = true;
+  document.querySelector('[aria-controls="' + id + '"]').setAttribute("aria-expanded", "false");
+}
+
+(function () {
+  // Contact opens a short panel with email and LinkedIn, like 35mm.
+  var toggle = document.getElementById("contact-toggle");
+  var panel = document.getElementById("contact");
+  toggle.setAttribute("role", "button");
+  function setOpen(open) {
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) closeOther("film");
+  }
+  toggle.addEventListener("click", function (e) { e.preventDefault(); setOpen(panel.hidden); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !panel.hidden) { setOpen(false); toggle.focus(); }
+  });
+})();
+
 (function () {
   // :) shows the photo bouncing slowly around the window, the way jackself.com
   // does it: a random start, a diagonal path at 1 or 2 px per 30 ms on each
@@ -178,6 +204,7 @@ a { color: #555; }
   function setOpen(open) {
     panel.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
+    if (open) closeOther("contact");
     if (open && photos === null) { photos = []; load(); }
   }
 

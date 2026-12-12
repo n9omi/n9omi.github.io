@@ -35,19 +35,21 @@
   let propsPromise = null;
   const loadProps = () => (propsPromise ||= load('city/properties.json').then(({ fields, rows }) =>
     rows.map((r) => Object.fromEntries(fields.map((f, i) => [f, r[i]])))));
-  const CAP = [['Under 25 MW available (constrained)', '#c0392b'], ['25 to 50 MW', '#e8a33d'], ['50 to 100 MW', '#efd27c'], ['Over 100 MW', '#a8d29b']];
+  // ColorBrewer OrRd (sequential, colour-blind safe): the tighter the network, the darker
+  const CAP = [['Under 25 MW', '#d7301f'], ['25 to 50 MW', '#fc8d59'], ['50 to 100 MW', '#fdcc8a'], ['Over 100 MW', '#fef0d9']];
   const CAP_TEXT = ['under 25 MW available (constrained)', '25 to 50 MW available', '50 to 100 MW available', 'over 100 MW available'];
   const CAP_IDX = { '0-24.99': 0, '25-49.99': 1, '50-99.99': 2, '> 100': 3 };
   const FLOOD = [
     ['No mapped flood exposure', '#b4bcc1'],
-    ['In today’s 1% annual-chance floodplain', '#0b4f9c'],
-    ['In today’s 0.2% annual-chance floodplain', '#5aa0dc'],
-    ['Inside the 2080s 100-year floodplain', '#7b5ea7'],
-    ['Stormwater flooding in a moderate storm (2050)', '#139a8f'],
-    ['Stormwater flooding only in an extreme storm (2080)', '#93cfc4'],
+    ['In today’s 1% annual-chance floodplain', '#08519c'],
+    ['In today’s 0.2% annual-chance floodplain', '#6baed6'],
+    ['Inside the 2080s 100-year floodplain', '#756bb1'],
+    ['Stormwater flooding in a moderate storm (2050)', '#1b9e77'],
+    ['Stormwater flooding only in an extreme storm (2080)', '#99d8c9'],
   ];
   const FLOOD_SHORT = ['None mapped', 'Today’s 1% floodplain', 'Today’s 0.2% floodplain', '2080s 100-year floodplain', 'Stormwater, moderate storm 2050', 'Stormwater, extreme storm 2080'];
-  const ptStyle = (fill, r = 4.5, o = {}) => ({ pane: 'pts', radius: r, color: '#fff', weight: 1, fillColor: fill, fillOpacity: 0.95, ...o });
+  // points keep their base radius in _r so the map can scale them with zoom
+  const ptStyle = (fill, r = 4.5, o = {}) => ({ pane: 'pts', radius: r, _r: r, color: '#fff', weight: 0.8, fillColor: fill, fillOpacity: 0.9, ...o });
 
   function propPopup(p, extra = []) {
     return popup(p.name || p.address || `Lot ${p.bbl}`, [
@@ -60,20 +62,34 @@
     p.network ? `Con Ed network: ${esc(p.network)}, ${CAP_TEXT[p.cap] || 'no capacity range given'}` : 'Not in a mapped Con Ed network',
     `Lot ${nf(p.lot)} sq ft${p.roof ? `, roofs ${nf(p.roof)} sq ft` : ''}`,
   ];
-  function bars(rows, total) {
-    return `<ul class="bars">${rows.map(([label, n, color]) => `
-      <li><span class="bar-label"><i style="background:${color}"></i>${esc(label)}</span><span class="bar-n">${nf(n)} <span class="muted">${pct(n, total)}</span></span>
-      <span class="bar"><span style="width:${total ? (100 * n) / total : 0}%;background:${color}"></span></span></li>`).join('')}</ul>`;
+  // the chart is also the legend and the filter: each row toggles its category on the map
+  function filterBars(rows, total, hidden) {
+    return `<ul class="bars" role="list">${rows.map(([key, label, n, color]) => {
+      const on = !hidden.has(key);
+      return `<li><button type="button" class="bar-row${on ? '' : ' off'}" data-cat="${key}" aria-pressed="${on}">
+        <span class="bar-label"><i style="background:${color}"></i>${esc(label)}</span>
+        <span class="bar-n">${nf(n)}<span class="muted">${pct(n, total)}</span></span>
+        <span class="bar" aria-hidden="true"><span style="width:${total ? (100 * n) / total : 0}%;background:${color}"></span></span></button></li>`;
+    }).join('')}</ul>`;
+  }
+  function plainBars(rows, total) {
+    return `<ul class="bars static-bars" role="list">${rows.map(([label, n, color]) => `
+      <li><span class="bar-label"><i style="background:${color}"></i>${esc(label)}</span><span class="bar-n">${nf(n)}<span class="muted">${pct(n, total)}</span></span>
+      <span class="bar" aria-hidden="true"><span style="width:${total ? (100 * n) / total : 0}%;background:${color}"></span></span></li>`).join('')}</ul>`;
   }
   const countBy = (list, key) => Object.entries(list.reduce((m, p) => ((m[p[key]] = (m[p[key]] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]);
+  const NYC_VIEW = [[40.915, -74.255], [40.495, -73.70]];
+  const toggleHidden = (set, key) => (set.has(key) ? set.delete(key) : set.add(key));
 
   const CITY_PROJECTS = [
     {
       id: 'coned',
       group: CITY,
-      color: '#c0392b',
+      color: '#d7301f',
       title: 'Con Ed constrained areas and city property',
-      where: '22 constrained grid networks and 13,080 city-owned lots',
+      headline: 'Six in ten city-owned lots sit where Con Ed’s grid is tight',
+      dek: '7,920 of the City’s 13,080 lots are inside Con Edison networks with less than 25 MW of estimated capacity to spare. 1,207 of them have room for a battery and are in a disadvantaged community.',
+      where: '22 constrained grid networks, 13,080 city-owned lots',
       year: '2026',
       basemap: 'map',
       facts: [['Made with', 'Python (GeoPandas), Leaflet'], ['Data', 'Con Edison network capacity (September 2026), City Owned and Leased Property (April 2026), PLUTO 26v3, NYS Disadvantaged Communities (2023)'], ['Year', '2026']],
@@ -84,69 +100,83 @@
       async layers() {
         const [props, nets, dac] = await Promise.all([loadProps(), load('city/coned_networks.geojson'), load('city/dac.geojson')]);
         const netLayer = L.geoJSON(nets, {
-          style: (f) => { const c = CAP[CAP_IDX[f.properties.CapacityRange]]; return { color: c ? c[1] : '#999', weight: 1.2, fillColor: c ? c[1] : '#ccc', fillOpacity: CAP_IDX[f.properties.CapacityRange] === 0 ? 0.32 : 0.14 }; },
-          onEachFeature: (f, l) => l.bindTooltip(f.properties.NETWORK, { sticky: true }).bindPopup(popup(`${f.properties.NETWORK} network`, [
+          style: (f) => { const i = CAP_IDX[f.properties.CapacityRange]; const c = CAP[i]; return { color: c ? c[1] : '#999', weight: i === 0 ? 1.4 : 0.8, fillColor: c ? c[1] : '#ccc', fillOpacity: i === 0 ? 0.38 : 0.3 }; },
+          onEachFeature: (f, l) => l.bindTooltip(`${esc(f.properties.NETWORK)}: ${esc(f.properties.CapacityRange || 'n/a')} MW available`, { sticky: true }).bindPopup(popup(`${f.properties.NETWORK} network`, [
             `<span class="muted">${esc(f.properties.BOROUGH)}</span>`, `Estimated available capacity: ${esc(f.properties.CapacityRange || 'not given')} MW`, `As of ${esc(f.properties.as_of)}`])),
         });
-        const dacLayer = L.geoJSON(dac, { style: { color: '#68b2eb', weight: 0, fillColor: '#68b2eb', fillOpacity: 0.28 }, interactive: false });
-        const CATS = [['Room for storage and in a disadvantaged community', '#8c1d18'], ['In a disadvantaged community only', '#e8892e'], ['Room for storage only', '#2f6db5'], ['Neither', '#9aa3a8']];
+        const dacLayer = L.geoJSON(dac, { style: { color: '#5b4a9b', weight: 1, fillColor: '#5b4a9b', fillOpacity: 0.1 }, interactive: false });
+        // Okabe-Ito based categories, legible over the OrRd networks
+        const CATS = [['Room for a battery, disadvantaged community', '#0b2e59'], ['Disadvantaged community only', '#56b4e9'], ['Room for a battery only', '#cc79a7'], ['Neither', '#a7afb3']];
         const cat = (p) => (p.storage && p.dac ? 0 : p.dac ? 1 : p.storage ? 2 : 3);
         const inLayer = L.featureGroup(), outLayer = L.featureGroup();
-        const filt = { bld: false };
+        const filt = { bld: false }, hidden = new Set();
         const draw = () => {
           inLayer.clearLayers(); outLayer.clearLayers();
-          props.forEach((p) => {
+          props.slice().sort((a, b) => cat(b) - cat(a)).forEach((p) => {
             if (filt.bld && !p.bld) return;
             if (p.cap === 0) {
-              L.circleMarker([p.lat, p.lon], ptStyle(CATS[cat(p)][1], 4.5))
+              const c = cat(p);
+              if (hidden.has(String(c))) return;
+              L.circleMarker([p.lat, p.lon], ptStyle(CATS[c][1], c === 3 ? 3 : 4))
                 .bindPopup(() => propPopup(p, [...lotFacts(p), `Unbuilt area about ${nf(p.open)} sq ft${p.storage ? '' : ' (screened out)'}`, p.dac ? 'In a disadvantaged community' : 'Not in a disadvantaged community'])).addTo(inLayer);
             } else {
-              L.circleMarker([p.lat, p.lon], ptStyle('#7d878c', 2.5, { weight: 0, fillOpacity: 0.55 })).bindPopup(() => propPopup(p, lotFacts(p))).addTo(outLayer);
+              L.circleMarker([p.lat, p.lon], ptStyle('#6f797e', 2.2, { weight: 0, fillOpacity: 0.5 })).bindPopup(() => propPopup(p, lotFacts(p))).addTo(outLayer);
             }
           });
+          rescale();
         };
         draw();
         const summary = () => {
           const list = props.filter((p) => p.cap === 0 && (!filt.bld || p.bld));
           const counts = [0, 0, 0, 0]; list.forEach((p) => counts[cat(p)]++);
-          const nets = countBy(list, 'network');
-          const boros = countBy(list, 'boro');
-          return `<p class="lead-stat"><strong>${nf(list.length)}</strong> city-owned ${filt.bld ? 'lots with buildings' : 'lots'} sit in ${nets.length} of the 22 constrained networks.</p>
-            ${bars(CATS.map(([l, c], i) => [l, counts[i], c]), list.length)}
-            <h3>Networks with the most city lots</h3>
-            <ol class="ranked">${nets.slice(0, 6).map(([n, c]) => `<li><span>${esc(n)}</span><span>${nf(c)}</span></li>`).join('')}</ol>
-            <h3>By borough</h3>
-            <ol class="ranked plain">${boros.map(([n, c]) => `<li><span>${esc(n)}</span><span>${nf(c)}</span></li>`).join('')}</ol>`;
+          const netsC = countBy(list, 'network');
+          return `<p class="lead-stat"><strong>${nf(list.length)}</strong> city-owned ${filt.bld ? 'lots with buildings' : 'lots'} in ${netsC.length} of the 22 constrained networks</p>
+            ${filterBars(CATS.map(([l, c], i) => [String(i), l, counts[i], c]), list.length, hidden)}
+            <p class="hint">Select a row to hide or show it on the map.</p>
+            <details class="more"><summary>Networks and boroughs</summary>
+              <h3>Networks with the most city lots</h3>
+              <ol class="ranked">${netsC.slice(0, 6).map(([n, c]) => `<li><span>${esc(n)}</span><span>${nf(c)}</span></li>`).join('')}</ol>
+              <h3>By borough</h3>
+              <ol class="ranked">${countBy(list, 'boro').map(([n, c]) => `<li><span>${esc(n)}</span><span>${nf(c)}</span></li>`).join('')}</ol>
+            </details>`;
         };
+        // annotate the three networks holding the most city lots
+        const top = countBy(props.filter((p) => p.cap === 0), 'network').slice(0, 3);
+        const annotations = top.map(([n, c]) => {
+          const f = nets.features.find((x) => x.properties.NETWORK === n);
+          return f && { ll: L.geoJSON(f).getBounds().getCenter(), html: `<b>${esc(n)}</b> ${nf(c)} city lots` };
+        }).filter(Boolean);
         return {
           layers: [
-            { name: 'City lots in constrained networks', layer: inLayer, on: true },
-            { name: 'Other city lots', layer: outLayer, on: false },
-            { name: 'Con Ed networks by available capacity', layer: netLayer, on: true },
-            { name: 'Disadvantaged communities', layer: dacLayer, on: false },
+            { name: 'City lots in constrained networks', layer: inLayer, on: true, listed: false, scale: true },
+            { name: 'Con Ed networks, by capacity left', layer: netLayer, on: true, ramp: CAP },
+            { name: 'Other city lots', layer: outLayer, on: false, swatch: '#6f797e', dot: true, scale: true },
+            { name: 'Disadvantaged communities (NYS, 2023)', layer: dacLayer, on: false, swatch: 'rgba(91,74,155,.18)', border: '#5b4a9b' },
           ],
-          key: CAP.map(([t, c]) => `<li><i style="background:${c}66;border:1.5px solid ${c}"></i>${t}</li>`).join('') +
-            CATS.map(([t, c]) => `<li><i class="dot" style="background:${c}"></i>${t}</li>`).join('') +
-            '<li><i style="background:#68b2eb66"></i>Disadvantaged community (NYS, 2023)</li>',
+          annotations,
           panel: `<label class="filter"><input type="checkbox" data-f="bld"> Only lots with buildings</label><div class="summary">${summary()}</div>`,
           wire(el) {
-            el.querySelector('[data-f="bld"]').addEventListener('change', (e) => { filt.bld = e.target.checked; draw(); el.querySelector('.summary').innerHTML = summary(); });
+            const refresh = () => { draw(); el.querySelector('.summary').innerHTML = summary(); };
+            el.querySelector('[data-f="bld"]').addEventListener('change', (e) => { filt.bld = e.target.checked; refresh(); });
+            el.addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; toggleHidden(hidden, b.dataset.cat); refresh(); el.querySelector(`[data-cat="${b.dataset.cat}"]`).focus(); });
           },
-          view: [[40.92, -74.26], [40.49, -73.70]],
+          view: NYC_VIEW,
         };
       },
     },
     {
       id: 'suitability',
       group: CITY,
-      color: '#2d7d4a',
+      color: '#31a354',
       title: 'Capital-project site suitability',
+      headline: 'Solar and storage point to the Bronx; electrification points to Brooklyn',
+      dek: 'With the default weights, half of the 200 best sites for solar and storage are in the Bronx, and two-thirds of the best sites for electrification are in Brooklyn. Change the weights to test it.',
       where: '3,422 city-owned buildings scored on grid, flood, size and equity',
       year: '2026',
       basemap: 'map',
       facts: [['Made with', 'Python (GeoPandas), Leaflet'], ['Data', 'Con Edison network capacity, City Owned and Leased Property, PLUTO, building footprints, FEMA and DEP flood maps, NYS Disadvantaged Communities'], ['Year', '2026']],
-      body: `<p>A public-data version of the siting screen I use at DCAS to rank capital projects. Every city-owned building inside a Con Edison network gets a score from four factors. Pick the kind of project and set how much each factor counts; the map and the shortlist update as you go.</p>`,
-      note: 'Grid fit uses Con Edison’s network capacity ranges. Electrification adds load, so it favours networks with room to spare; solar and storage relieve the grid, so they favour constrained networks.',
+      body: `<p>A public-data version of the siting screen I use at DCAS to rank capital projects. Every city-owned building inside a Con Edison network gets a score from four factors. Buildings leased to private tenants are left out.</p>`,
+      note: 'Grid fit uses Con Edison’s network capacity ranges. Electrification adds load, so it favours networks with room to spare; solar and storage relieve the grid, so they favour constrained networks. Size is roof area for solar and floor area for electrification.',
       links: [[CITY_BUILD, 'Analysis code on GitHub']],
       async dots() { const o = await load('city/overview.json'); return o.suit.map(([la, lo, t]) => ({ ll: [la, lo], label: t || 'Top-scoring site' })); },
       async layers() {
@@ -156,19 +186,14 @@
         const roofPct = rankPct('roof'), bsfPct = rankPct('bsf');
         cand.forEach((p) => { p._roof = roofPct(p.roof); p._bsf = bsfPct(p.bsf); });
         const FSAFE = { 0: 1, 5: 0.8, 4: 0.6, 3: 0.5, 2: 0.3, 1: 0 };
-        const RAMP = ['#f2e9c9', '#b9d7a8', '#6bb37f', '#2d7d4a', '#0f4a2c'];
+        const RAMP = ['#ffffcc', '#c2e699', '#78c679', '#31a354', '#006837']; // ColorBrewer YlGn
         const st = { mode: 'solar', w: { grid: 2, flood: 2, size: 1, dac: 1 } };
         const FACTORS = [['grid', 'Grid fit'], ['flood', 'Flood safety'], ['size', 'Size'], ['dac', 'Disadvantaged community']];
-        const comps = (p) => ({
-          grid: st.mode === 'elec' ? p.cap / 3 : 1 - p.cap / 3,
-          flood: FSAFE[p.flood],
-          size: st.mode === 'elec' ? p._bsf : p._roof,
-          dac: p.dac,
-        });
+        const comps = (p) => ({ grid: st.mode === 'elec' ? p.cap / 3 : 1 - p.cap / 3, flood: FSAFE[p.flood], size: st.mode === 'elec' ? p._bsf : p._roof, dac: p.dac });
         const score = (p) => { const c = comps(p), W = st.w; const tw = W.grid + W.flood + W.size + W.dac; return tw ? (100 * (W.grid * c.grid + W.flood * c.flood + W.size * c.size + W.dac * c.dac)) / tw : 0; };
-        const group = L.featureGroup();
+        const group = L.featureGroup(), ranks = L.layerGroup();
         cand.forEach((p) => {
-          p._m = L.circleMarker([p.lat, p.lon], ptStyle(RAMP[0], 4)).bindPopup(() => {
+          p._m = L.circleMarker([p.lat, p.lon], ptStyle(RAMP[0], 3.5, { color: '#5d6b5d', weight: 0.4 })).bindPopup(() => {
             const c = comps(p);
             return propPopup(p, [`<strong>Score ${Math.round(p._s)} of 100</strong>`,
               `Grid fit ${Math.round(100 * c.grid)}, flood safety ${Math.round(100 * c.flood)}, size ${Math.round(100 * c.size)}, disadvantaged community ${c.dac ? 'yes' : 'no'}`,
@@ -180,27 +205,34 @@
           cand.forEach((p) => { p._s = score(p); });
           cand.slice().sort((a, b) => a._s - b._s).forEach((p, i, arr) => {
             const k = Math.min(4, Math.floor((5 * i) / arr.length));
-            p._m.setStyle({ fillColor: RAMP[k] }).setRadius(2.5 + k * 0.9);
+            p._m.options._r = 2.2 + k * 0.7;
+            p._m.setStyle({ fillColor: RAMP[k] });
             if (k >= 3) p._m.bringToFront();
           });
-          if (!el) return;
+          rescale();
           const top = cand.slice().sort((a, b) => b._s - a._s).slice(0, 10);
-          el.querySelector('.shortlist').innerHTML = top.map((p, i) => `<li><button type="button" data-i="${cand.indexOf(p)}"><span>${esc(p.name || p.address)}<span class="muted">${esc(p.network)}, ${esc(p.boro)}</span></span><span class="score">${Math.round(p._s)}</span></button></li>`).join('');
-          el.querySelectorAll('.shortlist button').forEach((b) => b.addEventListener('click', () => {
-            const p = cand[+b.dataset.i];
-            map.flyTo([p.lat, p.lon], 16, { duration: reduceMotion ? 0 : 1 }); map.once('moveend', () => p._m.openPopup());
-          }));
+          ranks.clearLayers();
+          top.slice(0, 3).forEach((p, i) => L.marker([p.lat, p.lon], { pane: 'pts', keyboard: false, interactive: false,
+            icon: L.divIcon({ className: 'rank-pin', html: `<span>${i + 1}</span>`, iconSize: [22, 22] }) }).addTo(ranks));
+          if (!el) return;
+          el.querySelector('.shortlist').innerHTML = top.map((p) => `<li><button type="button" data-i="${cand.indexOf(p)}"><span>${esc(p.name || p.address)}<span class="muted">${esc(p.network)}, ${esc(p.boro)}</span></span><span class="score">${Math.round(p._s)}</span></button></li>`).join('');
           FACTORS.forEach(([k]) => { el.querySelector(`[data-out="${k}"]`).textContent = st.w[k]; });
+          const boros = countBy(cand.slice().sort((a, b) => b._s - a._s).slice(0, 200), 'boro');
+          el.querySelector('.top-boro').innerHTML = `<strong>${pct(boros[0][1], 200)}</strong> of the 200 best sites are in ${boros[0][0] === 'Bronx' ? 'the Bronx' : esc(boros[0][0])}`;
         };
         update();
         return {
-          layers: [{ name: 'City-owned buildings, coloured by score', layer: group, on: true }],
-          key: ['Bottom fifth', 'Second fifth', 'Middle fifth', 'Fourth fifth', 'Top fifth'].map((t, i) => `<li><i class="dot" style="background:${RAMP[i]}"></i>${t} of scores</li>`).join(''),
+          layers: [
+            { name: 'City-owned buildings, by score', layer: group, on: true, listed: false, scale: true },
+            { name: 'Top three sites', layer: ranks, on: true, listed: false },
+          ],
           panel: `<div class="seg" role="radiogroup" aria-label="Project type">
               <button type="button" role="radio" aria-checked="true" data-mode="solar">Solar and storage</button>
               <button type="button" role="radio" aria-checked="false" data-mode="elec">Electrification</button></div>
+            <p class="lead-stat top-boro" aria-live="polite"></p>
             <div class="sliders">${FACTORS.map(([k, t]) => `<label><span>${t}</span><input type="range" min="0" max="3" step="1" value="${st.w[k]}" data-w="${k}"><output data-out="${k}">${st.w[k]}</output></label>`).join('')}</div>
-            <p class="where">${nf(cand.length)} city-owned buildings scored, leaving out those leased to private tenants. Weights run from 0 (ignore) to 3.</p>
+            <p class="hint">Weights run from 0 (ignore) to 3. Colour shows each building’s rank, in fifths.</p>
+            <ul class="ramp-key" aria-label="Score rank">${RAMP.map((c, i) => `<li><i style="background:${c}"></i>${['Bottom', '', '', '', 'Top'][i]}</li>`).join('')}</ul>
             <h3>Top ten sites</h3><ol class="shortlist"></ol>`,
           wire(node) {
             el = node;
@@ -210,17 +242,24 @@
               update();
             }));
             node.querySelectorAll('[data-w]').forEach((s) => s.addEventListener('input', () => { st.w[s.dataset.w] = +s.value; update(); }));
+            node.querySelector('.shortlist').addEventListener('click', (e) => {
+              const b = e.target.closest('button[data-i]'); if (!b) return;
+              const p = cand[+b.dataset.i];
+              map.flyTo([p.lat, p.lon], 16, { duration: reduceMotion ? 0 : 1 }); map.once('moveend', () => p._m.openPopup());
+            });
             update();
           },
-          view: [[40.92, -74.26], [40.49, -73.70]],
+          view: NYC_VIEW,
         };
       },
     },
     {
       id: 'flood',
       group: CITY,
-      color: '#0b4f9c',
+      color: '#08519c',
       title: 'Flood exposure of city property',
+      headline: 'Four in ten city buildings face some mapped flood risk',
+      dek: '1,629 of the 3,828 city-owned lots with buildings touch a coastal or stormwater flood zone. 795 are already inside today’s 1% annual-chance floodplain.',
       where: 'Coastal and stormwater flood maps against 13,080 city-owned lots',
       year: '2026',
       basemap: 'map',
@@ -234,16 +273,16 @@
           load('city/flood_slr2080.geojson'), load('city/flood_storm2050_nuisance.geojson'), load('city/flood_storm2050_deep.geojson')]);
         const zone = (g, fill, op, o = {}) => L.geoJSON(g, { interactive: false, style: { color: fill, weight: 0, fillColor: fill, fillOpacity: op, ...o } });
         const pts = L.featureGroup();
-        const filt = { bld: true };
+        const filt = { bld: true }, hidden = new Set();
+        const ORDER = { 0: 0, 5: 1, 4: 2, 3: 3, 2: 4, 1: 5 };
         const draw = () => {
           pts.clearLayers();
-          const ORDER = { 0: 0, 5: 1, 4: 2, 3: 3, 2: 4, 1: 5 };
           props.slice().sort((a, b) => ORDER[a.flood] - ORDER[b.flood]).forEach((p) => {
-            if (filt.bld && !p.bld) return;
-            const c = FLOOD[p.flood][1];
-            L.circleMarker([p.lat, p.lon], ptStyle(c, p.flood ? 4.5 : 3, p.flood ? {} : { weight: 0, fillOpacity: 0.6 }))
+            if ((filt.bld && !p.bld) || hidden.has(String(p.flood))) return;
+            L.circleMarker([p.lat, p.lon], ptStyle(FLOOD[p.flood][1], p.flood ? 4 : 2.6, p.flood ? {} : { weight: 0, fillOpacity: 0.55 }))
               .bindPopup(() => propPopup(p, [`<strong>${FLOOD[p.flood][0]}</strong>`, p.sw50 && p.flood !== 4 ? 'Also floods from stormwater in a moderate storm (2050)' : '', ...lotFacts(p)])).addTo(pts);
           });
+          rescale();
         };
         draw();
         const summary = () => {
@@ -251,39 +290,49 @@
           const c = [0, 0, 0, 0, 0, 0]; list.forEach((p) => c[p.flood]++);
           const exposed = list.length - c[0];
           const ag = countBy(list.filter((p) => p.flood === 1), 'agency');
-          return `<p class="lead-stat"><strong>${nf(exposed)}</strong> of ${nf(list.length)} city-owned ${filt.bld ? 'lots with buildings' : 'lots'} (${pct(exposed, list.length)}) have some mapped flood exposure.</p>
-            ${bars([1, 2, 3, 4, 5, 0].map((i) => [FLOOD[i][0], c[i], FLOOD[i][1]]), list.length)}
-            <h3>Agencies with the most lots in today’s 1% floodplain</h3>
-            <ol class="ranked">${ag.slice(0, 6).map(([n, k]) => `<li><span>${esc(n)}</span><span>${nf(k)}</span></li>`).join('')}</ol>`;
+          return `<p class="lead-stat"><strong>${nf(exposed)}</strong> of ${nf(list.length)} ${filt.bld ? 'lots with buildings' : 'city-owned lots'} exposed (${pct(exposed, list.length)})</p>
+            ${filterBars([1, 2, 3, 4, 5, 0].map((i) => [String(i), FLOOD[i][0], c[i], FLOOD[i][1]]), list.length, hidden)}
+            <p class="hint">Select a row to hide or show it on the map.</p>
+            <details class="more"><summary>Agencies in today’s 1% floodplain</summary>
+              <ol class="ranked">${ag.slice(0, 8).map(([n, k]) => `<li><span>${esc(n)}</span><span>${nf(k)}</span></li>`).join('')}</ol>
+            </details>`;
         };
         return {
           layers: [
-            { name: 'City-owned lots by flood exposure', layer: pts, on: true },
-            { name: 'Today’s 1% annual-chance floodplain', layer: zone(pf1, '#0b4f9c', 0.28), on: true },
-            { name: 'Today’s 0.2% annual-chance floodplain', layer: zone(pf02, '#5aa0dc', 0.22), on: true },
-            { name: '2080s 100-year floodplain', layer: zone(slr, '#7b5ea7', 0.08, { weight: 1.2, color: '#7b5ea7', dashArray: '3 3' }), on: false },
-            { name: 'Stormwater, moderate storm 2050: 4 in to 1 ft', layer: zone(swn, '#4fc0b0', 0.45), on: false },
-            { name: 'Stormwater, moderate storm 2050: over 1 ft', layer: zone(swd, '#0d7f75', 0.6), on: false },
+            { name: 'City-owned lots by flood exposure', layer: pts, on: true, listed: false, scale: true },
+            { name: 'Today’s 1% annual-chance floodplain', layer: zone(pf1, '#08519c', 0.24), on: true, swatch: 'rgba(8,81,156,.3)' },
+            { name: 'Today’s 0.2% annual-chance floodplain', layer: zone(pf02, '#6baed6', 0.24), on: true, swatch: 'rgba(107,174,214,.4)' },
+            { name: '2080s 100-year floodplain', layer: zone(slr, '#756bb1', 0.06, { weight: 1.2, color: '#756bb1', dashArray: '3 3' }), on: false, swatch: 'rgba(117,107,177,.12)', border: '#756bb1', dashed: true },
+            { name: 'Stormwater 2050: 4 in to 1 ft deep', layer: zone(swn, '#66c2a4', 0.5), on: false, swatch: 'rgba(102,194,164,.6)' },
+            { name: 'Stormwater 2050: over 1 ft deep', layer: zone(swd, '#1b7f6a', 0.65), on: false, swatch: 'rgba(27,127,106,.75)' },
           ],
-          key: FLOOD.map(([t, c], i) => `<li><i class="dot" style="background:${c}"></i>${i ? t : 'No mapped exposure'}</li>`).join(''),
+          annotations: [
+            { ll: [40.612, -73.83], html: '<b>Jamaica Bay</b> today’s 1% floodplain' },
+            { ll: [40.578, -73.99], html: '<b>Coney Island</b>', dir: 'left' },
+          ],
           panel: `<label class="filter"><input type="checkbox" data-f="bld" checked> Only lots with buildings</label><div class="summary">${summary()}</div>`,
           wire(el) {
-            el.querySelector('[data-f="bld"]').addEventListener('change', (e) => { filt.bld = e.target.checked; draw(); el.querySelector('.summary').innerHTML = summary(); });
+            const refresh = () => { draw(); el.querySelector('.summary').innerHTML = summary(); };
+            el.querySelector('[data-f="bld"]').addEventListener('change', (e) => { filt.bld = e.target.checked; refresh(); });
+            el.addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; toggleHidden(hidden, b.dataset.cat); refresh(); el.querySelector(`[data-cat="${b.dataset.cat}"]`).focus(); });
           },
-          view: [[40.92, -74.26], [40.49, -73.70]],
+          view: NYC_VIEW,
         };
       },
     },
     {
       id: 'solar',
       group: CITY,
-      color: '#d49a00',
+      color: '#e6a700',
       title: 'Solar suitability of city property',
+      headline: 'About 1,355 city rooftops could carry 64 MW of solar',
+      dek: 'The Comptroller’s count of city-owned parcels holds up. The City’s share of land comes out at 20 to 23%, not 14%, and only one city lot in ten has a roof big enough for solar.',
       where: 'Checks the Comptroller’s July 2026 report against public data',
       year: '2026',
       basemap: 'map',
       facts: [['Made with', 'Python (GeoPandas), Leaflet'], ['Data', 'City Owned and Leased Property (April 2026), PLUTO 26v3, NYC building footprints, Borough Boundaries'], ['Year', '2026']],
       body: `<p>The Comptroller’s report <em>Meeting New York City’s Energy Demand Challenge</em> says the City owns about 14,900 parcels covering roughly 14% of the city. This map recounts that from public data, then narrows city-owned lots down to rooftops big enough for solar and to parking and unused lots that could take canopies or batteries.</p>`,
+      note: 'The solar estimate assumes half of each roof is usable at about 10 W per sq ft of panel. It ignores shading, roof condition and structure, so treat it as a ceiling for a first screen.',
       links: [[CITY_BUILD, 'Analysis code on GitHub'], ['https://comptroller.nyc.gov/reports/meeting-new-york-citys-energy-demand-challenge/', 'The Comptroller’s report']],
       async dots() { const o = await load('city/overview.json'); return o.solar.map(([la, lo, t]) => ({ ll: [la, lo], label: t })); },
       async layers() {
@@ -291,41 +340,37 @@
         const roofs = L.featureGroup(), canopy = L.featureGroup(), rest = L.featureGroup();
         props.slice().sort((a, b) => b.kw - a.kw).forEach((p) => {
           if (p.roofc) {
-            L.circleMarker([p.lat, p.lon], ptStyle('#e0a100', Math.max(3, Math.min(14, Math.sqrt(p.kw) / 1.6)), { color: '#7a5600', weight: 0.8 }))
+            L.circleMarker([p.lat, p.lon], ptStyle('#e6a700', Math.max(2.5, Math.min(13, Math.sqrt(p.kw) / 1.7)), { color: '#7a5600', weight: 0.7, fillOpacity: 0.85 }))
               .bindPopup(() => propPopup(p, [`<strong>About ${nf(p.kw)} kW of rooftop solar</strong>`, `Roof area ${nf(p.roof)} sq ft`, ...lotFacts(p).slice(0, 1)])).addTo(roofs);
           } else if (p.canopy) {
-            L.circleMarker([p.lat, p.lon], ptStyle('#2f6db5', 5)).bindPopup(() => propPopup(p, [`<strong>${p.parking ? 'Parking lot' : 'Unused lot'} for canopies or storage</strong>`, `Lot ${nf(p.lot)} sq ft (${(p.lot / 43560).toFixed(1)} acres)`, ...lotFacts(p).slice(0, 1)])).addTo(canopy);
+            L.circleMarker([p.lat, p.lon], ptStyle('#3b6fb6', 4)).bindPopup(() => propPopup(p, [`<strong>${p.parking ? 'Parking lot' : 'Unused lot'} for canopies or storage</strong>`, `Lot ${nf(p.lot)} sq ft (${(p.lot / 43560).toFixed(1)} acres)`, ...lotFacts(p).slice(0, 1)])).addTo(canopy);
           } else {
-            L.circleMarker([p.lat, p.lon], ptStyle('#8f989d', 2.2, { weight: 0, fillOpacity: 0.5 })).bindPopup(() => propPopup(p, lotFacts(p))).addTo(rest);
+            L.circleMarker([p.lat, p.lon], ptStyle('#8f989d', 2, { weight: 0, fillOpacity: 0.45 })).bindPopup(() => propPopup(p, lotFacts(p))).addTo(rest);
           }
         });
         const S = s.solar;
         const sqmi = (sqft) => (sqft / 27878400).toFixed(1);
-        const funnel = [
-          ['City-owned tax lots', S.lots, '#6f7a80'],
-          ['With at least one building', S.with_building, '#a58a3a'],
-          ['Roof area of 2,500 sq ft or more', S.roof_ok, '#c99a1c'],
-          ['Not a landmark or in a historic district', S.rooftop_candidates, '#e0a100'],
-        ];
+        const big = [];
+        props.filter((p) => p.roofc).sort((a, b) => b.kw - a.kw).forEach((p) => {
+          if (big.length < 3 && big.every((q) => Math.hypot(q.lat - p.lat, (q.lon - p.lon) * 0.76) > 0.05)) big.push(p);
+        });
         return {
           layers: [
-            { name: 'Rooftop solar candidates (sized by estimated kW)', layer: roofs, on: true },
-            { name: 'Parking and unused lots for canopies or storage', layer: canopy, on: true },
-            { name: 'Other city-owned lots', layer: rest, on: false },
+            { name: 'Rooftop candidates, sized by estimated kW', layer: roofs, on: true, swatch: '#e6a700', border: '#7a5600', dot: true, scale: true },
+            { name: 'Parking and unused lots for canopies or storage', layer: canopy, on: true, swatch: '#3b6fb6', dot: true, scale: true },
+            { name: 'Other city-owned lots', layer: rest, on: false, swatch: '#8f989d', dot: true, scale: true },
           ],
-          key: '<li><i class="dot" style="background:#e0a100;border:1px solid #7a5600"></i>Rooftop candidate</li><li><i class="dot" style="background:#2f6db5"></i>Canopy or storage candidate</li><li><i class="dot" style="background:#8f989d"></i>Other city-owned lot</li>',
-          panel: `<h3>Checking the report</h3>
-            <table class="check"><thead><tr><th></th><th>Report</th><th>Public data</th></tr></thead><tbody>
-              <tr><th scope="row">City-owned parcels</th><td>About 14,900</td><td>${nf(s.colp_records_city_owned)} COLP records, on ${nf(s.city_owned_lots)} distinct tax lots</td></tr>
-              <tr><th scope="row">Share of the city</th><td>About 14%</td><td>${s.city_owned_share_of_land_pct}% of land area by lot area (${sqmi(s.city_owned_lotarea_sqft)} sq mi); ${s.city_owned_share_of_land_ex_airports_pct}% without JFK and LaGuardia</td></tr>
+          annotations: big.map((p) => ({ ll: [p.lat, p.lon], html: `<b>${esc(p.name || p.address)}</b> about ${nf(Math.round(p.kw / 10) * 10)} kW` })),
+          panel: `<h3>From city lots to solar roofs</h3>
+            ${plainBars([['City-owned tax lots', S.lots, '#6f7a80'], ['With at least one building', S.with_building, '#a58a3a'], ['Roof of 2,500 sq ft or more', S.roof_ok, '#c99a1c'], ['Not a landmark or in a historic district', S.rooftop_candidates, '#e6a700']], S.lots)}
+            <p class="lead-stat"><strong>${S.rooftop_mw} MW</strong> on ${(S.rooftop_roof_sqft / 1e6).toFixed(1)} million sq ft of roof, plus <strong>${nf(S.canopy_candidates)}</strong> parking or unused lots (${nf(S.canopy_acres)} acres) for canopies or batteries</p>
+            <h3>Checking the report</h3>
+            <table class="check"><thead><tr><th scope="col"><span class="sr-only">Measure</span></th><th scope="col">Report</th><th scope="col">Public data</th></tr></thead><tbody>
+              <tr><th scope="row">City-owned parcels</th><td>About 14,900</td><td>${nf(s.colp_records_city_owned)} records on ${nf(s.city_owned_lots)} tax lots</td></tr>
+              <tr><th scope="row">Share of the city</th><td>About 14%</td><td>${s.city_owned_share_of_land_pct}% of land area (${sqmi(s.city_owned_lotarea_sqft)} sq mi), ${s.city_owned_share_of_land_ex_airports_pct}% without JFK and LaGuardia</td></tr>
             </tbody></table>
-            <p class="where">The parcel count matches COLP’s city-owned records, but several records can share one lot. Lot area includes underwater land on some waterfront lots, so the area share is an upper bound.</p>
-            <h3>From city lots to solar sites</h3>
-            ${bars(funnel.map(([l, n, c]) => [l, n, c]), S.lots)}
-            <p class="lead-stat"><strong>${nf(S.rooftop_candidates)}</strong> rooftops with ${(S.rooftop_roof_sqft / 1e6).toFixed(1)} million sq ft of roof, roughly <strong>${S.rooftop_mw} MW</strong> of solar.</p>
-            <p class="lead-stat"><strong>${nf(S.canopy_candidates)}</strong> parking or unused lots of 10,000 sq ft or more outside parkland, covering ${nf(S.canopy_acres)} acres, for canopies or batteries.</p>
-            <p class="where">The solar estimate assumes half of each roof is usable at about 10 W per sq ft of panel. It ignores shading, roof condition and structure, so treat it as a ceiling for a first screen.</p>`,
-          view: [[40.92, -74.26], [40.49, -73.70]],
+            <p class="hint">Several records can share one lot, and some waterfront lots include land under water, so the area share is an upper bound.</p>`,
+          view: NYC_VIEW,
         };
       },
     },
@@ -590,8 +635,50 @@
       maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
     }),
   };
-  const map = L.map('map', { worldCopyJump: true, zoomSnap: 0.25, minZoom: 1, preferCanvas: true }).setView([20, 0], 2);
+  const mobile = window.matchMedia('(max-width: 820px)').matches;
+  const map = L.map('map', { worldCopyJump: true, zoomSnap: 0.25, minZoom: 1, preferCanvas: true, attributionControl: false }).setView([20, 0], 2);
   map.createPane('pts').style.zIndex = 450;
+  if (new URLSearchParams(location.search).has('thumb')) window.__map = map; // used only to render index thumbnails
+  map.createPane('annot').style.zIndex = 460;
+  L.control.attribution({ position: mobile ? 'topright' : 'bottomright', prefix: '<a href="https://leafletjs.com">Leaflet</a>' }).addTo(map);
+  L.control.scale({ imperial: true, metric: false, maxWidth: 110, position: mobile ? 'topright' : 'bottomleft' }).addTo(map);
+  // basemap switch lives on the map, where people look for it
+  const BasemapControl = L.Control.extend({
+    options: { position: 'topright' },
+    onAdd() { const el = document.querySelector('.basemap'); L.DomEvent.disableClickPropagation(el); return el; },
+  });
+  new BasemapControl().addTo(map);
+
+  // points scale with zoom so the citywide view isn't a carpet of dots
+  const zoomFactor = (z) => Math.max(0.55, Math.min(1.9, 0.72 + (z - 10) * 0.26));
+  function rescale() {
+    const f = zoomFactor(map.getZoom());
+    state.layers.forEach((l) => {
+      if (l.scale && map.hasLayer(l.layer)) l.layer.eachLayer((m) => { if (m.options._r) m.setRadius(m.options._r * f); });
+    });
+  }
+  map.on('zoomend', () => { rescale(); syncAnnotations(); syncOverview(); });
+
+  // direct annotations: the few places the reader should look first
+  let annot = null, annotList = [];
+  function showAnnotations(list, bounds) {
+    if (annot) map.removeLayer(annot);
+    annotList = list || [];
+    // labels on the right-hand third of the view point left, so they stay on screen
+    if (bounds) annotList.forEach((a) => { if (!a.dir) a.dir = L.latLng(a.ll).lng > bounds.getWest() + 0.62 * (bounds.getEast() - bounds.getWest()) ? 'left' : 'right'; });
+    annot = L.layerGroup(annotList.flatMap((a) => [
+      L.circleMarker(a.ll, { pane: 'annot', radius: 11, color: '#16202a', weight: 1.3, fill: false, interactive: false }),
+      L.tooltip({ permanent: true, interactive: false, direction: a.dir || 'right', offset: [a.dir === 'left' ? -13 : 13, 0], className: 'annot' })
+        .setLatLng(a.ll).setContent(a.html),
+    ]));
+    syncAnnotations();
+  }
+  function syncAnnotations() {
+    if (!annot) return;
+    const show = annotList.length && map.getZoom() <= 13.5;
+    if (show && !map.hasLayer(annot)) annot.addTo(map);
+    if (!show && map.hasLayer(annot)) map.removeLayer(annot);
+  }
   let basemap = null, userPickedBasemap = false;
   function setBasemap(name) {
     if (basemap === name) return;
@@ -605,7 +692,10 @@
   document.querySelectorAll('[data-basemap]').forEach((b) => b.addEventListener('click', () => { userPickedBasemap = true; setBasemap(b.dataset.basemap); }));
 
   const move = (target, opts = {}) => {
-    const pad = { padding: [40, 40], maxZoom: 13, ...opts };
+    // on phones the bottom sheet covers the lower part of the map, so fit above it
+    const pad = mobile ? { paddingTopLeft: [16, 56], paddingBottomRight: [16, Math.round(window.innerHeight * 0.46)], maxZoom: 13, ...opts }
+      : { padding: [40, 40], maxZoom: 13, ...opts };
+    if (opts.padding && mobile) delete pad.padding;
     if (target instanceof L.LatLngBounds || Array.isArray(target)) {
       reduceMotion ? map.fitBounds(target, pad) : map.flyToBounds(target, { ...pad, duration: 1.1 });
     }
@@ -624,13 +714,30 @@
         .on('mouseout', () => highlightEntry(p.id, false))
         .addTo(overview));
     });
-    if (!state.project) map.fitBounds(overview.getBounds(), { padding: [30, 30], maxZoom: 3 });
+    // at world scale the New York maps sit on one spot, so show them as one labelled marker
+    const nycIds = new Set();
+    Object.entries(dotsByProject).forEach(([pid, ms]) => ms.forEach((m) => { if (NYC_BOX.contains(m.getLatLng())) { nycDots.push(m); nycIds.add(pid); } }));
+    nycMarker = L.marker(NYC_BOX.getCenter(), { keyboard: false, icon: L.divIcon({ className: 'nyc-pin', html: `<span>${nycIds.size}</span>`, iconSize: [28, 28] }) })
+      .bindTooltip(`New York City, ${nycIds.size} maps`, { permanent: true, direction: 'right', offset: [14, 0], className: 'annot' })
+      .on('click', () => map.flyToBounds(NYC_VIEW, { duration: reduceMotion ? 0 : 1 }));
+    nycMarker._ids = nycIds;
+    if (!state.project) move(overview.getBounds(), { padding: [30, 30], maxZoom: 3 });
+    syncOverview();
+  }
+  const NYC_BOX = L.latLngBounds([[40.45, -74.3], [40.95, -73.65]]);
+  let nycMarker = null; const nycDots = [];
+  function syncOverview() {
+    if (!nycMarker) return;
+    const inOverview = !state.project, far = map.getZoom() < 8;
+    nycDots.forEach((m) => { if (inOverview && !far) overview.addLayer(m); else overview.removeLayer(m); });
+    if (inOverview && far) nycMarker.addTo(map); else map.removeLayer(nycMarker);
   }
   function highlightEntry(id, on) {
     const el = document.querySelector(`.entry[data-id="${id}"]`);
     if (el) el.classList.toggle('hover', on);
   }
   function emphasise(id) {
+    if (nycMarker && nycMarker._icon) nycMarker._icon.classList.toggle('dim', !!id && !nycMarker._ids.has(id));
     Object.entries(dotsByProject).forEach(([pid, ms]) => ms.forEach((m) => {
       m.setStyle({ fillOpacity: !id || pid === id ? 1 : 0.25, opacity: !id || pid === id ? 1 : 0.25 });
       if (id && pid === id) m.bringToFront();
@@ -642,11 +749,13 @@
     const groups = [...new Set(PROJECTS.map((p) => p.group))];
     $('#index').innerHTML = groups.map((g) => `<h2>${esc(g)}</h2><ul>` + PROJECTS.filter((p) => p.group === g).map((p) => `
       <li><button type="button" class="entry" data-id="${p.id}">
-        <span class="swatch" style="background:${p.color}"></span>
-        <span class="entry-title">${esc(p.title)}</span>
-        <span class="entry-coord">${p.coord ? fmtCoord(p.coord) : esc(p.year)}</span>
-        <span class="entry-where">${esc(p.where)}${p.coord ? `, ${esc(p.year)}` : ''}</span>
-        ${p.demo ? '<span class="entry-tag">Synthetic demo layers</span>' : ''}
+        <span class="thumb" style="--c:${p.color}"><img src="img/thumbs/${p.id}.jpg" alt="" loading="lazy" width="104" height="66"></span>
+        <span class="entry-text">
+          <span class="entry-title">${esc(p.title)}</span>
+          <span class="entry-where">${esc(p.where)}</span>
+          ${p.demo ? '<span class="entry-tag">Synthetic demo layers</span>' : ''}
+        </span>
+        <span class="entry-year">${esc(p.year)}</span>
       </button></li>`).join('') + '</ul>').join('');
     document.querySelectorAll('.entry').forEach((b) => {
       b.addEventListener('click', () => go(b.dataset.id));
@@ -673,6 +782,7 @@
     clearProject();
     state.project = id; state.sub = sub || null;
     map.removeLayer(overview);
+    syncOverview();
     if (!userPickedBasemap) setBasemap(p.basemap);
 
     const detail = $('#detail');
@@ -681,6 +791,8 @@
     detail.hidden = false;
     detail.innerHTML = renderDetail(p, null, sub);
     wireDetail(p);
+    sheet(false);
+    showAnnotations([]);
 
     let built;
     try { built = await p.layers(sub); } catch (e) {
@@ -693,10 +805,12 @@
     built.layers.forEach((l) => { if (l.on) l.layer.addTo(map); });
     $('.layer-slot', detail).innerHTML = (built.panel ? `<div class="panel">${built.panel}</div>` : '') + renderLayers(built);
     if (built.wire) built.wire($('.layer-slot .panel', detail));
-    detail.querySelectorAll('.layers input').forEach((cb, i) => cb.addEventListener('change', () => {
-      const l = state.layers[i].layer;
+    detail.querySelectorAll('.layer-slot input[data-i]').forEach((cb) => cb.addEventListener('change', () => {
+      const l = state.layers[+cb.dataset.i].layer;
       cb.checked ? l.addTo(map) : map.removeLayer(l);
+      rescale();
     }));
+    rescale();
     if (p.views) {
       const views = await p.views();
       if (my !== token) return;
@@ -707,29 +821,41 @@
     }
     const target = built.view ? L.latLngBounds(built.view) : built.bounds && (built.bounds.getBounds ? built.bounds.getBounds() : built.bounds);
     if (target && target.isValid()) move(target, { maxZoom: sub ? 15 : 12 });
+    showAnnotations(built.annotations, target && target.isValid() ? target : null);
   }
 
-  function renderDetail(p, _built, sub) {
+  function renderDetail(p) {
     const facts = p.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
     const statics = p.statics ? `<h3>${p.statics.length > 1 ? `${p.statics.length} maps` : 'Figure'}</h3><div class="statics">${p.statics.map((s, i) => `
       <button type="button" class="static" data-i="${i}"><img src="${esc(s.thumb)}" alt="" loading="lazy"><span>${esc(s.caption)}</span></button>`).join('')}</div>` : '';
     const links = p.links ? `<ul class="links">${p.links.map(([h, t]) => `<li><a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>` : '';
-    return `<button type="button" class="back">Back to all maps</button>
-      <h2>${esc(p.title)}</h2>
-      <p class="where">${esc(p.where)}</p>
+    return `<button type="button" class="back">All maps</button>
+      <p class="kicker"><i style="background:${p.color}"></i>${esc(p.headline ? p.title : p.group)}</p>
+      <h2>${esc(p.headline || p.title)}</h2>
+      <p class="dek">${esc(p.dek || p.where)}</p>
       ${p.notice ? `<p class="notice">${p.notice}</p>` : ''}
-      ${p.body}
-      ${p.note ? `<p class="where">${esc(p.note)}</p>` : ''}
+      ${p.headline ? '' : `<div class="lead">${p.body}</div>`}
       ${statics}
-      <dl class="facts">${facts}</dl>
       <div class="view-slot"></div>
-      <div class="layer-slot"><p class="where">Loading layers…</p></div>
-      ${links}`;
+      <div class="layer-slot"><p class="loading">Loading the map</p></div>
+      <details class="method"><summary>How this was made</summary>
+        ${p.headline ? p.body : ''}${p.note ? `<p>${esc(p.note)}</p>` : ''}
+        <dl class="facts">${facts}</dl>${links}
+      </details>`;
+  }
+
+  function swatchHTML(l) {
+    if (l.ramp) return `<span class="sw ramp" aria-hidden="true">${l.ramp.map(([, c]) => `<span style="background:${c}"></span>`).join('')}</span>`;
+    if (!l.swatch) return '';
+    const border = l.border ? `border:1.5px ${l.dashed ? 'dashed' : 'solid'} ${l.border};` : '';
+    return `<span class="sw${l.dot ? ' dot' : ''}" aria-hidden="true" style="background:${l.swatch};${border}"></span>`;
   }
 
   function renderLayers(built) {
-    const toggles = built.layers.length ? `<h3>Layers</h3><fieldset class="layers" aria-label="Layers">${built.layers.map((l, i) => `
-      <label><input type="checkbox" ${l.on ? 'checked' : ''} data-i="${i}">${esc(l.name)}</label>`).join('')}</fieldset>` : '';
+    const rows = built.layers.map((l, i) => [l, i]).filter(([l]) => l.listed !== false).map(([l, i]) => `
+      <li><label><input type="checkbox" ${l.on ? 'checked' : ''} data-i="${i}">${swatchHTML(l)}<span>${esc(l.name)}</span></label>
+      ${l.ramp ? `<ol class="ramp-labels" aria-label="${esc(l.name)}">${l.ramp.map(([t, c]) => `<li><i style="background:${c}"></i>${esc(t)}</li>`).join('')}</ol>` : ''}</li>`).join('');
+    const toggles = rows ? `<h3>Map layers</h3><ul class="legend">${rows}</ul>` : '';
     const key = built.key ? `<h3>Key</h3><ul class="key">${built.key}</ul>` : '';
     return toggles + key;
   }
@@ -747,7 +873,10 @@
     $('.side').classList.remove('is-detail');
     $('#detail').hidden = true;
     $('#index').hidden = false;
+    showAnnotations([]);
+    sheet(false);
     overview.addTo(map);
+    syncOverview();
     emphasise(null);
     if (!userPickedBasemap) setBasemap('map');
     if (overview.getLayers().length) move(overview.getBounds(), { padding: [30, 30], maxZoom: 3 });
@@ -808,6 +937,15 @@
     });
     return { open };
   })();
+
+  // ---------------------------------------------------------------- mobile bottom sheet
+  const handle = $('.sheet-handle');
+  function sheet(expand) {
+    $('.side').classList.toggle('expanded', expand);
+    handle.setAttribute('aria-expanded', String(expand));
+    handle.setAttribute('aria-label', expand ? 'Show more map' : 'Show more of the panel');
+  }
+  handle.addEventListener('click', () => sheet(!$('.side').classList.contains('expanded')));
 
   // ---------------------------------------------------------------- start
   renderIndex();

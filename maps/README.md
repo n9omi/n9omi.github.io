@@ -11,6 +11,10 @@ maps in a zoomable viewer. Each project has a shareable link, for example `#nola
 
 | Project | What's on the map | Source |
 | --- | --- | --- |
+| Con Ed constrained areas and city property | City-owned lots in Con Edison networks with under 25 MW available, screened for storage room and disadvantaged communities | Public-data rebuild, see `city-build/` |
+| Capital-project site suitability | City-owned buildings scored on grid fit, flood safety, size and equity, with adjustable weights | Public-data rebuild, see `city-build/` |
+| Flood exposure of city property | FEMA, sea level rise and DEP stormwater flood zones against city-owned lots | Public-data rebuild, see `city-build/` |
+| Solar suitability of city property | Recount of the Comptroller's city-owned land figures and a rooftop and canopy screen | Public-data rebuild, see `city-build/` |
 | Metals satellite monitor | 15 mine, smelter, port and brine sites with monitoring radii, plus 5 weather-exposed supply regions | [metals-satellite-monitor](https://github.com/n9omi/metals-satellite-monitor) `config/sites.yaml` |
 | GIS-ML commodities network | Copper mine and smelter AOIs, corn-belt boxes, Permian Basin outline | [GIS-ML-Commodities-Network](https://github.com/n9omi/GIS-ML-Commodities-Network) `config/aois/` |
 | Commodity geospatial atlas | Change detection, lidar stockpile and kriged NDVI layers at six US sites (synthetic demo build) | [commodity-geospatial-atlas](https://github.com/n9omi/commodity-geospatial-atlas) `docs/layers/` |
@@ -21,7 +25,7 @@ maps in a zoomable viewer. Each project has a shareable link, for example `#nola
 ## Files
 
 - `index.html`, `maps.css`, `maps.js`: the page. Every project is one entry in the `PROJECTS` array in `maps.js`.
-- `data/`: GeoJSON and JSON layers copied from the repositories above.
+- `data/`: GeoJSON and JSON layers copied from the repositories above; `data/city/` is built by `city-build/`.
 - `img/`: static maps and raster overlays.
 - `assets/`: Leaflet 1.9.4 and the Archivo font (SIL Open Font License), both self-hosted.
 
@@ -32,4 +36,4 @@ maps in a zoomable viewer. Each project has a shareable link, for example `#nola
    `facts`, a `dots()` function for the overview, and either a `layers()` function, a `statics`
    list of images, or both.
 
-Basemaps: CARTO Positron (© OpenStreetMap contributors, © CARTO) and Esri World Imagery.
+Basemaps: Esri World Light Gray Canvas and Esri World Imagery.

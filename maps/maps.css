@@ -196,6 +196,42 @@ h1 {
 .colophon { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); }
 .colophon p { margin: 0; }
 
+/* City map panels */
+.panel { margin: 4px 0 6px; }
+.filter { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 0 0 10px; cursor: pointer; }
+.filter input { accent-color: var(--ink); width: 15px; height: 15px; margin: 0; }
+.lead-stat { font-size: 15px; margin: 10px 0; }
+.lead-stat strong { font-size: 22px; font-weight: 700; font-variation-settings: "wdth" 85; font-variant-numeric: tabular-nums; }
+.bars { list-style: none; margin: 0 0 6px; padding: 0; }
+.bars li { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; padding: 4px 0; font-size: 13.5px; }
+.bar-label { display: flex; gap: 8px; align-items: baseline; }
+.bar-label i { flex: none; width: 10px; height: 10px; border-radius: 50%; transform: translateY(1px); }
+.bar-n { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.bar-n .muted { font-weight: 400; color: var(--ink-2); margin-left: 4px; }
+.bar { grid-column: 1 / -1; height: 5px; background: var(--paper-2); border-radius: 3px; margin-top: 4px; overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 3px; }
+.ranked { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); font-size: 14px; }
+.ranked li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; padding: 3px; background: #fff; margin-bottom: 12px; }
+.seg button { border: 0; background: none; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.seg button[aria-checked="true"] { background: #2d7d4a; color: #fff; }
+.sliders { display: grid; gap: 6px; margin-bottom: 6px; }
+.sliders label { display: grid; grid-template-columns: 11em 1fr 1.2em; align-items: center; gap: 10px; font-size: 14px; }
+.sliders input { width: 100%; accent-color: #2d7d4a; }
+.sliders output { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+.shortlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); counter-reset: s; }
+.shortlist li { border-bottom: 1px solid var(--rule); counter-increment: s; }
+.shortlist button { width: 100%; display: grid; grid-template-columns: 1.6em 1fr auto; gap: 6px; align-items: baseline; text-align: left; border: 0; background: none; padding: 7px 4px; cursor: pointer; font-size: 14px; }
+.shortlist button::before { content: counter(s); color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 13px; }
+.shortlist button:hover { background: var(--paper-2); }
+.shortlist .muted { display: block; font-size: 12.5px; color: var(--ink-2); }
+.shortlist .score { font-weight: 700; font-variant-numeric: tabular-nums; color: #2d7d4a; }
+.check { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 0 0 8px; }
+.check th, .check td { text-align: left; vertical-align: top; padding: 6px 6px 6px 0; border-bottom: 1px solid var(--rule); }
+.check thead th { font-weight: 600; color: var(--ink-2); font-size: 12.5px; }
+.check tbody th { font-weight: 600; width: 28%; }
+.check td:nth-child(2) { width: 22%; }
+
 /* Leaflet text in the page's voice */
 .leaflet-container { font-family: "Archivo", system-ui, sans-serif; }
 .leaflet-tooltip { font-size: 13px; font-weight: 600; font-variation-settings: "wdth" 85; border-radius: 4px; padding: 3px 7px; }

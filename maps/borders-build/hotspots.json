@@ -1,0 +1,113 @@
+[
+  {
+    "id": "copperbelt",
+    "title": "Congo (Kinshasa) Copperbelt",
+    "adm1": {"iso3": "cod", "names": ["Lualaba", "Haut-Katanga"]},
+    "border": "Zambia",
+    "commodities": ["cobalt", "copper"],
+    "text": [
+      "Lualaba and Haut-Katanga hold the mines that made Congo (Kinshasa) the source of about 73% of the world’s mined cobalt in 2025 and its second-largest copper miner. The belt runs on across the border into Zambia’s own copper mines.",
+      "In February 2025 the government temporarily banned cobalt exports to tackle oversupply and low prices. In October it replaced the ban with quotas: 18,125 t of contained cobalt for the rest of 2025 and up to 96,600 t a year in 2026 and 2027."
+    ],
+    "sources": [
+      ["https://doi.org/10.3133/mcs2026", "USGS, Mineral Commodity Summaries 2026: cobalt and copper"]
+    ]
+  },
+  {
+    "id": "kivu",
+    "title": "North and South Kivu",
+    "adm1": {"iso3": "cod", "names": ["Nord-Kivu", "Sud-Kivu"]},
+    "border": "Rwanda, Uganda and Burundi",
+    "commodities": ["tantalum", "tin", "tungsten"],
+    "text": [
+      "The M23 rebel group has held the Rubaya coltan mine in North Kivu since April 2024. UN experts say Rubaya supplies about 15% of the world’s coltan, and that in 2025 minerals smuggled from rebel-held areas into Rwanda reached unprecedented levels, mixed there with Rwandan output.",
+      "USGS credits Congo (Kinshasa) with 1,300 t of the 2,500 t of tantalum mined in 2025 and Rwanda with 400 t, so read Rwanda’s figure with that in mind. The two governments signed a US-mediated peace agreement in June 2025."
+    ],
+    "sources": [
+      ["https://doi.org/10.3133/mcs2026", "USGS, Mineral Commodity Summaries 2026: tantalum"],
+      ["https://www.swissinfo.ch/eng/international-geneva/un-experts-warn-congos-conflict-minerals-slipping-into-global-market/89978793", "Swissinfo: UN experts on Rubaya and smuggling (2025)"],
+      ["https://www.ksat.com/news/world/2025/07/04/un-experts-say-rwanda-supported-rebels-in-congo-and-smuggled-minerals-at-unprecedented-levels/", "AP: UN Group of Experts report (July 2025)"]
+    ]
+  },
+  {
+    "id": "kachin",
+    "title": "Kachin State",
+    "adm1": {"iso3": "mmr", "names": ["Kachin"]},
+    "border": "China (Yunnan)",
+    "commodities": ["rare_earths"],
+    "text": [
+      "Kachin holds nearly 80% of the 600-plus rare-earth mines mapped from satellite imagery across northern Burma. The Kachin Independence Army took Chipwi and Pangwa, the heavy rare-earth hub on the Yunnan border, in October 2024, leaving Burma’s main workings in the hands of an armed group at war with the junta.",
+      "USGS estimates Burma mined 22,000 t of rare-earth oxide in 2025, a figure it derives from China’s reported imports, and says Burma supplied a significant share of the world’s yttrium."
+    ],
+    "sources": [
+      ["https://doi.org/10.3133/mcs2026", "USGS, Mineral Commodity Summaries 2026: rare earths and yttrium"],
+      ["https://stimson.org/2025/rare-earths-and-realpolitik-future-of-mediation-myanmar/", "Stimson Center: Rare earths and realpolitik (2025)"],
+      ["https://www.irrawaddy.com/?p=156235", "The Irrawaddy: rare-earth mines in northern Myanmar"]
+    ]
+  },
+  {
+    "id": "south-gobi",
+    "title": "South Gobi (Ömnögovi)",
+    "adm1": {"iso3": "mng", "names": ["Omnogovi"]},
+    "border": "China (Inner Mongolia)",
+    "commodities": ["copper", "coal"],
+    "text": [
+      "Gashuunsukhait, the South Gobi’s crossing into China opposite Ganqimaodu, handles more than half of Mongolia’s coal exports and 57% of its copper-concentrate exports. Coal and copper concentrate made up 82% of Mongolia’s goods exports in 2025, and China took 89% of everything Mongolia exported.",
+      "In October 2026, restrictions on the Chinese side cut Oyu Tolgoi’s copper convoys from 12 or 13 a day to about four."
+    ],
+    "sources": [
+      ["https://www.mongolianembassy.com.tr/hbr_1088_mineral-and-coal-export-capacity-of-the-gashuusukhait-border-port-triples", "Embassy of Mongolia: Gashuunsukhait export capacity"],
+      ["https://fortune.com/2026/10/29/mongolia-300-million-copper-exports-china-border-1-2-billion/", "AP via Fortune: copper exports fall after border restrictions (Oct 2026)"],
+      ["https://unb.com.bd/category/World/mongolias-copper-exports-to-china-fall-70-amid-border-restrictions/199052", "AP via UNB: export shares"]
+    ]
+  },
+  {
+    "id": "heglig",
+    "title": "Heglig and Abyei",
+    "adm1": {"iso3": "sdn", "names": ["West Kordofan"]},
+    "border": "South Sudan",
+    "commodities": ["oil"],
+    "text": [
+      "Landlocked South Sudan exports its crude by pipeline across Sudan to Port Sudan, and oil pays for more than 90% of its government’s revenue. Most of that crude is processed at Heglig in West Kordofan, near the undetermined Abyei area.",
+      "Sudan’s war has cut the line more than once. The RSF took Heglig in December 2025 and South Sudanese troops moved in under a three-way security deal; by September 2026 the RSF was reported to be taking about $4 a barrel in transit fees."
+    ],
+    "sources": [
+      ["https://www.zawya.com/en/economy/africa/juba-to-resume-oil-production-after-landmark-security-deal-mcj9om8k", "Zawya: Heglig and the tripartite security deal"],
+      ["https://www.dabangasudan.org/en?p=20124151", "Dabanga: South Sudan army moves into Heglig"],
+      ["https://sudantribune.com/article/319333", "Sudan Tribune: RSF transit fees (Sept 2026)"]
+    ]
+  },
+  {
+    "id": "western-sahara",
+    "title": "Western Sahara",
+    "intl": "ESH",
+    "border": "Morocco, Algeria and Mauritania",
+    "commodities": ["phosphate"],
+    "text": [
+      "A UN non-self-governing territory, most of it administered by Morocco and claimed by the Polisario Front. Its Bou Craa phosphate mine is run by Phosboucraa, a subsidiary of Morocco’s OCP.",
+      "USGS counts Morocco at about 15% of world phosphate rock output in 2025 and about two-thirds of known reserves, and does not report Western Sahara separately."
+    ],
+    "sources": [
+      ["https://doi.org/10.3133/mcs2026", "USGS, Mineral Commodity Summaries 2026: phosphate rock"],
+      ["https://wsrw.org/files/dated/2020-02-24/p_for_plunder_2020.pdf", "Western Sahara Resource Watch: P for Plunder (2020)"]
+    ]
+  },
+  {
+    "id": "essequibo",
+    "title": "Essequibo",
+    "adm1": {"iso3": "guy", "names": ["Barima-Waini", "Pomeroon-Supenaam", "Cuyuni-Mazaruni", "Potaro-Siparuni", "Upper Takutu-Upper Essequibo"]},
+    "border": "Venezuela",
+    "commodities": ["oil"],
+    "text": [
+      "Venezuela claims everything west of the Essequibo River, about two-thirds of Guyana, and its sea claim reaches into the Stabroek block, home to Guyana’s producing oil fields. Guyana was pumping roughly 750,000 b/d in May 2026. ExxonMobil keeps part of the block under force majeure because of the dispute.",
+      "The International Court of Justice heard the merits in May 2026. No judgment had been announced when this map was built."
+    ],
+    "note": "Shaded by Guyana’s regions west of the river, so the outline is approximate.",
+    "sources": [
+      ["https://www.icj-cij.org/case/171", "ICJ: Arbitral Award of 3 October 1899 (Guyana v. Venezuela)"],
+      ["https://www.jurist.org/news/2026/05/icj-opens-oral-hearings-as-guyana-asks-court-to-affirm-century-old-boundary-with-venezuela/", "Jurist: ICJ opens merits hearings (May 2026)"],
+      ["https://riotimesonline.com/essequibo-guyana-ali-unga-venezuela-icj-ruling-2026", "Rio Times: Venezuela’s sea claim and Stabroek"],
+      ["https://oilnow.gy/news/exxonmobil-flags-icj-ruling-as-key-trigger-for-work-in-guyanas-force-majeure-acreage", "OilNOW: force majeure acreage"]
+    ]
+  }
+]

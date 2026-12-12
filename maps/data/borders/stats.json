@@ -1,0 +1,12 @@
+{
+ "disputed_areas": 52,
+ "undetermined_areas": 50,
+ "lines_by_kind": {
+  "edge": 42,
+  "ceasefire": 24,
+  "claim": 23,
+  "other": 18
+ },
+ "lsib_date": "2025-02-24",
+ "fieldmaps_update": "2025-02-24"
+}

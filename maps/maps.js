@@ -376,6 +376,197 @@
     },
   ];
 
+  // ---------------------------------------------------------------- contested borders and supply
+  const BORDERS_BUILD = 'https://github.com/n9omi/n9omi.github.io/tree/main/maps/borders-build';
+  // Okabe-Ito hues (colour-blind safe), with Tol's wine for disputed ground
+  const DISPUTE = '#882255', HOT = '#e69f00', SUPPLY = '#009e73';
+  const FLOW = { fall: ['Fell over 10%', '#d55e00'], flat: ['Within 10%', '#999999'], rise: ['Rose over 10%', '#0072b2'] };
+  const LINE_KINDS = {
+    ceasefire: ['Armistice, ceasefire or provisional line', '7 5', 2.2],
+    claim: ['Claim line', '2 4', 2.2],
+    other: ['Administrative or other line of separation', '9 3 2 3', 2],
+    edge: ['Edge of a disputed area', null, 1.1],
+  };
+  const MINERAL_TAG = { cobalt: 'Cobalt', copper: 'Copper', tantalum: 'Tantalum', tin: 'Tin', tungsten: 'Tungsten', rare_earths: 'Rare earths', phosphate: 'Phosphate rock', coal: 'Coal', oil: 'Oil' };
+  const flowClass = (ch) => (ch < -0.1 ? 'fall' : ch > 0.1 ? 'rise' : 'flat');
+  const fmtShare = (s) => (s >= 0.995 ? '>99%' : s < 0.005 ? '<1%' : `${Math.round(100 * s)}%`);
+  const fmtArea = (k) => (k < 0.1 ? 'under 0.1 km²' : `${nf(k)} km²`);
+  const srcList = (sources) => (sources && sources.length ? `<ul class="pop-src">${sources.map(([h, t]) => `<li><a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>` : '');
+  const spark = (vals, max, color) => `<span class="spark">${vals.map((v) => `<i style="height:${v == null ? 0 : Math.max(2, (26 * v) / max)}px;background:${color}" title="${v ?? 'none'}"></i>`).join('')}</span>`;
+  let bordersData = null;
+  const loadBorders = () => (bordersData ||= Promise.all(['areas.geojson', 'lines.geojson', 'hotspots.geojson', 'supply.json', 'chokepoints.json']
+    .map((f) => load(`borders/${f}`))).then(([areas, lines, hot, supply, chk]) => ({ areas, lines, hot, supply, chk })));
+
+  function areaPopup(p) {
+    return popup(p.name, [
+      `<span class="muted">${esc(p.status === 'Undetermined' ? 'Sovereignty undetermined in LSIB' : p.status.replace(/-/g, ' '))}, ${fmtArea(p.km2)}</span>`,
+      p.borders.length ? `Touches: ${esc(p.borders.join(', '))}` : 'No land boundary in LSIB',
+      p.grouped_with && `<span class="muted">FieldMaps’ humanitarian view groups it with ${esc(p.grouped_with)}</span>`,
+      p.note && `<span class="muted">${esc(p.note)}</span>`]);
+  }
+  function hotspotPopup(p) {
+    return `<b>${esc(p.title)}</b><br><span class="muted">On the border with ${esc(p.border)}</span>
+      <span class="tags">${p.commodities.map((c) => `<span>${esc(MINERAL_TAG[c] || c)}</span>`).join('')}</span>
+      ${p.text.map((t) => `<p>${esc(t)}</p>`).join('')}${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}${srcList(p.sources)}`;
+  }
+  function chokePopup(c, q) {
+    const max = Math.max(...c.oil);
+    const lmax = Math.max(...c.lng.filter((v) => v != null), 0.1);
+    const pctCh = Math.round(100 * c.oil_change);
+    return `<b>${esc(c.name)}</b><br>
+      <span class="muted">Oil ${c.oil[2].toFixed(1)} million b/d in ${q[2]}, ${c.oil[5].toFixed(1)} in ${q[5]} (${pctCh > 0 ? '+' : ''}${pctCh}%)</span>
+      <div class="spark-row"><span>Oil, million b/d</span>${spark(c.oil, max, FLOW[flowClass(c.oil_change)][1])}</div>
+      <div class="spark-row"><span>LNG, billion cf/d</span>${spark(c.lng, lmax, '#6f7a80')}</div>
+      <p class="spark-q muted">${esc(q[0])} to ${esc(q[5])}, quarterly</p>
+      ${c.text ? `<p>${esc(c.text)}</p>` : ''}${srcList(c.sources)}`;
+  }
+
+  const BORDERS = {
+    id: 'borders',
+    group: 'Geopolitics and supply chains',
+    color: '#5d4037',
+    title: 'Contested borders and commodity supply',
+    headline: 'Hormuz lost three-quarters of its oil traffic in 2026',
+    dek: 'EIA puts oil through the strait at 5.1 million b/d in the second quarter and 9.1 in the third, against 21.6 at the end of 2025. Mineral supply is just as narrow: Congo (Kinshasa) mined 73% of the world’s cobalt in 2025 and China 69% of its rare earths. Seven producing regions on contested or fragile borders are mapped alongside.',
+    where: '52 disputed areas, 7 border hotspots, 8 sea routes and 16 minerals',
+    year: '2026',
+    basemap: 'map',
+    facts: [['Made with', 'Python (GeoPandas, DuckDB), Leaflet'], ['Boundaries', 'FieldMaps international and subnational boundaries, built on the US State Department’s LSIB (February 2025)'], ['Data', 'USGS Mineral Commodity Summaries 2026; EIA Short-Term Energy Outlook, November 2026'], ['Year', '2026']],
+    body: `<p>Where commodity supply runs into contested ground. The base layer is the US State Department’s Large Scale International Boundaries as FieldMaps packages them: the 50 areas whose sovereignty LSIB leaves undetermined, two disputed non-self-governing territories, and every armistice, claim or administrative line that differs from an ordinary border.</p>
+           <p>On top sit seven producing regions on a contested or fragile border, cut from FieldMaps’ subnational boundaries, and the eight sea routes EIA tracks for oil, coloured by how their oil flows changed after the 2026 war cut traffic through the Strait of Hormuz. Pick a mineral to size each country by its share of 2025 mine output and see how concentrated supply is.</p>`,
+    note: 'Lines and areas follow the US Government’s LSIB, not a judgement on any claim. Disputes LSIB doesn’t mark, such as Essequibo, appear only as hotspots. Chokepoint flows are EIA estimates from tanker tracking, which EIA says has been especially unreliable around Hormuz since February 2026.',
+    links: [[BORDERS_BUILD, 'Build code and sources on GitHub'], ['https://fieldmaps.io/international/', 'FieldMaps international boundaries'], ['https://fieldmaps.io/subnational/', 'FieldMaps subnational boundaries'],
+      ['https://doi.org/10.5066/P1WKQ63T', 'USGS Mineral Commodity Summaries 2026 data release'], ['https://www.eia.gov/outlooks/steo/report/energysecurity/article.php', 'EIA global energy security data']],
+    async dots() {
+      const { hot, chk } = await loadBorders();
+      return [...hot.features.map((f) => ({ ll: f.properties.label, label: f.properties.title, sub: f.properties.id })),
+        ...chk.routes.map((c) => ({ ll: c.ll, label: c.name, sub: `cp-${c.id}` }))];
+    },
+    async layers(sub) {
+      const { areas, lines, hot, supply, chk } = await loadBorders();
+      const byKey = {};
+
+      const areaLayer = L.featureGroup();
+      L.geoJSON(areas, {
+        style: { color: DISPUTE, weight: 1.2, fillColor: DISPUTE, fillOpacity: 0.3 },
+        onEachFeature: (f, l) => {
+          l.bindTooltip(f.properties.name, { sticky: true }).bindPopup(() => areaPopup(f.properties));
+          if (f.properties.km2 < 3000) { // small islands and enclaves get a ring so they show at world scale
+            L.circleMarker(l.getBounds().getCenter(), { radius: 5, color: DISPUTE, weight: 2, fill: true, fillColor: '#fff', fillOpacity: 0.6 })
+              .bindTooltip(f.properties.name).bindPopup(() => areaPopup(f.properties)).addTo(areaLayer);
+          }
+        },
+      }).addTo(areaLayer);
+
+      const lineLayer = L.geoJSON(lines, {
+        style: (f) => { const [, dash, w] = LINE_KINDS[f.properties.kind]; return { color: DISPUTE, weight: w, opacity: f.properties.kind === 'edge' ? 0.75 : 1, dashArray: dash }; },
+        onEachFeature: (f, l) => {
+          const p = f.properties;
+          const name = p.label || p.note || LINE_KINDS[p.kind][0];
+          l.bindTooltip(name, { sticky: true }).bindPopup(popup(name, [`<span class="muted">${esc(LINE_KINDS[p.kind][0])}</span>`,
+            p.sides.length ? `Between ${esc(p.sides.join(' and '))}` : '', `<span class="muted">LSIB status: ${esc(p.status)}</span>`]));
+        },
+      });
+
+      const hotLayer = L.featureGroup();
+      L.geoJSON(hot, {
+        style: { color: HOT, weight: 2.4, fillColor: HOT, fillOpacity: 0.16 },
+        onEachFeature: (f, l) => {
+          l.bindPopup(hotspotPopup(f.properties), { maxWidth: 320, maxHeight: 340 });
+          byKey[f.properties.id] = l;
+        },
+      }).addTo(hotLayer);
+      hot.features.forEach((f) => byKey[f.properties.id].bindTooltip(f.properties.title, { sticky: true }));
+
+      const chokeLayer = L.featureGroup();
+      chk.routes.forEach((c) => {
+        const m = L.circleMarker(c.ll, ptStyle(FLOW[flowClass(c.oil_change)][1], 3.6 * Math.sqrt(c.oil[2]), { weight: 1.5, fillOpacity: 0.85 }))
+          .bindTooltip(`${c.name}: ${c.oil[5].toFixed(1)} million b/d of oil in ${chk.quarters[5]}`)
+          .bindPopup(() => chokePopup(c, chk.quarters), { maxWidth: 320, maxHeight: 360 }).addTo(chokeLayer);
+        byKey[`cp-${c.id}`] = m;
+      });
+
+      const supplyLayer = L.featureGroup();
+      const st = { key: 'cobalt' };
+      const drawSupply = () => {
+        supplyLayer.clearLayers();
+        const c = supply.find((x) => x.key === st.key);
+        c.producers.slice().sort((a, b) => b.share - a.share).forEach((p) => {
+          L.circleMarker(p.ll, ptStyle(SUPPLY, Math.max(3, 26 * Math.sqrt(p.share)), { fillOpacity: 0.7, weight: 1.5 }))
+            .bindTooltip(`${p.name}: ${fmtShare(p.share)} of 2025 ${c.label.toLowerCase()} output`)
+            .bindPopup(popup(p.name, [`<strong>${fmtShare(p.share)}</strong> of 2025 world ${esc(c.label.toLowerCase())} output`,
+              `${nf(p.value)} ${esc(c.basis || c.unit)}`, '<span class="muted">USGS estimate</span>'])).addTo(supplyLayer);
+        });
+      };
+      drawSupply();
+
+      const summary = () => {
+        const c = supply.find((x) => x.key === st.key);
+        const top = c.producers[0];
+        const rest = c.producers.slice(5).reduce((s, p) => s + p.value, 0) + c.other;
+        const rows = c.producers.slice(0, 5).map((p) => [p.name, p.value, SUPPLY]);
+        if (rest > 0) rows.push(['All others', rest, '#a7afb3']);
+        const level = c.hhi > 1800 ? 'highly concentrated' : c.hhi >= 1000 ? 'moderately concentrated' : 'unconcentrated';
+        const linked = hot.features.filter((f) => f.properties.commodities.includes(c.key));
+        return `<p class="lead-stat"><strong>${fmtShare(top.share)}</strong> of 2025 ${esc(c.label.toLowerCase())} came from ${esc(top.name)}, ${fmtShare(c.top3)} from the top three</p>
+          ${plainBars(rows, c.total_listed)}
+          <p class="hint">Herfindahl-Hirschman index ${nf(c.hhi)} across listed countries: ${level} (above 1,800 is highly concentrated under the 2023 US Merger Guidelines). Output in ${esc(c.basis || c.unit)}${c.withheld.length ? `; ${esc(c.withheld.join(', '))} withheld` : ''}.</p>
+          ${linked.length ? `<p class="hint">On this map: ${linked.map((f) => `<button type="button" class="linkish" data-go="${esc(f.properties.id)}">${esc(f.properties.title)}</button>`).join(', ')}</p>` : ''}`;
+      };
+
+      const q = chk.quarters;
+      const flowRows = chk.routes.map((c) => {
+        const ch = Math.round(100 * c.oil_change);
+        return `<tr><th scope="row"><button type="button" class="linkish" data-go="cp-${esc(c.id)}">${esc(c.name)}</button></th><td>${c.oil[2].toFixed(1)}</td><td>${c.oil[4].toFixed(1)}</td><td>${c.oil[5].toFixed(1)}</td>
+          <td class="ch" style="color:${FLOW[flowClass(c.oil_change)][1]}">${ch > 0 ? '+' : ''}${ch}%</td></tr>`;
+      }).join('');
+      const options = supply.map((c) => `<option value="${esc(c.key)}"${c.key === st.key ? ' selected' : ''}>${esc(c.label)}</option>`).join('');
+
+      const focus = (key) => {
+        const l = byKey[key];
+        if (!l) return;
+        if (l.getBounds) move(l.getBounds(), { maxZoom: 6 }); else map.flyTo(l.getLatLng(), 5, { duration: reduceMotion ? 0 : 1 });
+        map.once('moveend', () => l.openPopup());
+      };
+      const target = sub && byKey[sub];
+      const hormuz = chk.routes.find((c) => c.id === 'hormuz');
+      const hotLabel = (id) => hot.features.find((f) => f.properties.id === id).properties.label;
+      return {
+        layers: [
+          { name: 'Producing regions on a contested or fragile border', layer: hotLayer, on: true, swatch: `${HOT}40`, border: HOT },
+          { name: 'Disputed or undetermined areas (LSIB)', layer: areaLayer, on: true, swatch: `${DISPUTE}4d`, border: DISPUTE },
+          { name: 'Contested and non-standard lines', layer: lineLayer, on: true, swatch: 'transparent', border: DISPUTE, dashed: true },
+          { name: `Oil chokepoints: flow change, ${q[2]} to ${q[5]}`, layer: chokeLayer, on: true, ramp: Object.values(FLOW) },
+          { name: 'Producers of the selected mineral, sized by share', layer: supplyLayer, on: true, swatch: SUPPLY, dot: true },
+        ],
+        key: `${Object.values(LINE_KINDS).map(([t, dash, w]) => `<li><svg width="22" height="10" aria-hidden="true"><line x1="0" y1="5" x2="22" y2="5" stroke="${DISPUTE}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ''}/></svg>${t}</li>`).join('')}
+          <li><i class="dot" style="background:#fff;border:2px solid ${DISPUTE}"></i>Small disputed island or enclave</li>
+          <li><i class="dot" style="background:${FLOW.fall[1]}"></i>Chokepoints sized by ${q[2]} oil flow</li>`,
+        annotations: [
+          { ll: hormuz.ll, html: `<b>Hormuz</b> oil flow ${String(Math.round(100 * hormuz.oil_change)).replace('-', '−')}% by ${q[5]}`, dir: 'left' },
+          { ll: hotLabel('copperbelt'), html: '<b>Congo</b> 73% of world cobalt', dir: 'right' },
+        ],
+        panel: `<h3>Mineral supply, 2025</h3>
+          <label class="pick"><span>Mineral</span><select data-c>${options}</select></label>
+          <div class="summary">${summary()}</div>
+          <h3>Oil through the chokepoints, million b/d</h3>
+          <table class="check flows"><thead><tr><th></th><th>${q[2]}</th><th>${q[4]}</th><th>${q[5]}</th><th>Change</th></tr></thead><tbody>${flowRows}</tbody></table>
+          <p class="hint">Change is ${q[2]} to ${q[5]}. EIA, Short-Term Energy Outlook, November 2026.</p>
+          <h3>Border hotspots</h3>
+          <ol class="shortlist hot">${hot.features.map((f) => `<li><button type="button" data-go="${esc(f.properties.id)}"><span>${esc(f.properties.title)}<span class="muted">${esc(f.properties.commodities.map((c) => MINERAL_TAG[c] || c).join(', '))}; border with ${esc(f.properties.border)}</span></span></button></li>`).join('')}</ol>`,
+        wire(el) {
+          const sel = el.querySelector('[data-c]');
+          const rewire = () => el.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => focus(b.dataset.go); });
+          sel.addEventListener('change', () => { st.key = sel.value; drawSupply(); el.querySelector('.summary').innerHTML = summary(); rewire(); });
+          rewire();
+          if (target) map.once('moveend', () => target.openPopup());
+        },
+        view: target ? null : [[58, -100], [-40, 150]],
+        bounds: target ? (target.getBounds ? target.getBounds() : target.getLatLng().toBounds(600000)) : null,
+      };
+    },
+  };
+
   // ---------------------------------------------------------------- projects
   const PROJECTS = [
     ...CITY_PROJECTS,
@@ -567,6 +758,7 @@
         };
       },
     },
+    BORDERS,
     {
       id: 'nola',
       group: 'Housing and demography',

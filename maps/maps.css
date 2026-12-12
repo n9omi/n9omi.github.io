@@ -249,6 +249,28 @@ details.method p { font-size: var(--fs-ui); }
 .check tbody th { font-weight: 600; width: 28%; }
 .check td:nth-child(2) { width: 22%; }
 
+/* Contested borders panel and popups */
+.pick { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; font-size: var(--fs-ui); margin: 0 0 6px; }
+.pick select { font: inherit; font-size: var(--fs-ui); padding: 5px 8px; border: 1px solid var(--rule); border-radius: 6px; background: #fff; color: var(--ink); }
+.linkish { border: 0; background: none; padding: 0; color: var(--water); cursor: pointer; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 2px; }
+.check.flows tbody th { width: auto; font-weight: 400; }
+.check.flows td:nth-child(2) { width: auto; }
+.flows th button { font-weight: 600; text-decoration: none; }
+.flows th button:hover { text-decoration: underline; }
+.flows td { font-variant-numeric: tabular-nums; }
+.flows td.ch { font-weight: 700; }
+.shortlist.hot button { grid-template-columns: 1fr; }
+.shortlist.hot button::before { content: none; }
+.leaflet-popup-content p { margin: 6px 0 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; }
+.tags span { font-size: var(--fs-caption); font-weight: 600; background: #fbefd5; color: #6b4600; border-radius: 4px; padding: 1px 6px; }
+.pop-src { margin: 8px 0 0; padding: 6px 0 0 14px; border-top: 1px solid var(--rule); font-size: var(--fs-caption); }
+.pop-src li { margin: 2px 0; }
+.spark-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-top: 6px; font-size: var(--fs-caption); color: var(--ink-2); }
+.spark { display: inline-flex; align-items: flex-end; gap: 3px; height: 28px; }
+.spark i { display: block; width: 12px; border-radius: 2px 2px 0 0; }
+.spark-q { margin: 2px 0 0 !important; font-size: var(--fs-caption); text-align: right; }
+
 /* Leaflet text in the page's voice */
 .leaflet-container { font-family: var(--font-text); }
 .leaflet-tooltip { font-size: var(--fs-small); font-weight: 600; border-radius: 4px; padding: 3px 7px; }

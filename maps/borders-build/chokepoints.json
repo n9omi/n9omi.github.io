@@ -1,0 +1,52 @@
+{
+  "_source": [
+    "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php",
+    "EIA, Short-Term Energy Outlook global energy security data, November 2026 (released November 16, 2026)"
+  ],
+  "hormuz": {
+    "text": "The war that began on 28 February 2026 brought the largest oil supply disruption on record. EIA warns that ship-tracking signals in the strait have been especially unreliable since then, so its 2026 figures are revised often. Attacks on tankers near the strait were still being reported in late November 2026. Abu Musa and the Tunbs, held by Iran and claimed by the UAE, sit in its western approach and are marked undetermined.",
+    "sources": [
+      [
+        "https://www.iea.org/commentaries/how-global-oil-supplies-have-readjusted-to-help-fill-the-huge-gap-left-by-the-strait-of-hormuz-shock",
+        "IEA: the Strait of Hormuz shock (2026)"
+      ],
+      [
+        "https://gcaptain.com/hormuz-tanker-traffic-rises-this-month-even-as-attacks-increase/",
+        "Bloomberg via gCaptain: tanker attacks (Nov 2026)"
+      ]
+    ]
+  },
+  "bab": {
+    "text": "Oil flows here rose in 2026 while Hormuz was largely closed, then Houthi attacks on Saudi vessels spread the risk to this strait too.",
+    "sources": [
+      [
+        "https://www.semafor.com/article/08/18/2026/hormuz-limbo-is-now-global-oils-top-risk",
+        "Semafor: Hormuz limbo (Aug 2026)"
+      ]
+    ]
+  },
+  "malacca": {
+    "text": "The main route from the Gulf to East Asia, so it lost volume as Hormuz traffic collapsed: LNG through the strait fell from 10.1 to 5.5 billion cubic feet a day between late 2025 and mid-2026.",
+    "sources": []
+  },
+  "suez": {
+    "text": "",
+    "sources": []
+  },
+  "danish": {
+    "text": "",
+    "sources": []
+  },
+  "turkish": {
+    "text": "",
+    "sources": []
+  },
+  "panama": {
+    "text": "",
+    "sources": []
+  },
+  "cape": {
+    "text": "Not a chokepoint but the long way round Africa, which ships take when the Red Sea or Suez is too risky.",
+    "sources": []
+  }
+}

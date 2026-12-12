@@ -4,8 +4,8 @@ An interactive index of maps I've made, served at <https://n9omi.github.io/maps/
 
 The left panel lists each map project; the map shows every place they cover. Opening a project
 draws its layers (sites, monitoring radii, areas of interest, raster overlays) or opens its static
-maps in a zoomable viewer. Each project has a shareable link, for example `#nola` or
-`#atlas:change-permian_tx`.
+maps in a zoomable viewer. Each project has a shareable link, for example `#nola`,
+`#atlas:change-permian_tx` or `#borders:kachin`.
 
 ## What's here
 
@@ -19,13 +19,14 @@ maps in a zoomable viewer. Each project has a shareable link, for example `#nola
 | GIS-ML commodities network | Copper mine and smelter AOIs, corn-belt boxes, Permian Basin outline | [GIS-ML-Commodities-Network](https://github.com/n9omi/GIS-ML-Commodities-Network) `config/aois/` |
 | Commodity geospatial atlas | Change detection, lidar stockpile and kriged NDVI layers at six US sites (synthetic demo build) | [commodity-geospatial-atlas](https://github.com/n9omi/commodity-geospatial-atlas) `docs/layers/` |
 | Land-cover segmentation sites | 11 image-chip sites and the U-Net test-map figure (synthetic demo build) | [commodity-deep-learning-lab](https://github.com/n9omi/commodity-deep-learning-lab) |
+| Contested borders and commodity supply | 52 disputed areas and their lines (LSIB via FieldMaps), 7 producing regions on contested borders, oil and LNG flows through 8 sea routes, and 2025 output shares for 16 minerals | Public-data build, see `borders-build/` |
 | Gentrification after Katrina | Seven New Orleans census-tract maps, 2013 vs 2018 ACS | Spatial analysis notes for *A Portrait of Louisiana 2020* (Measure of America) |
 | DATA2GO.NYC | Link to the platform | <https://data2go.nyc> |
 
 ## Files
 
 - `index.html`, `maps.css`, `maps.js`: the page. Every project is one entry in the `PROJECTS` array in `maps.js`.
-- `data/`: GeoJSON and JSON layers copied from the repositories above; `data/city/` is built by `city-build/`.
+- `data/`: GeoJSON and JSON layers copied from the repositories above; `data/city/` is built by `city-build/` and `data/borders/` by `borders-build/`.
 - `img/`: static maps and raster overlays.
 - `assets/`: Leaflet 1.9.4, Atkinson Hyperlegible Next (text) and Archivo (the "Maps" wordmark), all self-hosted; fonts under the SIL Open Font License.
 

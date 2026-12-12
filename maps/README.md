@@ -28,7 +28,7 @@ maps in a zoomable viewer. Each project has a shareable link, for example `#nola
 - `index.html`, `maps.css`, `maps.js`: the page. Every project is one entry in the `PROJECTS` array in `maps.js`.
 - `data/`: GeoJSON and JSON layers copied from the repositories above; `data/city/` is built by `city-build/` and `data/borders/` by `borders-build/`.
 - `img/`: static maps and raster overlays.
-- `assets/`: Leaflet 1.9.4, Atkinson Hyperlegible Next (text) and Archivo (the "Maps" wordmark), all self-hosted; fonts under the SIL Open Font License.
+- `assets/`: Leaflet 1.9.4, self-hosted. Text is set in Helvetica from the reader's system (Arial where Helvetica is missing).
 
 ## Adding a map
 

@@ -1,12 +1,5 @@
-/* Text: Atkinson Hyperlegible Next (Braille Institute; every glyph drawn to be told apart, so 0/O and 1/l/I never blur in data).
-   Wordmark only: Archivo at its widest. Both SIL Open Font License, self-hosted (assets/fonts). */
-@font-face { font-family: "Atkinson Hyperlegible Next"; font-style: normal; font-display: swap; font-weight: 200 800;
-  src: url(assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: "Atkinson Hyperlegible Next"; font-style: italic; font-display: swap; font-weight: 200 800;
-  src: url(assets/fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: "Archivo"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 62% 125%;
-  src: url(assets/fonts/archivo-latin-wdth-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-
+/* Helvetica from the reader's own system: Helvetica Neue on Apple devices, Arial (same metrics) elsewhere.
+   Helvetica is not licensed for free web embedding, so nothing is self-hosted. */
 /* Maps gallery: an index on the left, the map on the right. */
 :root {
   --paper: #f3f5f2;
@@ -26,8 +19,8 @@
   --fs-stat: 22px;      /* headline numbers */
   --fs-headline: 28px;  /* finding as the headline */
   --fs-display: 64px;   /* the masthead wordmark */
-  --font-text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
-  --font-display: "Archivo", system-ui, sans-serif;
+  --font-text: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -59,14 +52,12 @@ button { font: inherit; color: inherit; }
 .stage { flex: 1; position: relative; min-width: 0; }
 #map { position: absolute; inset: 0; background: #dce3e0; }
 
-/* Masthead: the one loud element. Extended Archivo, set like the title block of a survey sheet. */
+/* Masthead: the one loud element, Helvetica Bold set large and tight. */
 .home {
   font-size: var(--fs-small);
   font-weight: 600;
   color: var(--ink-2);
   text-decoration: none;
-  
-  letter-spacing: 0.02em;
 }
 .home:hover { color: var(--ink); text-decoration: underline; }
 h1 {
@@ -74,9 +65,8 @@ h1 {
   margin: 2px 0 10px;
   font-size: var(--fs-display);
   line-height: 0.95;
-  font-weight: 800;
-  font-variation-settings: "wdth" 125;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 .lede { margin: 0; color: var(--ink-2); max-width: 36em; }
 .is-detail .masthead { display: flex; align-items: baseline; gap: 10px; }
@@ -84,7 +74,7 @@ h1 {
 .is-detail .lede { display: none; }
 .leaflet-top.leaflet-right .basemap { margin: 10px 10px 0 0; box-shadow: 0 1px 5px rgba(22, 32, 42, .2); border-color: transparent; }
 .rank-pin span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: var(--fs-caption); font-weight: 700; box-shadow: 0 0 0 2px #fff; }
-.leaflet-tooltip.annot { background: rgba(255, 255, 255, .92); border: 0; box-shadow: none; border-radius: 3px; padding: 2px 6px; font-size: var(--fs-small); font-weight: 450; color: var(--ink); white-space: nowrap; }
+.leaflet-tooltip.annot { background: rgba(255, 255, 255, .92); border: 0; box-shadow: none; border-radius: 3px; padding: 2px 6px; font-size: var(--fs-small); font-weight: 400; color: var(--ink); white-space: nowrap; }
 .annot .water { font-style: italic; font-weight: 600; color: #2b5d8f; }
 .leaflet-tooltip.annot::before { display: none; }
 .annot b { font-weight: 700; }
@@ -113,7 +103,7 @@ h1 {
 .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .thumb::after { content: ""; position: absolute; left: 6px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px #fff; }
 .entry-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: 1px; }
-.entry-title { font-size: var(--fs-body); font-weight: 650; line-height: 1.2; }
+.entry-title { font-size: var(--fs-body); font-weight: 700; line-height: 1.2; }
 .entry-where { font-size: var(--fs-small); line-height: 1.4; color: var(--ink-2); }
 .entry-year { font-size: var(--fs-caption); color: var(--ink-2); font-variant-numeric: tabular-nums; padding-top: 3px; }
 .entry-tag { align-self: flex-start; margin-top: 4px; font-size: var(--fs-caption); font-weight: 600; color: var(--demo-ink); background: var(--demo-bg); padding: 1px 7px; border-radius: 4px; }
@@ -128,7 +118,7 @@ h1 {
 .back:hover { text-decoration: underline; }
 .kicker { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
 .kicker i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
-.detail h2 { margin: 0 0 8px; font-size: var(--fs-headline); line-height: 1.13; font-weight: 700; text-wrap: balance; }
+.detail h2 { margin: 0 0 8px; font-size: var(--fs-headline); line-height: 1.13; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
 .dek { margin: 0 0 18px; font-size: var(--fs-body); line-height: 1.5; max-width: 34em; }
 .detail .where { margin: 0 0 12px; color: var(--ink-2); font-size: var(--fs-ui); }
 .detail p { margin: 0 0 12px; }
@@ -175,7 +165,7 @@ h1 {
 .views li { border-bottom: 1px solid var(--rule); }
 .views button { width: 100%; text-align: left; border: 0; background: none; padding: 8px 4px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
 .views button:hover { background: var(--paper-2); }
-.views button[aria-current="true"] { font-weight: 650; background: var(--paper-2); }
+.views button[aria-current="true"] { font-weight: 700; background: var(--paper-2); }
 .views .sector { color: var(--ink-2); font-size: var(--fs-small); white-space: nowrap; }
 
 .links { list-style: none; margin: 16px 0 0; padding: 0; font-size: var(--fs-ui); }
@@ -183,6 +173,7 @@ h1 {
 
 .colophon { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--rule); font-size: var(--fs-small); color: var(--ink-2); }
 .colophon p { margin: 0; }
+.colophon p + p { margin-top: 6px; }
 
 /* City map panels */
 .panel { margin: 0 0 6px; }
@@ -300,7 +291,7 @@ details.method p { font-size: var(--fs-ui); }
 #viewer[open] { display: flex; flex-direction: column; }
 #viewer::backdrop { background: rgba(22, 32, 42, .62); }
 .viewer-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 16px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
-#viewer-caption { margin: 0; font-weight: 650; font-size: var(--fs-body); }
+#viewer-caption { margin: 0; font-weight: 700; font-size: var(--fs-body); }
 .viewer-nav { display: flex; align-items: center; gap: 8px; font-size: var(--fs-small); }
 .viewer-nav button { border: 1px solid var(--rule); background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: var(--fs-small); font-weight: 600; }
 .viewer-nav button:hover { border-color: var(--ink-2); }

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maps | Naomi Tinga</title>
+<meta name="description" content="Maps by Naomi Tinga: census-tract studies of housing change in New Orleans and satellite watchlists for mines, smelters, ports and farmland.">
+<link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="maps.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side" aria-label="Map index">
+    <header class="masthead">
+      <a class="home" href="../">Naomi Tinga</a>
+      <h1>Maps</h1>
+      <p class="lede">Maps I've made, from census-tract studies of housing change to satellite watchlists for mines, smelters, ports and farmland. Pick a dot or an entry to open its layers.</p>
+    </header>
+
+    <div class="basemap" role="group" aria-label="Basemap">
+      <button type="button" data-basemap="map" aria-pressed="true">Map</button>
+      <button type="button" data-basemap="satellite" aria-pressed="false">Satellite</button>
+    </div>
+
+    <nav id="index" class="index" aria-label="All maps"></nav>
+    <section id="detail" class="detail" hidden aria-live="polite"></section>
+
+    <footer class="colophon">
+      <p>Code and data for each map live in its repository on <a href="https://github.com/n9omi">GitHub</a>.</p>
+    </footer>
+  </aside>
+
+  <main class="stage">
+    <div id="map" aria-label="Interactive map"></div>
+  </main>
+</div>
+
+<dialog id="viewer" aria-labelledby="viewer-caption">
+  <div class="viewer-bar">
+    <p id="viewer-caption"></p>
+    <div class="viewer-nav">
+      <button type="button" id="viewer-prev" aria-label="Previous map">Previous</button>
+      <span id="viewer-count" aria-live="polite"></span>
+      <button type="button" id="viewer-next" aria-label="Next map">Next</button>
+      <button type="button" id="viewer-close" class="viewer-close">Close</button>
+    </div>
+  </div>
+  <div id="viewer-map" aria-label="Zoomable map image"></div>
+  <p class="viewer-hint">Scroll or pinch to zoom, drag to pan.</p>
+</dialog>
+
+<script src="assets/leaflet/leaflet.js"></script>
+<script src="maps.js"></script>
+</body>
+</html>

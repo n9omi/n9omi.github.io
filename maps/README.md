@@ -21,7 +21,7 @@ maps in a zoomable viewer. Each project has a shareable link, for example `#nola
 | Land-cover segmentation sites | 11 image-chip sites and the U-Net test-map figure (synthetic demo build) | [commodity-deep-learning-lab](https://github.com/n9omi/commodity-deep-learning-lab) |
 | Contested borders and commodity supply | 52 disputed areas and their lines (LSIB via FieldMaps), 7 producing regions on contested borders, oil and LNG flows through 8 sea routes, and 2025 output shares for 16 minerals | Public-data build, see `borders-build/` |
 | Gentrification after Katrina | Seven New Orleans census-tract maps, 2013 vs 2018 ACS | Spatial analysis notes for *A Portrait of Louisiana 2020* (Measure of America) |
-| DATA2GO.NYC | Link to the platform | <https://data2go.nyc> |
+| Measure of America data tools | Links to DATA2GO.NYC, DATA2GOHEALTH.NYC and OurHome.NYC | <https://data2go.nyc>, <https://data2gohealth.nyc>, <https://ourhome.nyc> |
 
 ## Files
 

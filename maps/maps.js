@@ -796,17 +796,17 @@
       id: 'data2go',
       group: 'Mapping platforms I worked on',
       color: '#4d7a2a',
-      title: 'DATA2GO.NYC',
-      where: 'New York City',
+      title: 'Measure of America data tools',
+      where: 'DATA2GO.NYC, DATA2GOHEALTH.NYC and OurHome.NYC',
       coord: [40.7128, -74.006],
       year: '2019–2020',
       basemap: 'map',
       facts: [['Role', 'Data consultant, Measure of America (Social Science Research Council)'], ['Year', '2019–2020']],
-      body: `<p>Measure of America’s free, interactive map and data tool for New York City neighbourhoods. I worked on it during my time at the Social Science Research Council.</p>`,
-      links: [['https://data2go.nyc', 'Open DATA2GO.NYC']],
-      async dots() { return [{ ll: this.coord, label: 'DATA2GO.NYC' }]; },
+      body: `<p>Measure of America’s free, interactive map and data tools for New York City neighbourhoods, which I worked on at the Social Science Research Council: DATA2GO.NYC for well-being, DATA2GOHEALTH.NYC for health, and OurHome.NYC for housing and community data.</p>`,
+      links: [['https://data2go.nyc', 'DATA2GO.NYC'], ['https://data2gohealth.nyc', 'DATA2GOHEALTH.NYC'], ['https://ourhome.nyc', 'OurHome.NYC']],
+      async dots() { return [{ ll: this.coord, label: 'Measure of America data tools' }]; },
       async layers() {
-        const m = L.circleMarker(this.coord, { radius: 7, color: '#fff', weight: 2, fillColor: this.color, fillOpacity: 1 }).bindTooltip('DATA2GO.NYC');
+        const m = L.circleMarker(this.coord, { radius: 7, color: '#fff', weight: 2, fillColor: this.color, fillOpacity: 1 }).bindTooltip('DATA2GO.NYC, DATA2GOHEALTH.NYC, OurHome.NYC');
         return { layers: [{ name: 'New York City', layer: m, on: true }], key: '', view: [[40.92, -74.27], [40.49, -73.68]] };
       },
     },

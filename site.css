@@ -1,0 +1,39 @@
+/* Shared style for the section pages (CV, Publications, ...). Matches the homepage. */
+body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  max-width: 800px;
+  margin: 100px auto;
+  padding: 30px;
+  line-height: 1.6;
+  color: #000;
+}
+a { color: #555; text-decoration: none; }
+a:hover, a:focus-visible { text-decoration: underline; }
+
+.home { margin: 0 0 24px; }
+h1 { margin: 0 0 4px; }
+h2 { margin: 40px 0 8px; }
+h3 { font-size: 1em; margin: 0; }
+.sub { margin: 0; color: #555; }
+.links { margin: 6px 0 0; }
+
+/* entries: what, where, when */
+.entry { margin: 0 0 18px; }
+.entry p { margin: 0; }
+.entry .when { color: #777; }
+.entry ul { margin: 4px 0 0; padding-left: 18px; }
+.entry li { margin: 2px 0; }
+.note { color: #777; font-size: 14px; }
+.skills { margin: 0; padding: 0; list-style: none; }
+.skills li { margin: 0 0 6px; }
+.skills b { font-weight: 700; }
+
+@media (max-width: 640px) {
+  body { margin: 40px auto; padding: 20px; }
+}
+@media print {
+  body { margin: 0; padding: 0; max-width: none; font-size: 11pt; line-height: 1.4; }
+  .home, .print-hide { display: none; }
+  a { color: #000; }
+  h2 { margin-top: 18px; }
+}

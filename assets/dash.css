@@ -1,0 +1,110 @@
+/* Dashboard pages (Commodities, Labor, Law). Loads after /site.css. */
+:root {
+  --ink: #000;
+  --ink-2: #555;
+  --ink-3: #777;
+  --rule: #e4e4e4;
+  --grid: #eeeeee;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #6a4ce2;
+  --up: #006c10;
+  --down: #b3261e;
+}
+body.dash { max-width: 1080px; margin-top: 60px; }
+.dash .lede { margin: 0 0 4px; color: var(--ink-2); max-width: 680px; }
+.dash .asof { margin: 0; color: var(--ink-3); font-size: 14px; }
+.dash h2 { margin: 56px 0 4px; }
+.dash h2 + .lede { margin-bottom: 16px; }
+
+/* one row of filters above the content they filter */
+.filters { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 20px 0 8px; padding: 0; list-style: none; }
+.filters button {
+  font: inherit; background: none; border: 0; padding: 2px 0; color: var(--ink-2); cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.filters button:hover { color: var(--ink); }
+.filters button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.filters .sep { color: var(--rule); }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+/* tables */
+.tbl-wrap { overflow-x: auto; }
+table.data { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 15px; }
+table.data th, table.data td { padding: 7px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+table.data th:first-child, table.data td:first-child { text-align: left; padding-left: 0; white-space: normal; }
+table.data thead th { font-weight: 400; color: var(--ink-3); font-size: 13px; vertical-align: bottom; border-bottom-color: var(--ink); }
+table.data thead th button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+table.data thead th button:hover { color: var(--ink); }
+table.data thead th[aria-sort] button { color: var(--ink); }
+table.data tbody tr.group th { text-align: left; padding: 22px 0 6px; font-size: 13px; color: var(--ink-3); font-weight: 400; border-bottom-color: var(--ink); }
+table.data .unit { display: block; color: var(--ink-3); font-size: 12px; }
+table.data .up { color: var(--up); }
+table.data .down { color: var(--down); }
+table.data tbody tr:hover td { background: #fafafa; }
+.spark { display: block; margin-left: auto; }
+.spark polyline { fill: none; stroke: var(--ink); stroke-width: 1.25; stroke-linejoin: round; }
+
+/* a bar that sits behind a value: share of the column's max */
+.barcell { position: relative; min-width: 110px; }
+.barcell .bar { position: absolute; left: 10px; top: 50%; height: 8px; margin-top: -4px; background: var(--series-1); border-radius: 0 4px 4px 0; opacity: .25; }
+.barcell span { position: relative; }
+
+/* percentile meter */
+.meter { display: inline-block; width: 70px; height: 6px; background: var(--grid); border-radius: 3px; vertical-align: middle; margin-right: 8px; position: relative; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); border-radius: 3px; }
+
+/* small multiples */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 36px 40px; margin-top: 16px; }
+.grid.four { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.grid.two { grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
+.panel h3 { margin: 0; font-size: 16px; }
+.panel .big { font-size: 28px; line-height: 1.2; margin: 6px 0 0; font-variant-numeric: tabular-nums; }
+.panel .big small { font-size: 14px; color: var(--ink-3); margin-left: 4px; }
+.panel .read { margin: 2px 0 8px; color: var(--ink-2); font-size: 14px; }
+.panel .what { margin: 8px 0 0; color: var(--ink-3); font-size: 13px; line-height: 1.5; }
+.chart-box { position: relative; }
+
+/* charts */
+svg.chart { display: block; overflow: visible; font-size: 11px; }
+svg.chart .grid { stroke: var(--grid); }
+svg.chart .zero { stroke: #999; }
+svg.chart .tick { fill: var(--ink-3); }
+svg.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+svg.chart .endlabel { fill: var(--ink-2); font-size: 12px; }
+svg.chart .hair { stroke: #999; stroke-dasharray: 2 2; }
+svg.chart .hairdot, svg.chart .dot { stroke: #fff; stroke-width: 2; }
+.tip {
+  position: absolute; top: -8px; transform: translateY(-100%); pointer-events: none; z-index: 5;
+  background: #fff; border: 1px solid var(--rule); box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  padding: 6px 9px; font-size: 13px; line-height: 1.45; white-space: nowrap;
+}
+.tip .tip-x { display: block; color: var(--ink-3); font-size: 12px; }
+.tip .key { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+
+/* heatmap */
+table.heat { border-collapse: separate; border-spacing: 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
+table.heat th { font-weight: 400; color: var(--ink-2); padding: 2px 6px; text-align: right; white-space: nowrap; }
+table.heat thead th { writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; height: 110px; padding: 6px 0; }
+table.heat td { width: 38px; height: 30px; text-align: center; border-radius: 2px; color: var(--ink); }
+table.heat td.light { color: #fff; }
+.scale { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-3); margin-top: 10px; }
+.scale .ramp { width: 160px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgb(220,60,61), rgb(239,239,239), rgb(37,125,224)); }
+
+details.methods { margin-top: 56px; border-top: 1px solid var(--rule); padding-top: 12px; color: var(--ink-2); font-size: 14px; }
+details.methods summary { cursor: pointer; color: var(--ink); }
+details.methods h3 { margin-top: 16px; }
+details.methods p, details.methods li { max-width: 720px; }
+
+.stale { color: var(--down); font-size: 14px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 640px) {
+  body.dash { margin-top: 30px; }
+  .grid.four { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.grid.two { grid-template-columns: 1fr; }
+  table.data { font-size: 14px; }
+  table.data .hide-sm { display: none; }
+}
+.grid.four .read { min-height: 4.5em; }

@@ -1,0 +1,47 @@
+# Refreshes the data behind the dashboard pages and the radio, then commits
+# any changes. Runs each weekday evening (New York) and can be run by hand
+# from the Actions tab.
+name: Refresh dashboards
+
+on:
+  schedule:
+    - cron: "17 23 * * 1-5"   # 23:17 UTC = 6:17 pm EST / 7:17 pm EDT
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Commodities
+        run: python3 commodities/build.py
+        continue-on-error: true
+
+      - name: Radio playlist
+        run: python3 radio/fetch_playlists.py
+        continue-on-error: true
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A commodities/data.json radio/tracks.json
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Refresh dashboard data ($(date -u +%F))"
+            git pull --rebase --autostash
+            git push
+          fi

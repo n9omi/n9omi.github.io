@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commodities | Naomi Luna-Tinga</title>
+<meta name="description" content="Daily futures prices, risk measures and supply-chain spreads for oil, gas, metals, grains, softs and livestock.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Commodities</h1>
+<p class="lede">Futures prices, how risky each market is right now, and the spreads that show how oil, gas, metals and crops move through supply chains.</p>
+<p class="asof" id="asof">Loading prices…</p>
+
+<div class="filters" role="toolbar" aria-label="Table options">
+  <span id="sector-filter"></span>
+  <span class="sep" aria-hidden="true">|</span>
+  <span id="view-filter">
+    <button type="button" data-view="prices" aria-pressed="true">Prices</button>
+    <button type="button" data-view="risk" aria-pressed="false">Risk</button>
+  </span>
+</div>
+<div class="tbl-wrap">
+  <table class="data" id="board">
+    <caption class="vh">Futures prices by sector</caption>
+    <thead></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<h2>Futures curves</h2>
+<p class="lede">What the market pays today for delivery in later months. When near months cost more than later ones (backwardation), buyers are paying up for supply now. When later months cost more (contango), supply is ample and it pays to store.</p>
+<div class="grid four" id="curves"></div>
+
+<h2>Supply chains</h2>
+<p class="lede">Spreads between linked prices: refining, shipping, crushing and the dollar. Each chart shows the past year; the line under the number says how unusual today is against that year.</p>
+<div class="grid" id="spreads"></div>
+
+<h2>What moves together</h2>
+<p class="lede" id="corr-lede">Correlation of daily returns over the last 90 trading days.</p>
+<div class="tbl-wrap"><table class="heat" id="corr"></table></div>
+<div class="scale" aria-hidden="true"><span>−1 opposite</span><span class="ramp"></span><span>+1 together</span></div>
+
+<details class="methods">
+  <summary>Sources and methods</summary>
+  <h3>Prices</h3>
+  <p>Daily settlement-time closes of front-month futures on CME Group exchanges (NYMEX, COMEX, CBOT, CME) and ICE, from Yahoo Finance's public chart data. Dutch TTF gas trades on ICE Endex. The table refreshes each weekday evening, New York time, through a scheduled job in this site's repository, so prices are end-of-day, not live.</p>
+  <p>"Change" compares the last two closes. 1 month, year to date and 1 year compare with the last close on or before that date. The sparkline shows about three months.</p>
+  <h3>Risk</h3>
+  <ul>
+    <li><b>Volatility</b>: standard deviation of the last 21 daily log returns, annualized with √252.</li>
+    <li><b>Vs past year</b>: where today's volatility ranks among every 21-day window in the past year (100th = the most volatile).</li>
+    <li><b>1-day VaR (95%)</b>: historical value at risk. On 1 trading day in 20 over the past year, the price fell by at least this much.</li>
+    <li><b>Expected shortfall (95%)</b>: the average loss on those worst 5% of days.</li>
+    <li><b>Max drawdown</b>: the largest fall from a peak over the past year.</li>
+  </ul>
+  <p>The front-month series is not adjusted for rolls from one contract to the next, so a roll day can show up as a jump in returns. Treat the risk numbers as a guide, not a model.</p>
+  <h3>Spreads</h3>
+  <ul>
+    <li><b>3-2-1 crack</b> = (2 × gasoline × 42 + diesel × 42 − 3 × crude) ÷ 3, in $/bbl (42 gallons to a barrel).</li>
+    <li><b>Europe minus US gas</b> = TTF × EUR/USD ÷ 3.41214 − Henry Hub, in $/MMBtu (1 MWh = 3.41214 MMBtu).</li>
+    <li><b>Board crush</b> = meal × 0.022 + oil × 0.11 − beans ÷ 100, in $/bu (44 lb of meal, 11 lb of oil per bushel).</li>
+    <li><b>Copper-to-gold</b> = copper ($/lb) ÷ gold ($/oz) × 1,000.</li>
+    <li>Dry bulk freight uses the Breakwave Dry Bulk Shipping ETF (BDRY), which holds Baltic freight futures; the dollar is the ICE US Dollar Index.</li>
+  </ul>
+  <p>How unusual: today's value minus its 1-year average, in standard deviations of that year.</p>
+  <h3>Curves</h3>
+  <p>Closes of individual contract months (for example CLF27 for January 2027 WTI). Corn and copper show their main delivery months only.</p>
+  <p>Data: <a href="/commodities/data.json">data.json</a>. Code: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/commodities/build.py">build.py</a>. Not investment advice.</p>
+</details>
+
+<script src="/assets/charts.js"></script>
+<script>
+(function () {
+  "use strict";
+  var data, sector = "All", view = "prices", sortKey = null, sortDir = -1;
+  var N = Charts.fmtNum;
+
+  function digits(v) { return Math.abs(v) < 10 ? 3 : 2; }
+  function signed(v, d, suffix) {
+    if (v === null || v === undefined) return "–";
+    var s = (v > 0 ? "+" : v < 0 ? "−" : "") + N(Math.abs(v), d) + (suffix || "");
+    var cls = v > 0 ? "up" : v < 0 ? "down" : "";
+    return '<span class="' + cls + '">' + s + "</span>";
+  }
+  function pctile(n) {
+    if (n === null || n === undefined) return "–";
+    var s = ["th", "st", "nd", "rd"], v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+
+  var COLS = {
+    prices: [
+      { key: "name", label: "Commodity" },
+      { key: "price", label: "Price", cell: function (r) { return N(r.price, digits(r.price)); } },
+      { key: "chg", label: "Change", cell: function (r) { return signed(r.chg, digits(r.price)); } },
+      { key: "pct", label: "% change", cell: function (r) { return signed(r.pct, 2, "%"); } },
+      { key: "m1", label: "1 month", cell: function (r) { return signed(r.m1, 1, "%"); }, cls: "hide-sm" },
+      { key: "ytd", label: "Year to date", cell: function (r) { return signed(r.ytd, 1, "%"); }, cls: "hide-sm" },
+      { key: "y1", label: "1 year", cell: function (r) { return signed(r.y1, 1, "%"); }, cls: "hide-sm" },
+      { key: null, label: "3 months", cell: function (r) { return Charts.spark(r.spark, 96, 24); }, cls: "hide-sm" }
+    ],
+    risk: [
+      { key: "name", label: "Commodity" },
+      { key: "vol", label: "Volatility, annualized", cell: function (r) { return r.vol === null ? "–" : N(r.vol, 1) + "%"; } },
+      { key: "volPct", label: "Vs past year", cell: function (r) {
+          return r.volPct === null ? "–" : '<span class="meter" aria-hidden="true"><i style="width:' + r.volPct + '%"></i></span>' + pctile(r.volPct);
+        } },
+      { key: "var95", label: "1-day VaR (95%)", cell: function (r) { return r.var95 === undefined ? "–" : N(r.var95, 2) + "%"; } },
+      { key: "es95", label: "Expected shortfall", cell: function (r) { return r.es95 === undefined ? "–" : N(r.es95, 2) + "%"; }, cls: "hide-sm" },
+      { key: "mdd", label: "Max drawdown, 1 year", cell: function (r) { return N(r.mdd, 1).replace("-", "−") + "%"; }, cls: "hide-sm" }
+    ]
+  };
+
+  function nameCell(r) {
+    var stale = data.stale.indexOf(r.sym) >= 0 ? ' <span class="stale">not updated</span>' : "";
+    return r.name + stale + '<span class="unit">' + r.unit + "</span>";
+  }
+
+  function renderBoard() {
+    var cols = COLS[view], table = document.getElementById("board");
+    table.querySelector("caption").textContent = (view === "prices" ? "Futures prices" : "Futures risk measures") + (sector === "All" ? "" : ": " + sector);
+    table.tHead.innerHTML = "<tr>" + cols.map(function (c) {
+      var sorted = c.key && c.key === sortKey;
+      var aria = sorted ? ' aria-sort="' + (sortDir > 0 ? "ascending" : "descending") + '"' : "";
+      var label = c.key ? '<button type="button" data-sort="' + c.key + '">' + c.label + (sorted ? (sortDir > 0 ? " ↑" : " ↓") : "") + "</button>" : c.label;
+      return '<th scope="col"' + aria + (c.cls ? ' class="' + c.cls + '"' : "") + ">" + label + "</th>";
+    }).join("") + "</tr>";
+
+    var groups = data.groups.filter(function (g) { return sector === "All" || g.name === sector; });
+    var html = "";
+    function rowHtml(r) {
+      return "<tr>" + cols.map(function (c, i) {
+        var inner = i === 0 ? nameCell(r) : c.cell(r);
+        return (i === 0 ? '<th scope="row">' : "<td" + (c.cls ? ' class="' + c.cls + '"' : "") + ">") + inner + (i === 0 ? "</th>" : "</td>");
+      }).join("") + "</tr>";
+    }
+    if (sortKey && sortKey !== "name") {
+      var rows = [];
+      groups.forEach(function (g) { rows = rows.concat(g.rows); });
+      rows.sort(function (a, b) {
+        var x = a[sortKey], y = b[sortKey];
+        if (x === null || x === undefined) return 1;
+        if (y === null || y === undefined) return -1;
+        return (x - y) * sortDir;
+      });
+      html = rows.map(rowHtml).join("");
+    } else {
+      groups.forEach(function (g) {
+        html += '<tr class="group"><th colspan="' + cols.length + '" scope="rowgroup">' + g.name + "</th></tr>";
+        html += g.rows.map(rowHtml).join("");
+      });
+    }
+    table.tBodies[0].innerHTML = html;
+    // fix the first column's styling for row headers
+    Array.prototype.forEach.call(table.tBodies[0].querySelectorAll('th[scope="row"]'), function (th) {
+      th.style.fontWeight = "400"; th.style.textAlign = "left";
+    });
+  }
+
+  function renderFilters() {
+    var names = ["All"].concat(data.groups.map(function (g) { return g.name; }));
+    var box = document.getElementById("sector-filter");
+    box.innerHTML = names.map(function (n) {
+      return '<button type="button" data-sector="' + n + '" aria-pressed="' + (n === sector) + '">' + n + "</button>";
+    }).join(" ");
+    box.style.display = "contents";
+    document.getElementById("view-filter").style.display = "contents";
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.sector) {
+      sector = b.dataset.sector;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-sector]"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      renderBoard();
+    } else if (b.dataset.view) {
+      view = b.dataset.view;
+      if (!COLS[view].some(function (c) { return c.key === sortKey; })) sortKey = null;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-view]"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      renderBoard();
+    } else if (b.dataset.sort) {
+      var k = b.dataset.sort;
+      if (k === "name") { sortKey = null; }
+      else if (k === sortKey) { sortDir = -sortDir; }
+      else { sortKey = k; sortDir = -1; }
+      renderBoard();
+      var again = document.querySelector('[data-sort="' + k + '"]');
+      if (again) again.focus();
+    }
+  });
+
+  function renderCurves() {
+    var box = document.getElementById("curves");
+    data.curves.forEach(function (c) {
+      var p = c.points, first = p[0].price, last = p[p.length - 1].price;
+      var gap = (first / last - 1) * 100, read;
+      if (gap > 1) read = "Backwardation: " + p[0].label + " is " + N(gap, 1) + "% above " + p[p.length - 1].label + ".";
+      else if (gap < -1) read = "Contango: " + p[0].label + " is " + N(-gap, 1) + "% below " + p[p.length - 1].label + ".";
+      else read = "Flat: " + p[0].label + " and " + p[p.length - 1].label + " are within 1%.";
+      if (c.root === "NG") read += " Winter months carry a heating premium.";
+      var div = document.createElement("div");
+      div.className = "panel";
+      div.innerHTML = "<h3>" + c.name + "</h3><p class=\"read\">" + read + "</p><div class=\"chart-box\"></div>";
+      box.appendChild(div);
+      Charts.line(div.querySelector(".chart-box"), {
+        kind: "cat", height: 150, dots: true, label: c.name + " futures curve, " + c.unit,
+        series: [{ name: c.name, points: p.map(function (q) { return [q.label, q.price]; }) }],
+        fmt: function (v) { return N(v, digits(v)) + " " + c.unit; },
+        tickFmt: function (v) { return N(v, Math.abs(v) < 10 ? 2 : 0); }
+      });
+    });
+  }
+
+  function renderSpreads() {
+    var box = document.getElementById("spreads");
+    data.spreads.forEach(function (s) {
+      var z = s.z, read;
+      if (z === null) read = "";
+      else if (Math.abs(z) < 0.5) read = "Near its 1-year average.";
+      else read = N(Math.abs(z), 1) + " standard deviations " + (z > 0 ? "above" : "below") + " its 1-year average.";
+      var d = Math.abs(s.last) < 10 ? 2 : 1;
+      var div = document.createElement("div");
+      div.className = "panel";
+      div.innerHTML = "<h3>" + s.name + "</h3>" +
+        '<p class="big">' + N(s.last, d) + "<small>" + s.unit + "</small></p>" +
+        '<p class="read">' + read + "</p><div class=\"chart-box\"></div>" +
+        '<p class="what">' + s.what + "</p>";
+      box.appendChild(div);
+      Charts.line(div.querySelector(".chart-box"), {
+        kind: "date", height: 130, label: s.name + " over the past year",
+        series: [{ name: s.name, points: s.series }],
+        zero: s.series.some(function (p) { return p[1] < 0; }),
+        fmt: function (v) { return N(v, d) + " " + s.unit; },
+        tickFmt: function (v) { return N(v, Math.abs(v) < 10 && v % 1 ? 1 : 0); }
+      });
+    });
+  }
+
+  function renderCorr() {
+    var c = data.corr, t = document.getElementById("corr");
+    document.getElementById("corr-lede").textContent = "Correlation of daily returns over the last " + c.days +
+      " trading days. Blue cells move together, red cells move in opposite directions.";
+    var short = function (n) { return n.replace(" natural gas", " gas").replace(" crude oil", "").replace("Henry Hub", "US").replace("Dutch TTF", "Europe").replace(" (Chicago)", ""); };
+    var head = "<thead><tr><td></td>" + c.names.map(function (n) { return '<th scope="col">' + short(n) + "</th>"; }).join("") + "</tr></thead>";
+    var body = "<tbody>" + c.matrix.map(function (row, i) {
+      return '<tr><th scope="row">' + short(c.names[i]) + "</th>" + row.map(function (v, j) {
+        if (i === j) return '<td style="background:#fff" aria-label="same series"></td>';
+        var light = Math.abs(v) > 0.55 ? " light" : "";
+        return '<td class="' + light + '" style="background:' + Charts.diverging(v) + '" title="' +
+          short(c.names[i]) + " and " + short(c.names[j]) + ": " + N(v, 2) + '">' + (Math.abs(v) < 0.05 ? "0.0" : N(v, 1).replace("-", "−")) + "</td>";
+      }).join("") + "</tr>";
+    }).join("") + "</tbody>";
+    t.innerHTML = "<caption class=\"vh\">Correlation of daily returns</caption>" + head + body;
+  }
+
+  fetch("/commodities/data.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      data = d;
+      document.getElementById("asof").textContent = "Closing prices for " + Charts.fmtDay(d.asOf) +
+        ". Refreshed each weekday evening." + (d.stale.length ? " Some markets did not update today and show their last close." : "");
+      renderFilters(); renderBoard(); renderCurves(); renderSpreads(); renderCorr();
+    })
+    .catch(function () {
+      document.getElementById("asof").textContent = "Prices didn’t load. Reload the page, or open data.json from Sources and methods.";
+    });
+})();
+</script>
+</body>
+</html>

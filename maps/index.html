@@ -4,36 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maps | Naomi Luna-Tinga</title>
-<meta name="description" content="Maps by Naomi Luna-Tinga: grid, flood and solar screens of New York City property, census-tract studies of housing change, satellite watchlists for mines, smelters, ports and farmland, and a map of contested borders and commodity supply.">
+<meta name="description" content="Maps by Naomi Luna-Tinga: contested borders and commodity supply, labor inequality and disconnected youth by county, satellite watchlists for mines, smelters, ports and farmland, New York City property screens, and Measure of America work.">
 <link rel="stylesheet" href="assets/leaflet/leaflet.css">
 <link rel="stylesheet" href="maps.css">
 </head>
 <body>
+<header class="topbar">
+  <p class="brand"><a href="../">Naomi Luna-Tinga</a> <span>Maps</span></p>
+  <nav class="tabs" id="tabs" aria-label="Map sections"></nav>
+</header>
+
 <div class="shell">
-  <aside class="side" aria-label="Map index">
-    <button type="button" class="sheet-handle" aria-expanded="false" aria-label="Show more of the panel"><span></span></button>
-    <header class="masthead">
-      <a class="home" href="../">Naomi Luna-Tinga</a>
-      <h1>Maps</h1>
-      <p class="lede">Maps I've made: grid, flood and solar screens of New York City’s own property, census-tract studies of housing change, satellite watchlists for mines, smelters, ports and farmland, and where contested borders meet commodity supply. Pick a dot or an entry to open its layers.</p>
-    </header>
-
-    <div class="basemap" role="group" aria-label="Basemap">
-      <button type="button" data-basemap="map" aria-pressed="true">Map</button>
-      <button type="button" data-basemap="satellite" aria-pressed="false">Satellite</button>
-    </div>
-
-    <nav id="index" class="index" aria-label="All maps"></nav>
-    <section id="detail" class="detail" hidden aria-live="polite"></section>
-
-    <footer class="colophon">
-      <p>Code and data for each map live in its repository on <a href="https://github.com/n9omi">GitHub</a>.</p>
-      <p>Contact: <a href="mailto:ngtinga@gmail.com">email</a> or <a href="https://www.linkedin.com/in/naomitinga/">LinkedIn</a></p>
-    </footer>
-  </aside>
-
+  <section class="rail" id="rail" aria-live="polite"></section>
   <main class="stage">
     <div id="map" aria-label="Interactive map"></div>
+    <div class="basemap" role="group" aria-label="Basemap">
+      <button type="button" data-basemap="default" aria-pressed="true">Map</button>
+      <button type="button" data-basemap="satellite" aria-pressed="false">Satellite</button>
+    </div>
   </main>
 </div>
 
@@ -52,6 +40,7 @@
 </dialog>
 
 <script src="assets/leaflet/leaflet.js"></script>
+<script src="assets/protomaps-leaflet/protomaps-leaflet.js"></script>
 <script src="maps.js"></script>
 </body>
 </html>

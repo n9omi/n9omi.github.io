@@ -2,10 +2,12 @@
 
 An interactive index of maps I've made, served at <https://n9omi.github.io/maps/>.
 
-The left panel lists each map project; the map shows every place they cover. Opening a project
-draws its layers (sites, monitoring radii, areas of interest, raster overlays) or opens its static
-maps in a zoomable viewer. Each project has a shareable link, for example `#nola`,
-`#atlas:change-permian_tx` or `#borders:kachin`.
+The page has one tab per section (Borders, Labor, Earth observation, New York City, Measure of
+America), each on its own basemap. Within a tab, the text on the left scrolls through the maps
+as steps and the map on the right follows the step in view, drawing its layers (sites, monitoring
+radii, choropleths, raster overlays) or opening static maps in a zoomable viewer. Each map has a
+shareable link, for example `#nola`, `#atlas:change-permian_tx` or `#borders:kachin`, and each
+tab one like `#section/labor`.
 
 ## What's here
 
@@ -30,7 +32,7 @@ maps in a zoomable viewer. Each project has a shareable link, for example `#nola
 - `index.html`, `maps.css`, `maps.js`: the page. Every project is one entry in the `PROJECTS` array in `maps.js`.
 - `data/`: GeoJSON and JSON layers copied from the repositories above; `data/city/` is built by `city-build/` and `data/borders/` by `borders-build/`.
 - `img/`: static maps and raster overlays.
-- `assets/`: Leaflet 1.9.4, self-hosted. Text is set in Helvetica from the reader's system (Arial where Helvetica is missing).
+- `assets/`: Leaflet 1.9.4 and protomaps-leaflet 5.1.0 (BSD-3-Clause), self-hosted. Text is set in Helvetica from the reader's system (Arial where Helvetica is missing).
 
 ## Adding a map
 
@@ -38,5 +40,12 @@ maps in a zoomable viewer. Each project has a shareable link, for example `#nola
 2. Add an entry to `PROJECTS` in `maps.js` with `id`, `group`, `color`, `title`, `where`, `body`,
    `facts`, a `dots()` function for the overview, and either a `layers()` function, a `statics`
    list of images, or both.
+3. Add its `id` to a section in `SECTIONS`.
 
-Basemaps: Esri World Light Gray Canvas and Esri World Imagery.
+Basemaps, one per section:
+
+- Borders and Labor: [FieldMaps](https://fieldmaps.io) boundaries, read from their public
+  PMTiles on Source Cooperative (country polygons and lines, CC0, U.S. Department of State; Borders
+  also draws FieldMaps' first-level subnational lines, ODbL, from OCHA COD-AB and OpenStreetMap).
+- Earth observation: Esri World Imagery with FieldMaps country lines.
+- New York City and Measure of America: Esri World Light Gray Canvas, for streets and place names.

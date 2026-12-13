@@ -1,7 +1,9 @@
-/* Maps gallery
-   Every map project is one entry in PROJECTS. An entry gives the gazetteer text, the dots it
-   puts on the overview map, and (optionally) the layers it draws when opened and any static
-   map images that open in the zoomable viewer. To add a map, add an entry. */
+/* Maps
+   Every map project is one entry in PROJECTS: its text, the dots it puts on its section's
+   overview, the layers it draws and any static map images for the zoomable viewer. SECTIONS
+   groups the projects into tabs, each with its own basemap; within a tab the text scrolls
+   as steps and the map follows the step in view. To add a map, add an entry to PROJECTS
+   and its id to a section. */
 (() => {
   'use strict';
 
@@ -1039,28 +1041,85 @@
   ];
   const byId = Object.fromEntries(PROJECTS.map((p) => [p.id, p]));
 
-  // ---------------------------------------------------------------- map
-  const BASEMAPS = {
-    map: L.layerGroup([
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 16, maxNativeZoom: 16, attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
-      }),
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 16, maxNativeZoom: 16, pane: 'shadowPane',
-      }),
-    ]),
-    satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
+  // ---------------------------------------------------------------- sections
+  // One tab per section. Each section has its own basemap and walks through its maps as steps:
+  // the text on the left scrolls, the map on the right follows the step in view.
+  const SECTIONS = [
+    { id: 'borders', name: 'Borders', basemap: 'boundaries', projects: ['borders'] },
+    { id: 'labor', name: 'Labor', basemap: 'boundaries-us', projects: ['labor', 'youth'], view: [[49.5, -125], [24.5, -66.5]],
+      title: 'Labor and inequality',
+      lede: 'County maps from the American Community Survey: what people earn, who works, and which young people are neither working nor in school.' },
+    { id: 'earth', name: 'Earth observation', basemap: 'satellite', projects: ['metals', 'gmcn', 'atlas', 'dl'],
+      title: 'Earth observation and supply chains',
+      lede: 'Satellite watchlists for mines, smelters, ports and farmland, and the machine-learning work that reads them.' },
+    { id: 'nyc', name: 'New York City', basemap: 'streets', projects: ['coned', 'suitability', 'flood', 'solar'],
+      title: 'City government, rebuilt from public data',
+      lede: 'Grid, flood and solar screens of the City’s own property, rebuilt from NYC Open Data, Con Edison and New York State sources.' },
+    { id: 'moa', name: 'Measure of America', basemap: 'streets', projects: ['nola', 'data2go'],
+      title: 'Measure of America',
+      lede: 'Work from the Social Science Research Council: neighborhood change in New Orleans after Katrina, and the city data tools behind DATA2GO.NYC.' },
+  ];
+  PROJECTS.forEach((p) => { if (!SECTIONS.some((s) => s.projects.includes(p.id))) SECTIONS[SECTIONS.length - 1].projects.push(p.id); });
+  const sectionOf = (id) => SECTIONS.find((s) => s.projects.includes(id));
+
+  // ---------------------------------------------------------------- basemaps
+  // FieldMaps boundaries (fieldmaps.io), read straight from their public tile archives.
+  const FM = 'https://data.source.coop/fieldmaps';
+  const FM_ADM0 = `${FM}/international/cc0/humanitarian/adm0-polygons/adm0_polygons.pmtiles`;
+  const FM_ADM0_LINES = `${FM}/international/cc0/humanitarian/adm0-lines/adm0_lines.pmtiles`;
+  const FM_ADM1_LINES = `${FM}/subnational/global/adm1-lines/adm1_lines.pmtiles`;
+  const WATER = '#77b4d5', LAND = '#efefe6', FOCUS = '#ffffff', LINE = '#4f4f49';
+  const FM_CREDIT = 'Boundaries &copy; <a href="https://fieldmaps.io">FieldMaps</a>, U.S. Department of State';
+  function fieldmaps({ focus = null, adm1 = false, linesOnly = false, lineColor = LINE } = {}) {
+    const P = window.protomapsL;
+    const sources = { a0: { url: FM_ADM0, maxDataZoom: 8 },
+      l0: { url: FM_ADM0_LINES, maxDataZoom: 8 } };
+    if (adm1) sources.l1 = { url: FM_ADM1_LINES, maxDataZoom: 8 };
+    const rules = [];
+    if (!linesOnly) {
+      rules.push({ dataSource: 'a0', dataLayer: 'adm0_polygons',
+        symbolizer: new P.PolygonSymbolizer({ fill: (z, f) => (focus && f.props.iso3 === focus ? FOCUS : LAND) }) });
+    }
+    if (adm1) {
+      rules.push({ dataSource: 'l1', dataLayer: 'adm1_lines', minzoom: 2,
+        symbolizer: new P.LineSymbolizer({ color: '#bdbdb0', width: (z) => (z < 4 ? 0.4 : 0.7) }) });
+    }
+    rules.push({ dataSource: 'l0', dataLayer: 'adm0_lines', filter: (z, f) => f.props.line_type === 'international',
+      symbolizer: new P.LineSymbolizer({ color: lineColor, width: (z) => (z < 3 ? 0.5 : z < 6 ? 0.8 : 1.2), opacity: linesOnly ? 0.75 : 1 }) });
+    rules.push({ dataSource: 'l0', dataLayer: 'adm0_lines', filter: (z, f) => f.props.line_type !== 'international',
+      symbolizer: new P.LineSymbolizer({ color: lineColor, width: (z) => (z < 3 ? 0.5 : 0.9), dash: [3, 2], opacity: linesOnly ? 0.75 : 1 }) });
+    return P.leafletLayer({ sources, paintRules: rules, labelRules: [],
+      attribution: adm1 ? `${FM_CREDIT}, OCHA COD-AB, &copy; OpenStreetMap contributors` : FM_CREDIT, maxDataZoom: 8 });
+  }
+  const esriGray = () => L.layerGroup([
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 16, maxNativeZoom: 16, attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
     }),
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 16, maxNativeZoom: 16, pane: 'shadowPane',
+    }),
+  ]);
+  const imagery = () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
+  });
+  const BASEMAP_MAKERS = {
+    boundaries: () => fieldmaps({ adm1: true }),
+    'boundaries-us': () => fieldmaps({ focus: 'USA' }),
+    satellite: () => L.layerGroup([imagery(), fieldmaps({ linesOnly: true, lineColor: '#ffffff' })]),
+    streets: esriGray,
   };
+  const BG = { boundaries: WATER, 'boundaries-us': WATER, satellite: '#1d2a33', streets: '#e8e8e6' };
+  const basemaps = {};
+  const getBasemap = (name) => (basemaps[name] ||= BASEMAP_MAKERS[name]());
+
+  // ---------------------------------------------------------------- map
   const mobile = window.matchMedia('(max-width: 820px)').matches;
   const map = L.map('map', { worldCopyJump: true, zoomSnap: 0.25, minZoom: 1, preferCanvas: true, attributionControl: false }).setView([20, 0], 2);
   map.createPane('pts').style.zIndex = 450;
-  if (new URLSearchParams(location.search).has('thumb')) window.__map = map; // used only to render index thumbnails
   map.createPane('annot').style.zIndex = 460;
-  L.control.attribution({ position: mobile ? 'topright' : 'bottomright', prefix: '<a href="https://leafletjs.com">Leaflet</a>' }).addTo(map);
-  L.control.scale({ imperial: true, metric: false, maxWidth: 110, position: mobile ? 'topright' : 'bottomleft' }).addTo(map);
-  // basemap switch lives on the map, where people look for it
+  if (new URLSearchParams(location.search).has('thumb')) window.__map = map; // used only to render thumbnails
+  L.control.attribution({ position: 'bottomright', prefix: '<a href="https://leafletjs.com">Leaflet</a>' }).addTo(map);
+  L.control.scale({ imperial: true, metric: false, maxWidth: 110, position: 'bottomleft' }).addTo(map);
   const BasemapControl = L.Control.extend({
     options: { position: 'topright' },
     onAdd() { const el = document.querySelector('.basemap'); L.DomEvent.disableClickPropagation(el); return el; },
@@ -1075,14 +1134,13 @@
       if (l.scale && map.hasLayer(l.layer)) l.layer.eachLayer((m) => { if (m.options._r) m.setRadius(m.options._r * f); });
     });
   }
-  map.on('zoomend', () => { rescale(); syncAnnotations(); syncOverview(); });
+  map.on('zoomend', () => { rescale(); syncAnnotations(); });
 
   // direct annotations: the few places the reader should look first
   let annot = null, annotList = [];
   function showAnnotations(list, bounds) {
     if (annot) map.removeLayer(annot);
     annotList = list || [];
-    // labels on the right-hand third of the view point left, so they stay on screen
     if (bounds) annotList.forEach((a) => { if (!a.dir) a.dir = L.latLng(a.ll).lng > bounds.getWest() + 0.62 * (bounds.getEast() - bounds.getWest()) ? 'left' : 'right'; });
     annot = L.layerGroup(annotList.flatMap((a) => [
       L.circleMarker(a.ll, { pane: 'annot', radius: 11, color: '#16202a', weight: 1.3, fill: false, interactive: false }),
@@ -1097,169 +1155,216 @@
     if (show && !map.hasLayer(annot)) annot.addTo(map);
     if (!show && map.hasLayer(annot)) map.removeLayer(annot);
   }
-  let basemap = null, userPickedBasemap = false;
+
+  // each section has its own basemap; the switch on the map trades it for satellite imagery
+  let basemap = null, choice = 'default';
   function setBasemap(name) {
     if (basemap === name) return;
-    if (basemap) map.removeLayer(BASEMAPS[basemap]);
-    BASEMAPS[name].addTo(map);
-    if (BASEMAPS[name].bringToBack) BASEMAPS[name].bringToBack();
+    if (basemap) map.removeLayer(getBasemap(basemap));
+    const layer = getBasemap(name);
+    layer.addTo(map);
+    if (layer.bringToBack) layer.bringToBack();
     basemap = name;
-    document.querySelectorAll('[data-basemap]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.basemap === name)));
+    $('#map').style.background = BG[name];
   }
-  setBasemap('map');
-  document.querySelectorAll('[data-basemap]').forEach((b) => b.addEventListener('click', () => { userPickedBasemap = true; setBasemap(b.dataset.basemap); }));
+  function applyBasemap() {
+    const s = state.section;
+    const def = s.basemap, alt = def === 'satellite' ? 'boundaries' : 'satellite';
+    const btns = document.querySelectorAll('[data-basemap]');
+    btns[0].textContent = def === 'satellite' ? 'Satellite' : 'Map';
+    btns[1].textContent = def === 'satellite' ? 'Boundaries' : 'Satellite';
+    btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.basemap === choice)));
+    setBasemap(choice === 'default' ? def : alt);
+  }
+  document.querySelectorAll('[data-basemap]').forEach((b) => b.addEventListener('click', () => { choice = b.dataset.basemap; applyBasemap(); }));
 
   const move = (target, opts = {}) => {
-    // on phones the bottom sheet covers the lower part of the map, so fit above it
-    const pad = mobile ? { paddingTopLeft: [16, 56], paddingBottomRight: [16, Math.round(window.innerHeight * 0.46)], maxZoom: 13, ...opts }
-      : { padding: [40, 40], maxZoom: 13, ...opts };
-    if (opts.padding && mobile) delete pad.padding;
+    const pad = { padding: mobile ? [20, 20] : [48, 48], maxZoom: 13, ...opts };
     if (target instanceof L.LatLngBounds || Array.isArray(target)) {
       reduceMotion ? map.fitBounds(target, pad) : map.flyToBounds(target, { ...pad, duration: 1.1 });
     }
   };
 
-  // ---------------------------------------------------------------- overview dots
-  const overview = L.featureGroup().addTo(map);
-  const dotsByProject = {};
-  async function drawOverview() {
-    const all = await Promise.all(PROJECTS.map(async (p) => [p, await p.dots().catch(() => [])]));
-    all.forEach(([p, dots]) => {
-      dotsByProject[p.id] = dots.map((d) => L.circleMarker(d.ll, { radius: 6, color: '#fff', weight: 1.75, fillColor: p.color, fillOpacity: 1 })
-        .bindTooltip(`${esc(d.label)}<br><span style="font-weight:400">${esc(p.title)}</span>`)
-        .on('click', () => go(p.id, d.sub))
-        .on('mouseover', () => highlightEntry(p.id, true))
-        .on('mouseout', () => highlightEntry(p.id, false))
-        .addTo(overview));
+  // ---------------------------------------------------------------- section rail
+  const state = { section: null, step: null, project: null, sub: null, layers: [] };
+  const built = {};   // project id (and sub) -> { built, el }
+  let token = 0, observer = null, overview = null;
+
+  function renderTabs() {
+    $('#tabs').innerHTML = SECTIONS.map((s) => `<a href="#section/${s.id}" data-section="${s.id}">${esc(s.name)}</a>`).join('');
+  }
+  function markTab() {
+    document.querySelectorAll('#tabs a').forEach((a) => {
+      if (a.dataset.section === state.section.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
-    // at world scale the New York maps sit on one spot, so show them as one labelled marker
-    const nycIds = new Set();
-    Object.entries(dotsByProject).forEach(([pid, ms]) => ms.forEach((m) => { if (NYC_BOX.contains(m.getLatLng())) { nycDots.push(m); nycIds.add(pid); } }));
-    nycMarker = L.marker(NYC_BOX.getCenter(), { keyboard: false, icon: L.divIcon({ className: 'nyc-pin', html: `<span>${nycIds.size}</span>`, iconSize: [28, 28] }) })
-      .bindTooltip(`New York City, ${nycIds.size} maps`, { permanent: true, direction: 'right', offset: [14, 0], className: 'annot' })
-      .on('click', () => map.flyToBounds(NYC_VIEW, { duration: reduceMotion ? 0 : 1 }));
-    nycMarker._ids = nycIds;
-    if (!state.project) move(overview.getBounds(), { padding: [30, 30], maxZoom: 3 });
-    syncOverview();
-  }
-  const NYC_BOX = L.latLngBounds([[40.45, -74.3], [40.95, -73.65]]);
-  let nycMarker = null; const nycDots = [];
-  function syncOverview() {
-    if (!nycMarker) return;
-    const inOverview = !state.project, far = map.getZoom() < 8;
-    nycDots.forEach((m) => { if (inOverview && !far) overview.addLayer(m); else overview.removeLayer(m); });
-    if (inOverview && far) nycMarker.addTo(map); else map.removeLayer(nycMarker);
-  }
-  function highlightEntry(id, on) {
-    const el = document.querySelector(`.entry[data-id="${id}"]`);
-    if (el) el.classList.toggle('hover', on);
-  }
-  function emphasise(id) {
-    if (nycMarker && nycMarker._icon) nycMarker._icon.classList.toggle('dim', !!id && !nycMarker._ids.has(id));
-    Object.entries(dotsByProject).forEach(([pid, ms]) => ms.forEach((m) => {
-      m.setStyle({ fillOpacity: !id || pid === id ? 1 : 0.25, opacity: !id || pid === id ? 1 : 0.25 });
-      if (id && pid === id) m.bringToFront();
-    }));
+    // on phones the tabs scroll sideways; keep the current one in sight
+    const cur = $('#tabs [aria-current]'), tabs = $('#tabs');
+    if (cur && (cur.offsetLeft + cur.offsetWidth > tabs.scrollLeft + tabs.clientWidth || cur.offsetLeft < tabs.scrollLeft)) tabs.scrollLeft = cur.offsetLeft - 16;
   }
 
-  // ---------------------------------------------------------------- gazetteer
-  function renderIndex() {
-    const groups = [...new Set(PROJECTS.map((p) => p.group))];
-    $('#index').innerHTML = groups.map((g) => `<h2>${esc(g)}</h2><ul>` + PROJECTS.filter((p) => p.group === g).map((p) => `
-      <li><button type="button" class="entry" data-id="${p.id}">
-        <span class="thumb" style="--c:${p.color}"><img src="img/thumbs/${p.id}.jpg" alt="" loading="lazy" width="104" height="66"></span>
-        <span class="entry-text">
-          <span class="entry-title">${esc(p.title)}</span>
-          <span class="entry-where">${esc(p.where)}</span>
-          ${p.demo ? '<span class="entry-tag">Synthetic demo layers</span>' : ''}
-        </span>
-        <span class="entry-year">${esc(p.year)}</span>
-      </button></li>`).join('') + '</ul>').join('');
-    document.querySelectorAll('.entry').forEach((b) => {
-      b.addEventListener('click', () => go(b.dataset.id));
-      b.addEventListener('mouseenter', () => emphasise(b.dataset.id));
-      b.addEventListener('mouseleave', () => emphasise(null));
-      b.addEventListener('focus', () => emphasise(b.dataset.id));
-      b.addEventListener('blur', () => emphasise(null));
-    });
-  }
+  const stepNav = (i, n) => `<div class="stepnav">
+      <button type="button" class="arrow up" data-go="${i - 1}" aria-label="Previous map"${i === 0 ? ' disabled' : ''}></button>
+      <button type="button" class="arrow down" data-go="${i + 1}" aria-label="Next map"${i === n - 1 ? ' disabled' : ''}></button>
+      ${i === n - 1 && n > 1 ? '<button type="button" class="totop" data-go="0">Back to top</button>' : ''}
+    </div>`;
 
-  // ---------------------------------------------------------------- project view
-  const state = { project: null, sub: null, layers: [] };
-  let token = 0;
-
-  function clearProject() {
-    state.layers.forEach((l) => map.removeLayer(l.layer));
-    state.layers = [];
-  }
-
-  async function openProject(id, sub) {
-    const p = byId[id];
-    if (!p) return showOverview();
-    const my = ++token;
-    clearProject();
-    state.project = id; state.sub = sub || null;
-    map.removeLayer(overview);
-    syncOverview();
-    if (!userPickedBasemap) setBasemap(p.basemap);
-
-    const detail = $('#detail');
-    $('.side').classList.add('is-detail');
-    $('#index').hidden = true;
-    detail.hidden = false;
-    detail.innerHTML = renderDetail(p, null, sub);
-    wireDetail(p);
-    sheet(false);
-    showAnnotations([]);
-
-    let built;
-    try { built = await p.layers(sub); } catch (e) {
-      if (my !== token) return;
-      $('.layer-slot', detail).innerHTML = `<p class="notice">These layers didn’t load (${esc(e.message)}). Reload the page to try again.</p>`;
-      return;
-    }
-    if (my !== token) return;
-    state.layers = built.layers;
-    built.layers.forEach((l) => { if (l.on) l.layer.addTo(map); });
-    $('.layer-slot', detail).innerHTML = (built.panel ? `<div class="panel">${built.panel}</div>` : '') + renderLayers(built);
-    if (built.wire) built.wire($('.layer-slot .panel', detail));
-    detail.querySelectorAll('.layer-slot input[data-i]').forEach((cb) => cb.addEventListener('change', () => {
-      const l = state.layers[+cb.dataset.i].layer;
-      cb.checked ? l.addTo(map) : map.removeLayer(l);
-      rescale();
-    }));
-    rescale();
-    if (p.views) {
-      const views = await p.views();
-      if (my !== token) return;
-      $('.view-slot', detail).innerHTML = `<h3>Sites</h3><ul class="views">${views.map((v) => `
-        <li><button type="button" data-sub="${esc(v.key)}" aria-current="${v.key === sub}">
-          <span>${esc(v.title)}</span><span class="sector">${esc(v.sector)}</span></button></li>`).join('')}</ul>`;
-      detail.querySelectorAll('.views button').forEach((b) => b.addEventListener('click', () => go(p.id, b.dataset.sub)));
-    }
-    const target = built.view ? L.latLngBounds(built.view) : built.bounds && (built.bounds.getBounds ? built.bounds.getBounds() : built.bounds);
-    if (target && target.isValid()) move(target, { maxZoom: sub ? 15 : 12 });
-    showAnnotations(built.annotations, target && target.isValid() ? target : null);
-  }
-
-  function renderDetail(p) {
+  function projectStep(p, i, n) {
     const facts = p.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
-    const statics = p.statics ? `<h3>${p.statics.length > 1 ? `${p.statics.length} maps` : 'Figure'}</h3><div class="statics">${p.statics.map((s, i) => `
-      <button type="button" class="static" data-i="${i}"><img src="${esc(s.thumb)}" alt="" loading="lazy"><span>${esc(s.caption)}</span></button>`).join('')}</div>` : '';
+    const statics = p.statics ? `<h3>${p.statics.length > 1 ? `${p.statics.length} maps` : 'Figure'}</h3><div class="statics">${p.statics.map((s, j) => `
+      <button type="button" class="static" data-i="${j}"><img src="${esc(s.thumb)}" alt="" loading="lazy"><span>${esc(s.caption)}</span></button>`).join('')}</div>` : '';
     const links = p.links ? `<ul class="links">${p.links.map(([h, t]) => `<li><a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>` : '';
-    return `<button type="button" class="back">All maps</button>
-      <p class="kicker"><i style="background:${p.color}"></i>${esc(p.headline ? p.title : p.group)}</p>
+    return `<article class="step" data-id="${p.id}" data-i="${i}" id="step-${p.id}">
+      <p class="kicker"><i style="background:${p.color}"></i>${esc(p.title)}</p>
       <h2>${esc(p.headline || p.title)}</h2>
       <p class="dek">${esc(p.dek || p.where)}</p>
       ${p.notice ? `<p class="notice">${p.notice}</p>` : ''}
       ${p.headline ? '' : `<div class="lead">${p.body}</div>`}
       ${statics}
       <div class="view-slot"></div>
-      <div class="layer-slot"><p class="loading">Loading the map</p></div>
+      <div class="layer-slot"><p class="loading">The map loads when you reach this step</p></div>
       <details class="method"><summary>How this was made</summary>
         ${p.headline ? p.body : ''}${p.note ? `<p>${esc(p.note)}</p>` : ''}
         <dl class="facts">${facts}</dl>${links}
-      </details>`;
+      </details>
+      ${stepNav(i, n)}
+    </article>`;
+  }
+
+  function introStep(s, n) {
+    const items = s.projects.map((id) => byId[id]).map((p, j) => `
+      <li><a href="#${p.id}" data-jump="${j + 1}"><img src="img/thumbs/${p.id}.jpg" alt="" loading="lazy" width="72" height="46">
+        <span><b>${esc(p.title)}</b><span>${esc(p.where)}</span></span></a></li>`).join('');
+    return `<article class="step intro" data-i="0">
+      <h1>${esc(s.title)}</h1>
+      <p class="lede">${esc(s.lede)}</p>
+      <ol class="toc">${items}</ol>
+      ${stepNav(0, n)}
+    </article>`;
+  }
+
+  function renderSection(sid) {
+    const s = SECTIONS.find((x) => x.id === sid) || SECTIONS[0];
+    if (state.section === s) return s;
+    token++;
+    clearProject();
+    if (observer) observer.disconnect();
+    state.section = s; state.step = null; state.project = null;
+    markTab();
+    applyBasemap();
+    const projects = s.projects.map((id) => byId[id]);
+    const withIntro = projects.length > 1;
+    const n = projects.length + (withIntro ? 1 : 0);
+    $('#rail').innerHTML = (withIntro ? introStep(s, n) : '') +
+      projects.map((p, j) => projectStep(p, j + (withIntro ? 1 : 0), n)).join('') + '<div class="rail-end"></div>';
+    const steps = [...document.querySelectorAll('#rail .step')];
+    steps.forEach((el) => {
+      el.addEventListener('click', (e) => {
+        const nav = e.target.closest('[data-go]');
+        if (nav) { e.preventDefault(); scrollToStep(steps[+nav.dataset.go]); return; }
+        const jump = e.target.closest('[data-jump]');
+        if (jump) { e.preventDefault(); scrollToStep(steps[+jump.dataset.jump]); return; }
+        if (el !== state.step && !e.target.closest('a, button, input, select, summary, label')) scrollToStep(el);
+      });
+      el.querySelectorAll('.static').forEach((b) => b.addEventListener('click', () => viewer.open(byId[el.dataset.id].statics, +b.dataset.i)));
+    });
+    // the step crossing a line just above the middle of the window is the one on the map
+    observer = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) activate(en.target); });
+    }, { rootMargin: mobile ? '-62% 0px -37% 0px' : '-42% 0px -57% 0px' });
+    steps.forEach((el) => observer.observe(el));
+    window.scrollTo({ top: 0 });
+    activate(steps[0]);
+    return s;
+  }
+
+  function scrollToStep(el, instant) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: instant || reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    activate(el);
+  }
+
+  function activate(el, sub) {
+    if (!el || (el === state.step && sub === undefined)) return;
+    state.step = el;
+    document.querySelectorAll('#rail .step').forEach((x) => x.classList.toggle('active', x === el));
+    if (el.dataset.id) showProject(el.dataset.id, sub === undefined ? (el.dataset.id === state.project ? state.sub : null) : sub);
+    else showOverview();
+  }
+
+  // ---------------------------------------------------------------- section overview (intro step)
+  async function showOverview() {
+    const my = ++token;
+    clearProject();
+    state.project = null;
+    const s = state.section;
+    const all = await Promise.all(s.projects.map(async (id) => [byId[id], await byId[id].dots().catch(() => [])]));
+    if (my !== token) return;
+    overview = L.featureGroup(all.flatMap(([p, dots]) => dots.map((d) => L.circleMarker(d.ll, { radius: 6, color: '#fff', weight: 1.75, fillColor: p.color, fillOpacity: 1 })
+      .bindTooltip(`${esc(d.label)}<br><span style="font-weight:400">${esc(p.title)}</span>`)
+      .on('click', () => scrollToStep(document.getElementById(`step-${p.id}`)))))).addTo(map);
+    showAnnotations([]);
+    if (s.view) move(L.latLngBounds(s.view));
+    else if (overview.getLayers().length) move(overview.getBounds(), { padding: [60, 60], maxZoom: 11 });
+  }
+
+  // ---------------------------------------------------------------- project step
+  function clearProject() {
+    state.layers.forEach((l) => map.removeLayer(l.layer));
+    state.layers = [];
+    if (overview) { map.removeLayer(overview); overview = null; }
+  }
+
+  async function showProject(id, sub) {
+    const p = byId[id];
+    const my = ++token;
+    clearProject();
+    state.project = id; state.sub = sub || null;
+    showAnnotations([]);
+    const el = document.getElementById(`step-${id}`);
+    const key = `${id}:${sub || ''}`;
+    let b = built[key];
+    if (!b) {
+      const slot = $('.layer-slot', el);
+      if (!slot.querySelector('.panel, .legend, .key')) slot.innerHTML = '<p class="loading">Loading the map</p>';
+      let res;
+      try { res = await p.layers(sub); } catch (e) {
+        if (my !== token) return;
+        slot.innerHTML = `<p class="notice">These layers didn’t load (${esc(e.message)}). Reload the page to try again.</p>`;
+        return;
+      }
+      b = built[key] = { res };
+      if (my !== token) return;
+    }
+    if (my !== token) return;
+    const { res } = b;
+    // the panel belongs to this project and sub-view; redraw it if another sub-view drew last
+    const slot = $('.layer-slot', el);
+    if (slot.dataset.key !== key) {
+      slot.dataset.key = key;
+      slot.innerHTML = (res.panel ? `<div class="panel">${res.panel}</div>` : '') + renderLayers(res);
+      if (res.wire) res.wire($('.panel', slot));
+      slot.querySelectorAll('input[data-i]').forEach((cb) => cb.addEventListener('change', () => {
+        const l = state.layers[+cb.dataset.i].layer;
+        cb.checked ? l.addTo(map) : map.removeLayer(l);
+        rescale();
+      }));
+      if (p.views) {
+        const views = await p.views();
+        $('.view-slot', el).innerHTML = `<h3>Sites</h3><ul class="views">${views.map((v) => `
+          <li><button type="button" data-sub="${esc(v.key)}" aria-current="${v.key === sub}">
+            <span>${esc(v.title)}</span><span class="sector">${esc(v.sector)}</span></button></li>`).join('')}</ul>`;
+        el.querySelectorAll('.views button').forEach((x) => x.addEventListener('click', () => go(p.id, x.dataset.sub)));
+      }
+    }
+    state.layers = res.layers;
+    res.layers.forEach((l, i) => {
+      const cb = slot.querySelector(`input[data-i="${i}"]`);
+      if (cb ? cb.checked : l.on) l.layer.addTo(map);
+    });
+    rescale();
+    const target = res.view ? L.latLngBounds(res.view) : res.bounds && (res.bounds.getBounds ? res.bounds.getBounds() : res.bounds);
+    if (target && target.isValid()) move(target, { maxZoom: sub ? 15 : 12 });
+    showAnnotations(res.annotations, target && target.isValid() ? target : null);
   }
 
   function swatchHTML(l) {
@@ -1269,50 +1374,35 @@
     return `<span class="sw${l.dot ? ' dot' : ''}" aria-hidden="true" style="background:${l.swatch};${border}"></span>`;
   }
 
-  function renderLayers(built) {
-    const rows = built.layers.map((l, i) => [l, i]).filter(([l]) => l.listed !== false).map(([l, i]) => `
+  function renderLayers(res) {
+    const rows = res.layers.map((l, i) => [l, i]).filter(([l]) => l.listed !== false).map(([l, i]) => `
       <li><label><input type="checkbox" ${l.on ? 'checked' : ''} data-i="${i}">${swatchHTML(l)}<span>${esc(l.name)}</span></label>
       ${l.ramp ? `<ol class="ramp-labels" aria-label="${esc(l.name)}">${l.ramp.map(([t, c]) => `<li><i style="background:${c}"></i>${esc(t)}</li>`).join('')}</ol>` : ''}</li>`).join('');
     const toggles = rows ? `<h3>Map layers</h3><ul class="legend">${rows}</ul>` : '';
-    const key = built.key ? `<h3>Key</h3><ul class="key">${built.key}</ul>` : '';
+    const key = res.key ? `<h3>Key</h3><ul class="key">${res.key}</ul>` : '';
     return toggles + key;
   }
 
-  function wireDetail(p) {
-    $('#detail .back').addEventListener('click', () => go(null));
-    document.querySelectorAll('#detail .static').forEach((b) => b.addEventListener('click', () => viewer.open(p.statics, +b.dataset.i)));
-    if (userNavigated) $('#detail .back').focus({ preventScroll: true });
-  }
-
-  function showOverview() {
-    token++;
-    clearProject();
-    state.project = null; state.sub = null;
-    $('.side').classList.remove('is-detail');
-    $('#detail').hidden = true;
-    $('#index').hidden = false;
-    showAnnotations([]);
-    sheet(false);
-    overview.addTo(map);
-    syncOverview();
-    emphasise(null);
-    if (!userPickedBasemap) setBasemap('map');
-    if (overview.getLayers().length) move(overview.getBounds(), { padding: [30, 30], maxZoom: 3 });
-  }
-
   // ---------------------------------------------------------------- routing
-  let userNavigated = false;
+  // #coned opens a map's step, #atlas:site a sub-view, #section/nyc a section
   function go(id, sub) {
-    userNavigated = true;
-    const h = id ? `#${id}${sub ? ':' + sub : ''}` : '#';
-    if (location.hash === h || (!id && !location.hash)) route(); else location.hash = h;
+    const h = `#${id}${sub ? ':' + sub : ''}`;
+    if (location.hash === h) route(); else location.hash = h;
   }
   function route() {
-    const [id, sub] = decodeURIComponent(location.hash.slice(1)).split(':');
-    id ? openProject(id, sub) : showOverview();
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (!h || h.startsWith('section/')) { renderSection(h.slice(8) || SECTIONS[0].id); return; }
+    const [id, sub] = h.split(':');
+    const s = sectionOf(id);
+    if (!s) { renderSection(SECTIONS[0].id); return; }
+    renderSection(s.id);
+    const el = document.getElementById(`step-${id}`);
+    requestAnimationFrame(() => {
+      el.scrollIntoView({ behavior: 'auto', block: 'start' });
+      activate(el, sub || null);
+    });
   }
   window.addEventListener('hashchange', route);
-
   // ---------------------------------------------------------------- static map viewer
   const viewer = (() => {
     const dlg = $('#viewer');
@@ -1356,16 +1446,8 @@
     return { open };
   })();
 
-  // ---------------------------------------------------------------- mobile bottom sheet
-  const handle = $('.sheet-handle');
-  function sheet(expand) {
-    $('.side').classList.toggle('expanded', expand);
-    handle.setAttribute('aria-expanded', String(expand));
-    handle.setAttribute('aria-label', expand ? 'Show more map' : 'Show more of the panel');
-  }
-  handle.addEventListener('click', () => sheet(!$('.side').classList.contains('expanded')));
-
   // ---------------------------------------------------------------- start
-  renderIndex();
-  drawOverview().then(() => { if (location.hash.length > 1) route(); });
+  renderTabs();
+  route();
+  window.addEventListener('resize', () => map.invalidateSize());
 })();

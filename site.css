@@ -15,7 +15,7 @@ h1 { margin: 0 0 4px; }
 h2 { margin: 40px 0 8px; }
 h3 { font-size: 1em; margin: 0; }
 .sub { margin: 0; color: #555; }
-.links { margin: 6px 0 0; }
+.links { margin: 6px 0 0; color: #555; }
 
 /* entries: what, where, when */
 .entry { margin: 0 0 18px; }

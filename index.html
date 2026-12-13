@@ -56,6 +56,7 @@ a:hover, a:focus-visible { text-decoration: underline; }
 }
 .film-status { color: #777; margin: 0; }
 .contact p:first-child { margin-top: 0; }
+.contact-email { color: #555; }
 .radio iframe { display: block; width: 100%; max-width: 480px; height: 152px; border: 0; border-radius: 12px; }
 .film-more { margin: 0 0 10px; font-size: 14px; }
 
@@ -100,7 +101,7 @@ a:hover, a:focus-visible { text-decoration: underline; }
     <p><a href="/workersHLB/">Workers Hotline Bling</a></p>
     <p><a id="film-toggle" href="https://www.flickr.com/photos/kuruntang/albums/72177720323354601" aria-controls="film" aria-expanded="false">35mm</a></p>
     <p><a id="radio-toggle" href="https://open.spotify.com/playlist/1ZCQr5K5USFvrMiqfXIk78" aria-controls="radio" aria-expanded="false">Radio</a></p>
-    <p><a id="contact-toggle" href="mailto:ngtinga@gmail.com" aria-controls="contact" aria-expanded="false">Contact</a></p>
+    <p><a id="contact-toggle" href="#contact" aria-controls="contact" aria-expanded="false">Contact</a></p>
     <p><a id="smile-toggle" href="/img/smile.jpg" aria-controls="smile" aria-expanded="false">:)</a></p>
   </nav>
   <section id="film" class="film" aria-label="35mm photographs" hidden>
@@ -119,7 +120,7 @@ a:hover, a:focus-visible { text-decoration: underline; }
     <p class="film-status">Loading…</p>
   </section>
   <section id="contact" class="film contact" aria-label="Contact" hidden>
-    <p><a href="mailto:ngtinga@gmail.com">Email</a></p>
+    <p class="contact-email">ngtinga at gmail dot com</p>
     <p><a href="https://www.linkedin.com/in/naomitinga/">LinkedIn</a></p>
   </section>
 </div>

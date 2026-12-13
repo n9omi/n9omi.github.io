@@ -11,6 +11,7 @@ maps in a zoomable viewer. Each project has a shareable link, for example `#nola
 
 | Project | What's on the map | Source |
 | --- | --- | --- |
+| Disconnected youth by county | Share of 16–24-year-olds neither working nor in school, remaking Measure of America's *A Decade Undone* map | ACS 2020–2024 PUMS, see `youth-build/` |
 | Labor inequality by county | Women's earnings as a share of men's, Gini index, unemployment, participation, earnings, poverty and AI exposure for every county | ACS 2024 5-year and Felten, Raj and Seamans AIGE, see `labor-build/` |
 | Con Ed constrained areas and city property | City-owned lots in Con Edison networks with under 25 MW available, screened for storage room and disadvantaged communities | Public-data rebuild, see `city-build/` |
 | Capital-project site suitability | City-owned buildings scored on grid fit, flood safety, size and equity, with adjustable weights | Public-data rebuild, see `city-build/` |

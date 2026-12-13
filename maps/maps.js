@@ -699,10 +699,103 @@
       };
     },
   };
+
+  // ---------------------------------------------------------------- disconnected youth (ACS PUMS, by county)
+  const YOUTH_BUILD = 'https://github.com/n9omi/n9omi.github.io/tree/main/maps/youth-build';
+  const DECADE_UNDONE = 'https://ssrc-static.s3.amazonaws.com/moa/ADecadeUndone.pdf';
+  const ORANGES = ['#fde5d2', '#fbc6a0', '#f7a26d', '#ef7c3f', '#d95f1e', '#b0470f', '#7e320a'];
+  const YOUTH_BREAKS = [8, 10, 12, 14, 16, 19];
+  let youthData = null;
+  const loadYouth = () => (youthData ||= load('youth/youth.json'));
+
+  const YOUTH = {
+    id: 'youth',
+    group: 'Labor and inequality',
+    color: '#d95f1e',
+    title: 'Disconnected youth by county',
+    headline: '4.5 million young Americans are neither working nor in school',
+    dek: 'That is 11.4% of everyone aged 16 to 24 over 2020–2024. Rates run from under 3% to over 30% across the country, and are highest for Native American and Black young people.',
+    where: 'Every county, ACS 2020–2024 microdata',
+    year: '2026',
+    basemap: 'map',
+    facts: [['Made with', 'Python (pandas, PyArrow), Leaflet'], ['Data', 'Census Bureau American Community Survey 2020–2024 5-year Public Use Microdata Sample'], ['Based on', 'Measure of America, A Decade Undone (2020)'], ['Year', '2026']],
+    body: `<p>A national, county-level remake of the youth disconnection map in Measure of America’s <a href="${DECADE_UNDONE}"><em>A Decade Undone: Youth Disconnection in the Age of Coronavirus</em></a> (2020), which I worked on at the Social Science Research Council. It follows the report’s definition: disconnected youth are people aged 16 to 24 who are neither working nor in school.</p>
+           <p>The estimates come from 2.3 million microdata records for young people in the American Community Survey, pooled over 2020 to 2024. The microdata identify Public Use Microdata Areas of about 100,000 people or more, not counties. Where a county holds one or more whole areas, the map shows that county’s own rate; where an area spans several rural counties, those counties are pooled and share one rate. Margins of error use the survey’s 80 replicate weights.</p>`,
+    note: 'Members of the armed forces count as working. Young people living in group quarters, including college dorms and prisons, are included, as in the report.',
+    links: [[DECADE_UNDONE, 'A Decade Undone (Measure of America, 2020)'], [YOUTH_BUILD, 'Build code on GitHub'],
+      ['https://www.census.gov/programs-surveys/acs/microdata.html', 'ACS microdata (PUMS)']],
+    async dots() { return [{ ll: [39.5, -98.35], label: 'Disconnected youth by county' }]; },
+    async layers() {
+      const [[counties, stateLines], y] = await Promise.all([loadLabor(), loadYouth()]);
+      const nameOf = {};
+      counties.features.forEach((f) => { nameOf[f.properties.id] = f.properties.n; });
+      const areaOf = (id) => (y.county[id] === undefined ? null : y.areas[y.county[id]]);
+      const bin = (r) => { let b = 0; while (b < YOUTH_BREAKS.length && r >= YOUTH_BREAKS[b]) b++; return b; };
+      const pooled = (a, id) => {
+        if (a.c.length === 1) return '';
+        const others = a.c.filter((c) => c !== id).map((c) => nameOf[c] || c);
+        return `Shares an estimate with ${a.c.length - 1} other ${a.c.length === 2 ? 'county' : 'counties'}: ${esc(others.slice(0, 4).join('; '))}${others.length > 4 ? '…' : ''}`;
+      };
+      const layer = L.geoJSON(counties, {
+        style: (f) => {
+          const a = areaOf(f.properties.id);
+          return { color: '#fff', weight: 0.3, fillColor: a ? ORANGES[bin(a.r)] : NODATA, fillOpacity: 0.92 };
+        },
+        onEachFeature: (f, l) => {
+          const id = f.properties.id, a = areaOf(id);
+          const tipHtml = a
+            ? `<b>${esc(f.properties.n)}</b><br><b>${a.r.toFixed(1)}%</b> ± ${a.m.toFixed(1)} of 16–24-year-olds disconnected${a.c.length > 1 ? `<br><span class="muted">Pooled with ${a.c.length - 1} other ${a.c.length === 2 ? 'county' : 'counties'}</span>` : ''}`
+            : `<b>${esc(f.properties.n)}</b><br>No estimate`;
+          l.bindTooltip(tipHtml, { sticky: true });
+          if (a) {
+            l.bindPopup(() => popup(f.properties.n, [
+              `Disconnected youth: <b>${a.r.toFixed(1)}%</b> <span class="muted">± ${a.m.toFixed(1)}</span>`,
+              `About ${nf(Math.round(a.d / 100) * 100)} of ${nf(Math.round(a.y / 100) * 100)} young people aged 16 to 24${a.c.length > 1 ? ' in the pooled area' : ''}`,
+              pooled(a, id),
+              '<span class="muted">ACS 2020–2024 microdata, 90% margin of error</span>',
+            ].filter(Boolean)), { maxWidth: 320 });
+          }
+          l.on('mouseover', () => l.setStyle({ weight: 1.6, color: '#16202a' })).on('mouseout', () => layer.resetStyle(l));
+        },
+      });
+      const lines = L.geoJSON(stateLines, { style: { color: '#ffffff', weight: 1.4, opacity: 1 }, interactive: false });
+      const byId = {};
+      layer.eachLayer((l) => { byId[l.feature.properties.id] = l; });
+
+      const edges = ['', ...YOUTH_BREAKS.map(String), ''];
+      const labels = ORANGES.map((_, i) => (i === 0 ? `Under ${YOUTH_BREAKS[0]}%` : i === ORANGES.length - 1 ? `${YOUTH_BREAKS[i - 1]}% or more` : `${edges[i]} to ${edges[i + 1]}%`));
+      const groups = ['Native American', 'Black', 'Latino', 'White', 'Asian', 'Women', 'Men'];
+      const max = Math.max(...groups.map((g) => y.national[g].r));
+      const nat = y.national.All;
+      const large = y.areas.filter((a) => a.c.length === 1 && a.y >= 50000).sort((a, b) => b.r - a.r);
+      return {
+        layers: [
+          { name: 'Counties', layer, on: true, listed: false },
+          { name: 'State lines', layer: lines, on: true, swatch: '#ffffff', border: '#9aa3a8' },
+        ],
+        key: '',
+        panel: `<p class="hint">Share of 16–24-year-olds neither working nor in school, 2020–2024.</p>
+          <ol class="ramp-labels bins">${ORANGES.map((c, i) => `<li><i style="background:${c}"></i>${labels[i]}</li>`).join('')}<li><i style="background:${NODATA}"></i>No estimate</li></ol>
+          <h3>Nationwide: ${nat.r.toFixed(1)}%</h3>
+          <ul class="group-bars">${groups.map((g) => `<li><span>${g}</span><span class="track"><i style="width:${(y.national[g].r / max) * 100}%"></i></span><b>${y.national[g].r.toFixed(1)}%</b></li>`).join('')}</ul>
+          <p class="hint">50 states and DC. Latino youth can be of any race; the other groups exclude Latinos.</p>
+          <h3>Highest among large counties</h3>
+          <ol class="shortlist">${large.slice(0, 6).map((a) => `<li><button type="button" data-go="${a.c[0]}"><span>${esc(nameOf[a.c[0]] || a.c[0])}<span class="muted">${a.r.toFixed(1)}%</span></span></button></li>`).join('')}</ol>
+          <p class="hint">Counties with at least 50,000 people aged 16 to 24 and their own estimate.</p>`,
+        wire(el) {
+          el.querySelectorAll('[data-go]').forEach((b) => {
+            b.onclick = () => { const l = byId[b.dataset.go]; if (!l) return; move(l.getBounds(), { maxZoom: 8 }); map.once('moveend', () => l.openPopup()); };
+          });
+        },
+        view: [[49.5, -125], [24.5, -66.5]],
+      };
+    },
+  };
   // ---------------------------------------------------------------- projects
   const PROJECTS = [
     BORDERS,
     LABOR,
+    YOUTH,
     {
       id: 'metals',
       group: 'Earth observation and supply chains',
@@ -902,7 +995,7 @@
       year: '2020',
       basemap: 'map',
       facts: [['Maps', 'Census-tract choropleths'], ['Data', 'American Community Survey 5-year estimates, 2013 and 2018'], ['Year', '2020']],
-      body: `<p>Spatial analysis notes I made for Box 9, “A Tale of Two Neighborhoods,” in Measure of America’s <em>A Portrait of Louisiana 2020</em>. Each map shows how a tract’s racial composition, household income or housing value changed between 2013 and 2018, tracing uneven post-Katrina recovery in Tremé, the Lower Ninth Ward and the tracts around them.</p>`,
+      body: `<p>Spatial analysis notes I made for Box 9, “A Tale of Two Neighborhoods,” in Measure of America’s <a href="https://ssrc-static.s3.amazonaws.com/moa/A_Portrait_of_Louisiana_2020.pdf"><em>A Portrait of Louisiana 2020</em></a>. Each map shows how a tract’s racial composition, household income or housing value changed between 2013 and 2018, tracing uneven post-Katrina recovery in Tremé, the Lower Ninth Ward and the tracts around them.</p>`,
       links: [['https://ssrc-static.s3.amazonaws.com/moa/A_Portrait_of_Louisiana_2020.pdf', 'A Portrait of Louisiana 2020 (Box 9 is on pages 110–111)']],
       statics: [
         ['white-increase', 'Increase in percent white population by tract, 2013 to 2018'],
@@ -935,7 +1028,7 @@
       year: '2019–2020',
       basemap: 'map',
       facts: [['Role', 'Data consultant, Measure of America (Social Science Research Council)'], ['Year', '2019–2020']],
-      body: `<p>Measure of America’s free, interactive map and data tools for New York City neighbourhoods, which I worked on at the Social Science Research Council: DATA2GO.NYC for well-being, DATA2GOHEALTH.NYC for health, and OurHome.NYC for housing and community data.</p>`,
+      body: `<p>Measure of America’s free, interactive map and data tools for New York City neighbourhoods, which I worked on at the Social Science Research Council: <a href="https://data2go.nyc">DATA2GO.NYC</a> for well-being, <a href="https://data2gohealth.nyc">DATA2GOHEALTH.NYC</a> for health, and <a href="https://ourhome.nyc">OurHome.NYC</a> for housing and community data.</p>`,
       links: [['https://data2go.nyc', 'DATA2GO.NYC'], ['https://data2gohealth.nyc', 'DATA2GOHEALTH.NYC'], ['https://ourhome.nyc', 'OurHome.NYC']],
       async dots() { return [{ ll: this.coord, label: 'Measure of America data tools' }]; },
       async layers() {

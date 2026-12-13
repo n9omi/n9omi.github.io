@@ -41,6 +41,10 @@
 <p class="home"><a href="/">Naomi Luna-Tinga</a></p>
 
 <h1>Law</h1>
+<nav class="subnav" aria-label="Law sections">
+  <a href="/law/" aria-current="page">Federal actions</a>
+  <a href="/law/legislation-tracker/">Legislation Tracker<span class="tag-ml">ML project</span></a>
+</nav>
 <p class="lede">New federal laws, executive orders and agency rules, sorted by topic: AI, technology, energy, finance, labor, health, defense, civil rights, trade and immigration.</p>
 <p class="asof" id="asof">Loading…</p>
 
@@ -60,7 +64,8 @@
   <h2>How the topics are assigned</h2>
   <p>Congress files every bill under one of 33 policy areas chosen by the Congressional Research Service, so laws carry their official area. Agency rules and executive orders don't have one. A text classifier trained on those congressional labels reads each Federal Register document's title and summary and predicts the area, which then maps to a topic. Anything that mentions artificial intelligence or machine learning also gets the AI tag.</p>
   <div class="stats" id="ml-stats"></div>
-  <p class="note">The classifier is TF-IDF over words and word pairs with a multinomial logistic regression, trained on the bills and joint resolutions of the 117th Congress (2021–22) from the <a href="https://huggingface.co/datasets/hheiden/us-congress-117-bills">us-congress-117-bills</a> dataset. Model, training code and next steps: <a href="https://github.com/n9omi/n9omi.github.io/tree/main/law/ml">law/ml</a>.</p>
+  <p class="note">The classifier is TF-IDF over words and word pairs with a multinomial logistic regression, trained on the bills and joint resolutions of the 117th Congress (2021–22) from the <a href="https://huggingface.co/datasets/hheiden/us-congress-117-bills">us-congress-117-bills</a> dataset.</p>
+  <p><a href="/law/legislation-tracker/">Read the full project: Legislation Tracker →</a> Data, model comparison, results by policy area, how far its confidence can be trusted, where it goes wrong, and a version you can try in your browser.</p>
 </section>
 
 <details class="methods">

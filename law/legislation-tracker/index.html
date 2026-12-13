@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legislation Tracker | Naomi Luna-Tinga</title>
+<meta name="description" content="A machine learning project that labels federal laws, agency rules and executive orders by policy area: data, model, evaluation, calibration, error analysis and a live in-browser demo.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .kicker { margin: 0 0 2px; color: var(--ink-3); font-size: 14px; }
+  .prose { max-width: 720px; }
+  .prose p, .prose li { margin: 0 0 12px; }
+  .toc { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 18px 0 0; font-size: 14px; }
+  .toc a { color: var(--ink-3); }
+  .toc a:hover { color: var(--ink); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px 32px; margin: 28px 0 8px; }
+  .stats p { margin: 0; }
+  .stats .big { font-size: 32px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stats .cap { color: var(--ink-2); font-size: 14px; line-height: 1.45; margin-top: 4px; }
+  h3.sub { margin: 32px 0 6px; font-size: 17px; }
+  .dash h2 { scroll-margin-top: 16px; }
+
+  /* try it */
+  .try { max-width: 860px; }
+  .try textarea { width: 100%; box-sizing: border-box; min-height: 110px; font: inherit; font-size: 15px; line-height: 1.5; padding: 10px 12px; border: 1px solid #ccc; border-radius: 4px; resize: vertical; }
+  .try textarea:focus { outline: 2px solid var(--series-1); outline-offset: 1px; border-color: transparent; }
+  .try .acts { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 10px 0 0; }
+  .btn { font: inherit; font-size: 15px; padding: 7px 14px; border: 1px solid #ccc; background: #fff; border-radius: 4px; cursor: pointer; color: var(--ink); }
+  .btn:hover { border-color: var(--ink); }
+  .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .try .status { color: var(--ink-3); font-size: 14px; }
+  .try .src { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); }
+  .out { margin: 18px 0 0; }
+  .out ol { list-style: none; margin: 0; padding: 0; }
+  .out ol > li { display: grid; grid-template-columns: minmax(160px, 300px) 1fr 56px; gap: 12px; align-items: center; padding: 5px 0; font-size: 15px; }
+  .out ol > li .track { height: 10px; background: var(--grid); border-radius: 0 5px 5px 0; position: relative; }
+  .out ol > li .track i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series-1); border-radius: 0 5px 5px 0; }
+  .out ol > li .pct { text-align: right; font-variant-numeric: tabular-nums; }
+  .out ol > li:first-child { font-weight: 700; }
+  .out .meta { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
+  .terms { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .terms li { background: #f0f0f0; border-radius: 3px; padding: 1px 8px; font-size: 14px; }
+  .terms li b { font-weight: 400; color: var(--ink-3); margin-left: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+  /* pipeline */
+  ol.pipe { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; counter-reset: step; }
+  ol.pipe li { position: relative; border-top: 2px solid var(--ink); padding: 10px 10px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.45; counter-increment: step; }
+  ol.pipe li b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
+  ol.pipe li b::before { content: counter(step) ". "; color: var(--ink-3); font-weight: 400; }
+  ol.pipe code { font-size: 13px; }
+
+  table.data td.l, table.data th.l { text-align: left; white-space: normal; }
+  table.data tr.us td { font-weight: 700; }
+  .vb { display: inline-flex; align-items: center; gap: 10px; justify-content: flex-end; }
+  .vb .tr { display: inline-block; width: 90px; height: 8px; background: var(--grid); border-radius: 0 4px 4px 0; position: relative; }
+  .vb .tr i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series-1); border-radius: 0 4px 4px 0; }
+  .vb .tr.n i { background: #9a9a9a; }
+  .vb .v { min-width: 38px; text-align: right; }
+  table.data .unit { font-weight: 400; }
+  @media (max-width: 560px) { .vb .tr { width: 44px; } #comp .unit { display: none; } }
+  .sel { font: inherit; font-size: 15px; padding: 4px 6px; margin: 4px 0 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 40px; margin-top: 14px; }
+  .two > * { min-width: 0; }
+  .two .panel .read { min-height: 0; }
+  .wrong { list-style: none; margin: 10px 0 0; padding: 0; max-width: 860px; }
+  .wrong li { padding: 10px 0; border-top: 1px solid var(--rule); font-size: 15px; }
+  .wrong li a { color: var(--ink); }
+  .wrong .vs { display: block; color: var(--ink-2); font-size: 14px; margin-top: 2px; }
+  .code { list-style: none; padding: 0; margin: 8px 0 0; }
+  .code li { margin: 0 0 6px; }
+  .code code, .prose code { font-size: 14px; background: #f4f4f4; padding: 1px 5px; border-radius: 3px; }
+  pre { background: #f6f6f6; padding: 12px 14px; border-radius: 4px; overflow-x: auto; font-size: 13px; line-height: 1.5; max-width: 720px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); margin: 4px 0 6px; }
+  .legend .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .legend .key.dash { height: 0; width: 14px; border-top: 2px dashed #999; border-radius: 0; vertical-align: 3px; }
+  svg.chart .diag { stroke: #999; stroke-dasharray: 4 3; fill: none; }
+  svg.chart .rel { fill: none; stroke: var(--series-1); stroke-width: 2; }
+  svg.chart .reldot { fill: var(--series-1); stroke: #fff; stroke-width: 2; }
+  svg.chart .axt { fill: var(--ink-3); font-size: 11px; }
+  @media (max-width: 760px) {
+    ol.pipe { grid-template-columns: 1fr; gap: 14px; }
+    .two { grid-template-columns: 1fr; }
+    .out ol > li { grid-template-columns: 1fr 64px 48px; gap: 8px; font-size: 14px; }
+  }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a> / <a href="/law/">Law</a></p>
+
+<h1>Law</h1>
+<nav class="subnav" aria-label="Law sections">
+  <a href="/law/">Federal actions</a>
+  <a href="/law/legislation-tracker/" aria-current="page">Legislation Tracker<span class="tag-ml">ML project</span></a>
+</nav>
+
+<p class="kicker">Data science and machine learning project</p>
+<h2 style="margin-top:0">Legislation Tracker</h2>
+<p class="lede">A text classifier that labels federal laws, agency rules and executive orders with the policy areas Congress uses, so new federal actions can be followed by topic. It sorts the documents on the <a href="/law/">Federal actions</a> page.</p>
+
+<div class="stats" id="stats">
+  <div><p class="big" id="s-laws">88.2%</p><p class="cap" id="s-laws-cap">right on the public laws of the 119th Congress, which it never saw. Recomputed every weekday.</p></div>
+  <div><p class="big" data-r="test.accuracy" data-f="pct">90.8%</p><p class="cap">right on <span data-r="data.test" data-f="int">3,792</span> held-out bills of the 117th Congress</p></div>
+  <div><p class="big" data-r="test.top2" data-f="pct">96.7%</p><p class="cap">of held-out bills have the right area among its top two guesses</p></div>
+  <div><p class="big" data-r="data.classes" data-f="int">31</p><p class="cap">policy areas, learned from <span data-r="data.train" data-f="int">11,373</span> labeled bills</p></div>
+</div>
+
+<nav class="toc" aria-label="On this page">
+  <a href="#try">Try it</a><a href="#problem">The problem</a><a href="#data">Data</a><a href="#model">Model</a>
+  <a href="#results">Results</a><a href="#calibration">Confidence</a><a href="#errors">Errors</a>
+  <a href="#agency">Agency documents</a><a href="#limits">Limitations</a><a href="#next">Next steps</a><a href="#code">Code</a>
+</nav>
+
+<!-- ------------------------------------------------------------ try it -->
+<section class="try">
+  <h2 id="try">Try it</h2>
+  <p class="lede">Paste a bill title, a rule summary or any policy text. The model runs in your browser, so nothing you type is sent anywhere.</p>
+  <label class="vh" for="txt">Text to classify</label>
+  <textarea id="txt" placeholder="For example: To establish a grant program for community solar projects on public housing, and for other purposes."></textarea>
+  <div class="acts">
+    <button type="button" class="btn primary" id="go">Classify</button>
+    <button type="button" class="btn" id="ex-rule">A recent agency rule</button>
+    <button type="button" class="btn" id="ex-law">A recent law</button>
+    <span class="status" id="status" aria-live="polite"></span>
+  </div>
+  <p class="src" id="src" hidden></p>
+  <div class="out" id="out" aria-live="polite"></div>
+</section>
+
+<!-- ------------------------------------------------------------ problem -->
+<section class="prose">
+  <h2 id="problem">The problem</h2>
+  <p>The Congressional Research Service (CRS) files every bill in Congress under one of 33 policy areas. That makes "all the labor bills this session" an easy question for Congress. But much of federal law is made elsewhere: agencies publish thousands of rules a year and the President signs executive orders, and none of those come with a policy area. So there's no common way to ask what happened in, say, energy policy this month across Congress, the agencies and the White House.</p>
+  <p>This project learns the CRS labels from bills and applies them to everything else. It is a supervised text classifier trained on one kind of document and used on another, so the questions that matter are how well it transfers, and how far its confidence can be trusted.</p>
+</section>
+<ol class="pipe" aria-label="How the pipeline runs">
+  <li><b>Labeled bills</b>117th Congress bills with their CRS policy areas, from Hugging Face</li>
+  <li><b>Train</b>TF-IDF features and a logistic regression, exported to <code>model.json</code></li>
+  <li><b>Evaluate</b>Held-out bills, duplicate check, calibration, error analysis</li>
+  <li><b>Daily build</b>A GitHub Action pulls new laws (GovInfo) and Federal Register documents and labels them</li>
+  <li><b>Federal actions page</b>Filter by topic. Every new law is a fresh test against Congress's own label</li>
+</ol>
+
+<!-- ------------------------------------------------------------ data -->
+<section class="prose">
+  <h2 id="data">Data</h2>
+  <p><b>Training and test.</b> Every bill and joint resolution of the 117th Congress (2021–22) with its CRS policy area, title and latest CRS summary, from the <a href="https://huggingface.co/datasets/hheiden/us-congress-117-bills">us-congress-117-bills</a> dataset on Hugging Face (MIT license), split into <span data-r="data.train" data-f="int">11,373</span> bills for training and <span data-r="data.test" data-f="int">3,792</span> for testing. Each bill becomes one text: its short title, official title and the first 2,000 characters of its summary, a median of <span data-r="data.medianWords" data-f="int">111</span> words. Two areas with too few bills to learn from (Private Legislation, and Social Sciences and History) are dropped, which leaves 31.</p>
+  <p><b>Out-of-time test.</b> The public laws of the 119th Congress (2025–26), with their CRS areas from GovInfo's bill status files. These come from a different Congress than the training data, so they're the fairer test, and the daily build adds each new law and rescores the model.</p>
+  <p><b>Where it's used.</b> Final rules, proposed rules and presidential documents from the Federal Register API over the last 45 days. These have no labels.</p>
+  <p>The areas are very uneven. Health has <span id="n-max">1,470</span> training bills, Sports and Recreation <span id="n-min">25</span>. The class weights in the model compensate, and the results table below shows every area.</p>
+</section>
+
+<!-- ------------------------------------------------------------ model -->
+<section>
+  <div class="prose">
+    <h2 id="model">Model</h2>
+    <p>Each text becomes TF-IDF features over words and word pairs (<span data-r="data.features" data-f="int">20,000</span> features, sublinear term frequency, English stop words removed), and a multinomial logistic regression with class-balanced weights picks the area. It's deliberately simple, for three reasons. It runs anywhere: the coefficients are exported to JSON as 16-bit floats, so the daily build runs it in plain Python with no ML libraries, and this page runs it in JavaScript. It gives probabilities, which the tracker shows and can filter on. And it's readable: every word has a weight for every area (see <a href="#learned">what it learned</a>).</p>
+  </div>
+  <h3 class="sub">Against simpler and alternative models</h3>
+  <p class="note" style="margin:0 0 8px">Same features and split. Accuracy on held-out bills and on the 119th Congress laws as of <span data-r="generated" data-f="day">Dec 13, 2026</span>.</p>
+  <div class="tbl-wrap" style="max-width:860px">
+    <table class="data" id="comp">
+      <thead><tr><th class="l">Model</th><th>Held-out bills</th><th>Macro F1</th><th>119th Congress laws</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="prose note" style="margin-top:10px" id="comp-read">A linear SVM does about as well, within a couple of documents on either test, so the difference is noise. Logistic regression stays because it gives probabilities.</p>
+
+  <h3 class="sub">Learning curve</h3>
+  <div class="panel" style="max-width:720px">
+    <p class="read" id="lc-read">Trained on growing random shares of the training bills and tested on the same held-out set. Each step roughly doubles the data.</p>
+    <div class="chart-box" id="lc"></div>
+  </div>
+</section>
+
+<!-- ------------------------------------------------------------ results -->
+<section>
+  <h2 id="results">Results</h2>
+  <div class="prose">
+    <h3 class="sub" style="margin-top:12px">How honest is <span data-r="test.accuracy" data-f="pct">90.8%</span>?</h3>
+    <p id="dup-read">A random split flatters the model. <span data-r="duplicates.share" data-f="pct">28.6%</span> of held-out bills share a title with a training bill: House and Senate companion bills, and bills reintroduced after failing. The model gets <span data-r="duplicates.accDup" data-f="pct">97.2%</span> of those right and <span data-r="duplicates.accNew" data-f="pct">88.2%</span> of the other <span data-r="duplicates.nNew" data-f="int">2,706</span>. That second number lines up with the 119th Congress laws, which come from a different Congress entirely, so about 88% is the fair estimate for new documents written like bills. From titles alone it gets <span data-r="test.titleOnly" data-f="pct">85.2%</span>.</p>
+  </div>
+
+  <h3 class="sub">By policy area</h3>
+  <p class="note" style="margin:0 0 8px">Held-out bills of the 117th Congress. Precision: of the bills it put in an area, the share that belong there. Recall: of the bills that belong in an area, the share it found. F1 balances the two. Select a column to sort.</p>
+  <div class="tbl-wrap">
+    <table class="data" id="areas">
+      <thead><tr>
+        <th class="l"><button type="button" data-k="area">Policy area</button></th>
+        <th><button type="button" data-k="train">Training bills</button></th>
+        <th class="hide-sm"><button type="button" data-k="test">Test bills</button></th>
+        <th><button type="button" data-k="precision">Precision</button></th>
+        <th><button type="button" data-k="recall">Recall</button></th>
+        <th aria-sort="descending"><button type="button" data-k="f1">F1</button></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="panel" style="max-width:720px;margin-top:32px">
+    <h3>Small areas do worst</h3>
+    <p class="read" id="sc-read">F1 against the number of training bills, one dot per policy area.</p>
+    <div class="chart-box" id="sc"></div>
+  </div>
+    <div class="panel" style="max-width:960px;margin-top:32px">
+      <h3>Most common mistakes</h3>
+      <p class="read">Held-out bills, by true area and the area the model chose. <span data-r="errorsTotal" data-f="int">350</span> bills were wrong in all.</p>
+      <div class="tbl-wrap">
+        <table class="data" id="conf">
+          <thead><tr><th class="l">True area</th><th class="l">Labeled as</th><th>Bills</th><th>Share of true area</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+</section>
+
+<!-- ------------------------------------------------------------ calibration -->
+<section>
+  <h2 id="calibration">Can you trust its confidence?</h2>
+  <p class="lede prose" id="cal-lede">Partly, and in a useful direction: on bills, it is underconfident. It's right more often than it says.</p>
+  <div class="two">
+    <div class="panel">
+      <h3>Stated confidence against accuracy</h3>
+      <p class="read" id="cal-read"></p>
+      <div class="legend"><span><i class="key" style="background:var(--series-1)"></i>Model, by confidence band</span><span><i class="key dash"></i>Perfect calibration</span></div>
+      <div class="chart-box" id="cal"></div>
+    </div>
+    <div class="panel">
+      <h3>Trading coverage for accuracy</h3>
+      <p class="read" id="cov-read"></p>
+      <div class="chart-box" id="cov"></div>
+    </div>
+  </div>
+  <p class="prose note" style="margin-top:16px">Spreading probability over 31 classes with class-balanced weights tends to flatten it. The percentages on the Federal actions page therefore understate how often the label is right, at least for text that reads like a bill. Recalibrating is on the list of next steps.</p>
+</section>
+
+<!-- ------------------------------------------------------------ errors -->
+<section>
+  <h2 id="errors">Where it goes wrong</h2>
+  <div class="prose">
+    <p id="wrong-read">Laws of the 119th Congress the model got wrong, against the area the CRS gave them.</p>
+  </div>
+  <ul class="wrong" id="wrong"></ul>
+  <button type="button" class="btn" id="wrong-more" hidden style="margin-top:8px"></button>
+
+  <h3 class="sub" id="learned">What it learned</h3>
+  <p class="prose" style="margin:0 0 4px">The words and word pairs with the most weight toward each area. In the smallest areas, some are names from a single bill, a sign of too few examples.</p>
+  <label for="area-sel" class="vh">Policy area</label>
+  <select id="area-sel" class="sel"></select>
+  <ul class="terms" id="top-terms"></ul>
+</section>
+
+<!-- ------------------------------------------------------------ agency documents -->
+<section>
+  <h2 id="agency">On agency documents</h2>
+  <p class="lede prose" id="fr-lede">The model is much less sure of itself on Federal Register documents than on bills.</p>
+  <div class="two">
+    <div class="panel">
+      <h3>Held-out bills</h3>
+      <p class="read">Share of documents by the model's confidence in its top choice</p>
+      <div class="chart-box" id="h-bills"></div>
+    </div>
+    <div class="panel">
+      <h3>Federal Register documents, last 45 days</h3>
+      <p class="read" id="h-fr-read">Same measure, live from the tracker's data</p>
+      <div class="chart-box" id="h-fr"></div>
+    </div>
+  </div>
+  <p class="prose" style="margin-top:16px" id="fr-read">Agency documents are shorter (a title and a one-paragraph abstract, and sometimes only a title) and written in agency language rather than bill language. Without labels there is no accuracy to report yet, which is the first next step.</p>
+</section>
+
+<!-- ------------------------------------------------------------ limits -->
+<section class="prose">
+  <h2 id="limits">Limitations</h2>
+  <ul>
+    <li><b>Trained on bills, used on rules.</b> Most of what it labels day to day is agency documents, where it has no ground truth yet.</li>
+    <li><b>One label per document.</b> Many laws span areas. Resolutions overturning Bureau of Land Management oil and gas decisions are Energy to the CRS and Public Lands to the model, and both are defensible.</li>
+    <li><b>Underconfident probabilities</b> on bills, as shown above, and unmeasured calibration on agency documents.</li>
+    <li><b>Thin areas.</b> Sports and Recreation, and Arts, Culture, Religion, have under 30 training bills each, and it shows.</li>
+    <li><b>One Congress of training data.</b> Language drifts: new programs, agencies and issues appear every session.</li>
+    <li><b>Topic isn't importance.</b> It says what a document is about, not whether it matters. It is a reading aid, not legal advice.</li>
+  </ul>
+</section>
+
+<!-- ------------------------------------------------------------ next -->
+<section class="prose">
+  <h2 id="next">Next steps</h2>
+  <ol>
+    <li><b>Measure it where it's used.</b> Hand-label 200 Federal Register documents (rules, proposed rules, executive orders) and report accuracy on that set.</li>
+    <li><b>Calibrate.</b> Fit temperature scaling on a validation split so the percentages on the tracker mean what they say.</li>
+    <li><b>More Congresses.</b> Add the 115th, 116th and 118th from GovInfo bulk data and split by time: train on older Congresses, test on newer ones, and track drift.</li>
+    <li><b>Several labels per document.</b> Predict the CRS legislative subject terms as well as one policy area.</li>
+    <li><b>Stronger models.</b> Compare a fine-tuned legal language model (for example Legal-BERT or a small modern encoder) on the same splits.</li>
+    <li><b>Beyond topics.</b> Predict which bills get a floor vote or become law from text, sponsors and committee, and which proposed rules become final rules, and how long that takes.</li>
+  </ol>
+</section>
+
+<!-- ------------------------------------------------------------ code -->
+<section class="prose">
+  <h2 id="code">Code and data</h2>
+  <ul class="code">
+    <li><a href="https://github.com/n9omi/n9omi.github.io/blob/main/law/ml/train.py"><code>train.py</code></a> trains the model and exports it to <a href="/law/ml/model.json"><code>model.json</code></a></li>
+    <li><a href="https://github.com/n9omi/n9omi.github.io/blob/main/law/ml/evaluate.py"><code>evaluate.py</code></a> scores the deployed model and writes <a href="/law/ml/report.json"><code>report.json</code></a>, the source of every held-out number on this page</li>
+    <li><a href="https://github.com/n9omi/n9omi.github.io/blob/main/law/ml/classify.py"><code>classify.py</code></a> runs the model in plain Python</li>
+    <li><a href="https://github.com/n9omi/n9omi.github.io/blob/main/law/build.py"><code>build.py</code></a> builds the Federal actions page each weekday and writes <a href="/law/data.json"><code>data.json</code></a></li>
+  </ul>
+  <pre>python3 law/ml/train.py train.parquet test.parquet      # model.json, metrics.json
+python3 law/ml/evaluate.py train.parquet test.parquet   # report.json
+python3 law/build.py                                    # data.json</pre>
+</section>
+
+<script src="/assets/charts.js"></script>
+<script>
+(function () {
+  "use strict";
+  var R, D;
+  var AREA_TOPIC = {
+    "Science, Technology, Communications": "Technology and privacy", "Energy": "Energy", "Environmental Protection": "Environment",
+    "Public Lands and Natural Resources": "Environment", "Water Resources Development": "Environment",
+    "Finance and Financial Sector": "Finance and tax", "Economics and Public Finance": "Finance and tax", "Taxation": "Finance and tax",
+    "Labor and Employment": "Labor", "Health": "Health", "Armed Forces and National Security": "Military and defense",
+    "Civil Rights and Liberties, Minority Issues": "Civil rights", "Foreign Trade and International Finance": "Trade",
+    "Immigration": "Immigration"
+  };
+  var AI = /artificial intelligence|machine learning|\bA\.?I\.?\b(?! ?[-–] ?\d)|large language model|generative model|deepfake|automated decision|algorithmic|neural network/i;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function pct(v, d) { return v === null || v === undefined ? "–" : (v * 100).toFixed(d === undefined ? 1 : d) + "%"; }
+  function int(v) { return Number(v).toLocaleString("en-US"); }
+  function get(o, path) { return path.split(".").reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------------------------------------------------------- report-driven numbers */
+  function fillNumbers() {
+    document.querySelectorAll("[data-r]").forEach(function (el) {
+      var v = get(R, el.dataset.r);
+      if (v === undefined || v === null) return;
+      el.textContent = el.dataset.f === "pct" ? pct(v) : el.dataset.f === "day" ? Charts.fmtDay(v) : int(v);
+    });
+    var counts = R.data.trainCounts, names = Object.keys(counts);
+    $("n-max").textContent = int(counts[names[0]]);
+    $("n-min").textContent = int(counts[names[names.length - 1]]);
+  }
+
+  function comparison() {
+    $("comp").querySelector("tbody").innerHTML = R.comparison.map(function (m) {
+      return '<tr' + (m.deployed ? ' class="us"' : "") + '><td class="l">' + esc(m.model) + (m.deployed ? " (deployed)" : "") +
+        '<span class="unit">' + esc(m.about) + "</span></td><td>" + pct(m.accuracy) + "</td><td>" + m.macroF1.toFixed(2) + "</td><td>" + pct(m.laws119) + "</td></tr>";
+    }).join("");
+  }
+
+  function learningCurve() {
+    var c = R.learningCurve, first = c[0], last = c[c.length - 1];
+    $("lc-read").textContent = "Accuracy on held-out bills rises from " + pct(first.acc, 0) + " with " + int(first.n) + " training bills to " + pct(last.acc, 0) +
+      " with all " + int(last.n) + ", and macro F1 (which weights every area equally) from " + first.macroF1.toFixed(2) + " to " + last.macroF1.toFixed(2) +
+      ". Neither has flattened, so more labeled bills from earlier Congresses should still help. Each step roughly doubles the data.";
+    Charts.line($("lc"), {
+      kind: "cat", height: 200, label: "Learning curve: accuracy and macro F1 by number of training bills",
+      series: [
+        { name: "Accuracy", color: "var(--series-1)", points: c.map(function (p) { return [int(p.n), p.acc * 100]; }) },
+        { name: "Macro F1", color: "var(--series-2)", points: c.map(function (p) { return [int(p.n), p.macroF1 * 100]; }) }
+      ],
+      dots: true, fmt: function (v) { return Charts.fmtNum(v, 1) + "%"; }, tickFmt: function (v) { return v + "%"; },
+      tipX: function (x) { return x + " training bills"; }
+    });
+  }
+
+  /* ---------------------------------------------------------- per-area table */
+  var sortKey = "f1", sortDir = -1;
+  function areas() {
+    var rows = R.perClass.slice().sort(function (a, b) {
+      var x = a[sortKey], y = b[sortKey];
+      return (typeof x === "string" ? x.localeCompare(y) : x - y) * sortDir;
+    });
+    var maxTrain = Math.max.apply(null, R.perClass.map(function (r) { return r.train; }));
+    $("areas").querySelector("tbody").innerHTML = rows.map(function (r) {
+      return '<tr><td class="l">' + esc(r.area) + '</td><td><span class="vb"><span class="v">' + int(r.train) + '</span><span class="tr n" aria-hidden="true"><i style="width:' +
+        (r.train / maxTrain * 100).toFixed(1) + '%"></i></span></span></td><td class="hide-sm">' + int(r.test) + "</td><td>" + r.precision.toFixed(2) + "</td><td>" + r.recall.toFixed(2) +
+        '</td><td><span class="vb"><span class="v">' + r.f1.toFixed(2) + '</span><span class="tr" aria-hidden="true"><i style="width:' + (r.f1 * 100).toFixed(1) + '%"></i></span></span></td></tr>';
+    }).join("");
+    $("areas").querySelectorAll("thead th").forEach(function (th) {
+      var k = th.querySelector("button").dataset.k;
+      if (k === sortKey) th.setAttribute("aria-sort", sortDir < 0 ? "descending" : "ascending"); else th.removeAttribute("aria-sort");
+    });
+  }
+  $("areas").querySelector("thead").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var k = b.dataset.k;
+    if (k === sortKey) sortDir = -sortDir; else { sortKey = k; sortDir = k === "area" ? 1 : -1; }
+    areas();
+  });
+
+  function scatterF1() {
+    var pc = R.perClass, small = pc.filter(function (r) { return r.train < 100; });
+    var avg = function (a) { return a.reduce(function (s, r) { return s + r.f1; }, 0) / a.length; };
+    var big = pc.filter(function (r) { return r.train >= 300; });
+    $("sc-read").textContent = "One dot per policy area. The " + small.length + " areas with under 100 training bills average F1 " + avg(small).toFixed(2) +
+      "; the " + big.length + " with 300 or more average " + avg(big).toFixed(2) + ".";
+    Charts.scatter($("sc"), {
+      height: 260, xLog: true, xTicks: [25, 50, 100, 250, 500, 1000], xDomain: [20, 1600], label: "F1 by number of training bills, per policy area",
+      points: pc.map(function (r) { return [r.train, r.f1, r.area]; }),
+      xFmt: function (v) { return int(v); }, yFmt: function (v) { return v.toFixed(1); }, xTitle: "training bills (log scale)",
+      tipFmt: function (p) { return "F1 <b>" + p[1].toFixed(2) + "</b>, " + int(p[0]) + " training bills"; }
+    });
+  }
+
+  function confusions() {
+    $("conf").querySelector("tbody").innerHTML = R.confusions.slice(0, 10).map(function (c) {
+      return '<tr><td class="l">' + esc(c.true) + '</td><td class="l">' + esc(c.pred) + "</td><td>" + c.n + "</td><td>" + pct(c.shareOfTrue) + "</td></tr>";
+    }).join("");
+  }
+
+  /* ---------------------------------------------------------- calibration */
+  function reliability(container, bins) {
+    var NS = "http://www.w3.org/2000/svg";
+    function el(n, a, p) { var x = document.createElementNS(NS, n); for (var k in a) x.setAttribute(k, a[k]); if (p) p.appendChild(x); return x; }
+    function draw() {
+      container.textContent = "";
+      var W = Math.max(260, container.clientWidth), H = 260, m = { t: 10, r: 12, b: 34, l: 40 };
+      var X = function (v) { return m.l + v * (W - m.l - m.r); }, Y = function (v) { return m.t + (1 - v) * (H - m.t - m.b); };
+      var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, class: "chart", role: "img",
+        "aria-label": "Reliability diagram: accuracy against stated confidence, in ten bands" }, container);
+      [0, 0.25, 0.5, 0.75, 1].forEach(function (t) {
+        el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), class: "grid" }, svg);
+        el("text", { x: m.l - 6, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = t * 100 + "%";
+        el("text", { x: X(t), y: H - 18, "text-anchor": t === 0 ? "start" : t === 1 ? "end" : "middle", class: "tick" }, svg).textContent = t * 100 + "%";
+      });
+      el("text", { x: W - m.r, y: H - 2, "text-anchor": "end", class: "axt" }, svg).textContent = "stated confidence";
+      el("line", { x1: X(0), y1: Y(0), x2: X(1), y2: Y(1), class: "diag" }, svg);
+      var use = bins.filter(function (b) { return b.n >= 20; });
+      el("path", { d: use.map(function (b, i) { return (i ? "L" : "M") + X(b.conf).toFixed(1) + "," + Y(b.acc).toFixed(1); }).join(""), class: "rel" }, svg);
+      var tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; container.appendChild(tip);
+      use.forEach(function (b) {
+        var dot = el("circle", { cx: X(b.conf), cy: Y(b.acc), r: 4.5, class: "reldot" }, svg);
+        var hit = el("circle", { cx: X(b.conf), cy: Y(b.acc), r: 14, fill: "transparent" }, svg);
+        function show() {
+          dot.setAttribute("r", 6);
+          tip.innerHTML = '<span class="tip-x">Confidence ' + pct(b.lo, 0) + "–" + pct(b.hi, 0) + ", " + int(b.n) + " bills</span>Said <b>" + pct(b.conf, 0) + "</b>, right <b>" + pct(b.acc, 0) + "</b>";
+          tip.hidden = false;
+          var r = svg.getBoundingClientRect(), k = r.width / W;
+          tip.style.top = Math.max(0, Y(b.acc) * k - 12) + "px";
+          tip.style.left = Math.min(Math.max(0, X(b.conf) * k - tip.offsetWidth / 2), r.width - tip.offsetWidth) + "px";
+        }
+        hit.addEventListener("pointerenter", show);
+        hit.addEventListener("pointerdown", show);
+        hit.addEventListener("pointerleave", function () { dot.setAttribute("r", 4.5); tip.hidden = true; });
+      });
+    }
+    draw();
+    var lastW = container.clientWidth;
+    window.addEventListener("resize", function () { if (Math.abs(container.clientWidth - lastW) > 8) { lastW = container.clientWidth; draw(); } });
+  }
+
+  function calibration() {
+    var bins = R.calibration.bins;
+    var b45 = bins.filter(function (b) { return b.lo === 0.4; })[0], b25 = bins.filter(function (b) { return b.lo === 0.2; })[0];
+    $("cal-read").textContent = "Each dot is a band of held-out bills grouped by the model's confidence. Points above the dashed line mean it was right more often than it said: bills it gave " +
+      pct(b45.lo, 0) + "–" + pct(b45.hi, 0) + " were right " + pct(b45.acc, 0) + " of the time, and " + pct(b25.lo, 0) + "–" + pct(b25.hi, 0) + " " + pct(b25.acc, 0) +
+      ". Expected calibration error: " + R.calibration.ece.toFixed(3) + ".";
+    reliability($("cal"), bins);
+    var s = R.selective;
+    var at = function (t) { return s.filter(function (x) { return Math.abs(x.t - t) < 1e-6; })[0]; };
+    var a5 = at(0.5), a8 = at(0.8);
+    $("cov-read").textContent = "Keeping only predictions above a confidence threshold. Above 50%, it labels " + pct(a5.coverage, 0) + " of bills at " + pct(a5.acc) +
+      " accuracy; above 80%, " + pct(a8.coverage, 0) + " at " + pct(a8.acc) + ".";
+    Charts.line($("cov"), {
+      kind: "cat", height: 220, label: "Share of bills labeled and accuracy, by confidence threshold",
+      series: [
+        { name: "Accuracy", color: "var(--series-1)", points: s.map(function (x) { return [Math.round(x.t * 100) + "%", x.acc * 100]; }) },
+        { name: "Bills labeled", color: "var(--series-2)", points: s.map(function (x) { return [Math.round(x.t * 100) + "%", x.coverage * 100]; }) }
+      ],
+      fmt: function (v) { return Charts.fmtNum(v, 1) + "%"; }, tickFmt: function (v) { return v + "%"; },
+      tipX: function (x) { return "Confidence at least " + x; }
+    });
+  }
+
+  function topTerms() {
+    var sel = $("area-sel"), names = Object.keys(R.topTerms).sort();
+    sel.innerHTML = names.map(function (n) { return "<option" + (n === "Energy" ? " selected" : "") + ">" + esc(n) + "</option>"; }).join("");
+    function show() { $("top-terms").innerHTML = R.topTerms[sel.value].map(function (t) { return "<li>" + esc(t) + "</li>"; }).join(""); }
+    sel.addEventListener("change", show); show();
+  }
+
+  /* ---------------------------------------------------------- live data: laws and agency documents */
+  function lawsLive() {
+    var classes = R.perClass.map(function (r) { return r.area; });
+    var scored = D.laws.filter(function (l) { return l.label === "crs" && classes.indexOf(l.area) >= 0; });
+    var wrong = scored.filter(function (l) { return l.pred !== l.area; });
+    var acc = 1 - wrong.length / scored.length;
+    $("s-laws").textContent = pct(acc);
+    $("s-laws-cap").textContent = "right on the " + scored.length + " public laws of the " + D.congress + "th Congress so far, which it never saw. Recomputed every weekday.";
+    $("wrong-read").textContent = "It got " + wrong.length + " of the " + scored.length + " laws of the " + D.congress +
+      "th Congress wrong. Here they are against the area the CRS gave them, newest first, updated as new laws arrive. Several are arguably two-topic, and it was less sure of them: a median confidence of " +
+      pct(median(wrong.map(function (l) { return l.predP; })), 0) + " on these, against " + pct(median(scored.filter(function (l) { return l.pred === l.area; }).map(function (l) { return l.predP; })), 0) + " on the ones it got right.";
+    $("wrong").innerHTML = wrong.map(function (l, i) {
+      return "<li" + (i >= 6 ? " hidden" : "") + '><a href="' + esc(l.url) + '">' + esc(l.title) + "</a> <span class=\"note\">" + esc(l.id) + ", " + Charts.fmtDay(l.date) + "</span>" +
+        '<span class="vs">CRS: ' + esc(l.area) + " · Model: " + esc(l.pred) + ", " + pct(l.predP, 0) + "</span></li>";
+    }).join("");
+    var more = $("wrong-more");
+    if (wrong.length > 6) {
+      more.hidden = false; more.textContent = "Show all " + wrong.length;
+      more.onclick = function () { $("wrong").querySelectorAll("li[hidden]").forEach(function (li) { li.hidden = false; }); more.hidden = true; };
+    }
+  }
+
+  function median(a) {
+    if (!a.length) return null;
+    var s = a.slice().sort(function (x, y) { return x - y; }), k = Math.floor(s.length / 2);
+    return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2;
+  }
+
+  function histograms() {
+    var labels = ["0–10%", "10–20%", "20–30%", "30–40%", "40–50%", "50–60%", "60–70%", "70–80%", "80–90%", "90–100%"];
+    var nb = R.calibration.bins.reduce(function (s, b) { return s + b.n; }, 0);
+    var billShare = labels.map(function (lab, i) {
+      var b = R.calibration.bins.filter(function (x) { return Math.round(x.lo * 10) === i; })[0];
+      return [lab, b ? b.n / nb * 100 : 0];
+    });
+    var fr = D.rules.filter(function (r) { return !r.routine; });
+    var counts = labels.map(function () { return 0; });
+    fr.forEach(function (r) { counts[Math.min(9, Math.floor(r.p * 10))]++; });
+    var frShare = counts.map(function (n, i) { return [labels[i], n / fr.length * 100]; });
+    var top = Math.max.apply(null, billShare.concat(frShare).map(function (p) { return p[1]; }));
+    var opts = function (pts, label) {
+      return { points: pts, height: 170, label: label, max: top, fmt: function (v) { return Charts.fmtNum(v, 0) + "%"; }, xFmt: function (x) { return x.split("–")[0] + "%"; },
+        unit: "of documents" };
+    };
+    Charts.bars($("h-bills"), opts(billShare, "Held-out bills by model confidence"));
+    Charts.bars($("h-fr"), opts(frShare, "Federal Register documents by model confidence"));
+    var mf = median(fr.map(function (r) { return r.p; })), above = fr.filter(function (r) { return r.p >= 0.5; }).length / fr.length;
+    $("h-fr-read").textContent = "Same measure, " + int(fr.length) + " documents, live from the Federal actions page";
+    $("fr-lede").textContent = "On a typical held-out bill the model is " + pct(R.test.medianConfidence, 0) + " sure of its answer; on a typical Federal Register document, " +
+      pct(mf, 0) + ". Only " + pct(above, 0) + " of agency documents get a label it's more than half sure of. That gap is the clearest sign of the shift from bills to agency documents.";
+  }
+
+  /* ---------------------------------------------------------- try it: the model in the browser */
+  var M = null, loading = null;
+  function half(h) {
+    var s = h & 0x8000 ? -1 : 1, e = (h >> 10) & 0x1f, f = h & 0x3ff;
+    if (e === 0) return s * Math.pow(2, -14) * (f / 1024);
+    if (e === 31) return f ? NaN : s * Infinity;
+    return s * Math.pow(2, e - 15) * (1 + f / 1024);
+  }
+  function loadModel() {
+    if (loading) return loading;
+    $("status").textContent = "Loading the model (2 MB)…";
+    loading = fetch("/law/ml/model.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (m) {
+      var n = m.vocab.length, index = new Map();
+      m.vocab.forEach(function (t, i) { index.set(t, i); });
+      var W = m.coef.map(function (b64) {
+        var bin = atob(b64), u8 = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        var dv = new DataView(u8.buffer), f = new Float32Array(n);
+        for (var j = 0; j < n; j++) f[j] = half(dv.getUint16(j * 2, true));
+        return f;
+      });
+      M = { index: index, vocab: m.vocab, idf: m.idf, classes: m.classes, b: m.intercept, W: W, stop: new Set(m.stopWords) };
+      $("status").textContent = "";
+    }).catch(function () { loading = null; $("status").textContent = "The model didn't load. Try again."; });
+    return loading;
+  }
+  // Same steps as scikit-learn's TfidfVectorizer: lowercase, tokens of 2+ word characters,
+  // stop words out, words and word pairs, 1 + log(count) times idf, unit length.
+  function features(text) {
+    var words = (text.toLowerCase().match(/[\p{L}\p{N}_]{2,}/gu) || []).filter(function (w) { return !M.stop.has(w); });
+    var grams = words.slice();
+    for (var i = 1; i < words.length; i++) grams.push(words[i - 1] + " " + words[i]);
+    var counts = new Map();
+    grams.forEach(function (g) { var k = M.index.get(g); if (k !== undefined) counts.set(k, (counts.get(k) || 0) + 1); });
+    var x = [], norm = 0;
+    counts.forEach(function (c, k) { var v = (1 + Math.log(c)) * M.idf[k]; x.push([k, v]); norm += v * v; });
+    norm = Math.sqrt(norm) || 1;
+    return x.map(function (p) { return [p[0], p[1] / norm]; });
+  }
+  function classify(text) {
+    var x = features(text);
+    var scores = M.W.map(function (row, c) { return x.reduce(function (s, p) { return s + p[1] * row[p[0]]; }, M.b[c]); });
+    var mx = Math.max.apply(null, scores), ex = scores.map(function (s) { return Math.exp(s - mx); }), z = ex.reduce(function (a, b) { return a + b; }, 0);
+    var ranked = M.classes.map(function (c, i) { return { area: c, p: ex[i] / z, i: i }; }).sort(function (a, b) { return b.p - a.p; });
+    var top = ranked[0];
+    var why = x.map(function (p) { return { term: M.vocab[p[0]], w: p[1] * M.W[top.i][p[0]] }; })
+      .filter(function (t) { return t.w > 0; }).sort(function (a, b) { return b.w - a.w; }).slice(0, 8);
+    return { ranked: ranked, why: why, known: x.length };
+  }
+  function render(truth) {
+    var text = $("txt").value.trim();
+    if (!text) { $("out").innerHTML = ""; return; }
+    var r = classify(text);
+    if (!r.known) { $("out").innerHTML = '<p class="meta">None of these words are in the model\'s vocabulary. Try a longer passage.</p>'; return; }
+    var top = r.ranked[0], topic = AREA_TOPIC[top.area] || "Everything else";
+    if (AI.test(text)) topic = "AI" + (AREA_TOPIC[top.area] ? " and " + topic : "");
+    var html = "<ol>" + r.ranked.slice(0, 5).map(function (c) {
+      return '<li><span>' + esc(c.area) + '</span><span class="track"><i style="width:' + (c.p * 100).toFixed(1) + '%"></i></span><span class="pct">' + pct(c.p, 0) + "</span></li>";
+    }).join("") + "</ol>";
+    html += '<p class="meta">On the Federal actions page this would be filed under <b>' + esc(topic) + "</b>. On bills its percentages run low: it is right more often than it says (<a href=\"#calibration\">why</a>)." +
+      (truth ? (truth === top.area ? " That matches the CRS's own label." : " The CRS labeled it <b>" + esc(truth) + "</b>.") : "") + "</p>";
+    if (r.why.length) html += '<p class="meta">Words that pushed it most toward ' + esc(top.area) + ":</p><ul class=\"terms\">" +
+      r.why.map(function (t) { return "<li>" + esc(t.term) + "<b>+" + t.w.toFixed(2) + "</b></li>"; }).join("") + "</ul>";
+    $("out").innerHTML = html;
+  }
+  var truth = null;
+  function run() { loadModel().then(function () { if (M) render(truth); }); }
+  var timer;
+  $("txt").addEventListener("focus", loadModel, { once: true });
+  $("txt").addEventListener("input", function () {
+    truth = null; $("src").hidden = true;
+    clearTimeout(timer); timer = setTimeout(function () { if (M) render(null); }, 200);
+  });
+  $("go").addEventListener("click", run);
+  function example(kind) {
+    if (!D) return;
+    var pool = kind === "law" ? D.laws.filter(function (l) { return l.label === "crs"; }) : D.rules.filter(function (r) { return !r.routine && r.abstract; });
+    var it = pool[Math.floor(Math.random() * Math.min(pool.length, kind === "law" ? 40 : 150))];
+    $("txt").value = kind === "law" ? [it.title, it.official, it.abstract].filter(Boolean).join(". ") : it.title + ". " + it.abstract;
+    truth = kind === "law" ? it.area : null;
+    $("src").innerHTML = (kind === "law" ? esc(it.id) + ", signed " : "Federal Register, ") + Charts.fmtDay(it.date) + ': <a href="' + esc(it.url) + '">' + esc(it.title) + "</a>";
+    $("src").hidden = false;
+    run();
+  }
+  $("ex-rule").addEventListener("click", function () { example("rule"); });
+  $("ex-law").addEventListener("click", function () { example("law"); });
+
+  /* ---------------------------------------------------------- load */
+  fetch("/law/ml/report.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (r) {
+    R = r;
+    fillNumbers(); comparison(); learningCurve(); areas(); scatterF1(); confusions(); calibration(); topTerms();
+    return fetch("/law/data.json", { cache: "no-cache" }).then(function (x) { if (!x.ok) throw new Error(x.status); return x.json(); });
+  }).then(function (d) {
+    D = d; lawsLive(); histograms();
+  }).catch(function () {
+    $("wrong-read").textContent = "The live data didn't load. Reload the page to see the law-by-law results.";
+  });
+})();
+</script>
+</body>
+</html>

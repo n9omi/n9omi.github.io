@@ -173,13 +173,13 @@
   }
 
 
-  /* Vertical bars. opts: points [[label, value]], fmt, height, label, note (label -> text in tooltip). */
+  /* Vertical bars. opts: points [[label, value]], fmt, height, label, max (shared top of scale). */
   function bars(container, opts) {
     function draw() {
       container.textContent = "";
       var W = Math.max(240, container.clientWidth), H = opts.height || 160, m = { t: 10, r: 8, b: 24, l: 40 };
       var vals = opts.points.map(function (p) { return p[1]; });
-      var ticks = niceTicks(Math.min(0, Math.min.apply(null, vals)), Math.max(0, Math.max.apply(null, vals)), opts.ticks || 3);
+      var ticks = niceTicks(Math.min(0, Math.min.apply(null, vals)), Math.max(0, Math.max.apply(null, vals), opts.max || 0), opts.ticks || 3);
       var lo = ticks[0], hi = ticks[ticks.length - 1];
       var n = opts.points.length, bw = (W - m.l - m.r) / n, gap = Math.min(2, bw * 0.2);
       var Y = function (v) { return m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b); };

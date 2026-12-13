@@ -98,6 +98,13 @@ table.heat td.light { color: #fff; }
 .scale { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-3); margin-top: 10px; }
 .scale .ramp { width: 160px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgb(220,60,61), rgb(239,239,239), rgb(37,125,224)); }
 
+/* subsections of a page (Law: federal actions, Legislation Tracker) */
+.subnav { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 22px; border-bottom: 1px solid var(--rule); font-size: 15px; }
+.subnav a { color: var(--ink-2); padding: 2px 0 7px; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+.subnav a:hover { color: var(--ink); text-decoration: none; }
+.subnav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+.subnav .tag-ml { color: var(--ink-3); font-size: 13px; margin-left: 4px; }
+
 details.methods { margin-top: 56px; border-top: 1px solid var(--rule); padding-top: 12px; color: var(--ink-2); font-size: 14px; }
 details.methods summary { cursor: pointer; color: var(--ink); }
 details.methods h3 { margin-top: 16px; }

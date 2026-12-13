@@ -1,6 +1,8 @@
 # Policy-area classifier for federal legal documents
 
 A legal ML project that powers the topic tags on [/law/](https://n9omi.github.io/law/).
+The full write-up, with charts and a version that runs in the browser, is the
+[Legislation Tracker](https://n9omi.github.io/law/legislation-tracker/) page.
 
 ## The problem
 
@@ -29,8 +31,15 @@ fits it with scikit-learn and exports it to `model.json` (coefficients as float1
 `classify.py` runs it in plain Python so the daily build needs no ML libraries.
 
 ```sh
-python3 law/ml/train.py train.parquet test.parquet   # writes model.json and metrics.json
+python3 law/ml/train.py train.parquet test.parquet      # writes model.json and metrics.json
+python3 law/ml/evaluate.py train.parquet test.parquet   # writes report.json for the project page
 ```
+
+`evaluate.py` scores the deployed model exactly as the tracker runs it (16-bit
+coefficients), and adds per-area precision and recall, the largest confusions,
+calibration, coverage against accuracy, a duplicate-title check, the heaviest
+terms per area, a learning curve and a comparison with naive Bayes and a linear
+SVM.
 
 ## Results
 
@@ -40,9 +49,14 @@ python3 law/ml/train.py train.parquet test.parquet   # writes model.json and met
 | Same, titles only | 85.2% |
 | Public laws of the 119th Congress, never seen (n = 152) | 88.2% |
 
-The held-out bills flatter the model: House and Senate companion bills often share a
-title, so near-duplicates land on both sides of a random split. The out-of-time laws
-are the fairer number, and the build recomputes it every day as new laws arrive.
+The held-out bills flatter the model: 28.6% of them share a title with a training bill
+(House and Senate companions, reintroductions). It gets 97.2% of those right and 88.2%
+of the rest, which matches the out-of-time laws, so about 88% is the fair number. The
+build recomputes the out-of-time accuracy every day as new laws arrive.
+
+On bills the probabilities are underconfident (expected calibration error 0.118):
+bills it gives 40–50% are right 76% of the time. On Federal Register documents its
+median confidence is about half what it is on bills, a sign of the domain shift.
 
 Weakest areas are the small ones: Sports and Recreation, and Arts, Culture, Religion
 (F1 under 0.5), then Civil Rights and Liberties (0.75), which the model confuses with
@@ -53,12 +67,13 @@ Crime and Law Enforcement and Government Operations.
 1. **Measure it where it's used.** Federal Register documents have no CRS label, so hand-label
    200 of them (rules, proposed rules, executive orders) and report accuracy on that set.
    Agency rules use different language from bills; this is the real test.
-2. **More Congresses.** Add the 115th, 116th and 118th from GovInfo bill status bulk data,
+2. **Calibrate.** Fit temperature scaling on a validation split so the percentages on
+   the tracker mean what they say.
+3. **More Congresses.** Add the 115th, 116th and 118th from GovInfo bill status bulk data,
    split by Congress (train on older, test on newer) and track drift.
-3. **Stronger models.** Compare with a fine-tuned legal language model (for example
-   Legal-BERT or a small modern encoder) on the same splits, and calibrate the
-   probabilities the tracker shows.
-4. **Beyond topics.** Predict which bills get a floor vote or become law from text, sponsors
+4. **Stronger models.** Compare with a fine-tuned legal language model (for example
+   Legal-BERT or a small modern encoder) on the same splits.
+5. **Beyond topics.** Predict which bills get a floor vote or become law from text, sponsors
    and committee; or which proposed rules become final rules, and how long it takes.
-5. **Comment-period analytics.** Pull Regulations.gov comment counts for proposed rules
+6. **Comment-period analytics.** Pull Regulations.gov comment counts for proposed rules
    and model what draws public comment.

@@ -172,5 +172,101 @@
     return "rgb(" + c.join(",") + ")";
   }
 
-  global.Charts = { line: line, spark: spark, diverging: diverging, fmtNum: fmtNum, fmtDay: fmtDay, niceTicks: niceTicks };
+
+  /* Vertical bars. opts: points [[label, value]], fmt, height, label, note (label -> text in tooltip). */
+  function bars(container, opts) {
+    function draw() {
+      container.textContent = "";
+      var W = Math.max(240, container.clientWidth), H = opts.height || 160, m = { t: 10, r: 8, b: 24, l: 40 };
+      var vals = opts.points.map(function (p) { return p[1]; });
+      var ticks = niceTicks(Math.min(0, Math.min.apply(null, vals)), Math.max(0, Math.max.apply(null, vals)), opts.ticks || 3);
+      var lo = ticks[0], hi = ticks[ticks.length - 1];
+      var n = opts.points.length, bw = (W - m.l - m.r) / n, gap = Math.min(2, bw * 0.2);
+      var Y = function (v) { return m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b); };
+      var fmt = opts.fmt || function (v) { return fmtNum(v, 0); };
+      var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": opts.label || "", class: "chart" }, container);
+      ticks.forEach(function (t) {
+        el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), class: t === 0 ? "zero" : "grid" }, svg);
+        el("text", { x: m.l - 6, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = fmt(t);
+      });
+      var every = Math.ceil(n / Math.max(2, Math.floor((W - m.l - m.r) / 44)));
+      var tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; container.appendChild(tip);
+      opts.points.forEach(function (p, i) {
+        var x = m.l + i * bw + gap / 2, w = Math.max(1, bw - gap), y0 = Y(0), y = Y(p[1]), hgt = Math.abs(y0 - y);
+        // 4px rounded at the data end, square at the zero line
+        var r = Math.min(4, w / 2, hgt), s = p[1] >= 0 ? 1 : -1;
+        var d = "M" + x + "," + y0 + "V" + (y + s * r) + "Q" + x + "," + y + " " + (x + r) + "," + y + "H" + (x + w - r) +
+          "Q" + (x + w) + "," + y + " " + (x + w) + "," + (y + s * r) + "V" + y0 + "Z";
+        var bar = el("path", { d: hgt > 0.5 ? d : "M" + x + "," + y0 + "h" + w, class: "bar" + (p[2] ? " partial" : "") + (p[1] < 0 ? " neg" : "") }, svg);
+        var tail = (n - 1) % every;
+        if (i % every === 0 || (i === n - 1 && tail * bw >= 48)) {
+          el("text", { x: x + w / 2, y: H - 6, "text-anchor": "middle", class: "tick" }, svg).textContent = opts.xFmt ? opts.xFmt(p[0]) : p[0];
+        }
+        var hit = el("rect", { x: m.l + i * bw, y: m.t, width: bw, height: H - m.t - m.b, fill: "transparent" }, svg);
+        function show() {
+          bar.classList.add("on");
+          tip.innerHTML = '<span class="tip-x">' + p[0] + (p[2] ? " (" + p[2] + ")" : "") + "</span><b>" + fmt(p[1]) + "</b>" + (opts.unit ? " " + opts.unit : "");
+          tip.hidden = false;
+          var rr = svg.getBoundingClientRect(), left = (x + w / 2) * (rr.width / W);
+          tip.style.left = Math.min(Math.max(0, left - tip.offsetWidth / 2), rr.width - tip.offsetWidth) + "px";
+        }
+        hit.addEventListener("pointerenter", show);
+        hit.addEventListener("pointerdown", show);
+        hit.addEventListener("pointerleave", function () { bar.classList.remove("on"); tip.hidden = true; });
+      });
+    }
+    draw();
+    var lastW = container.clientWidth;
+    window.addEventListener("resize", function () { if (Math.abs(container.clientWidth - lastW) > 8) { lastW = container.clientWidth; draw(); } });
+  }
+
+  /* Scatter. opts: points [[x, y, label]], xFmt, yFmt, xLog, height, label. */
+  function scatter(container, opts) {
+    function draw() {
+      container.textContent = "";
+      var W = Math.max(260, container.clientWidth), H = opts.height || 300, m = { t: 10, r: 12, b: 34, l: 46 };
+      var pts = opts.points.filter(function (p) { return p[0] !== null && p[1] !== null; });
+      var fx = opts.xLog ? Math.log : function (v) { return v; };
+      var xsv = pts.map(function (p) { return fx(p[0]); }), ysv = pts.map(function (p) { return p[1]; });
+      var xt = opts.xTicks || niceTicks(Math.min.apply(null, xsv), Math.max.apply(null, xsv), 4);
+      var yt = niceTicks(Math.min.apply(null, ysv), Math.max.apply(null, ysv), 4);
+      var dom = opts.xDomain || [xt[0], xt[xt.length - 1]];
+      var x0 = opts.xTicks ? fx(dom[0]) : xt[0], x1 = opts.xTicks ? fx(dom[1]) : xt[xt.length - 1];
+      var X = function (v) { return m.l + (fx(v) - x0) / (x1 - x0) * (W - m.l - m.r); };
+      var Y = function (v) { return m.t + (1 - (v - yt[0]) / (yt[yt.length - 1] - yt[0])) * (H - m.t - m.b); };
+      var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", "aria-label": opts.label || "", class: "chart" }, container);
+      yt.forEach(function (t) {
+        el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), class: "grid" }, svg);
+        el("text", { x: m.l - 6, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = (opts.yFmt || String)(t);
+      });
+      xt.forEach(function (t) {
+        var v = opts.xTicks ? t : t;
+        el("text", { x: X(v), y: H - 16, "text-anchor": "middle", class: "tick" }, svg).textContent = (opts.xFmt || String)(v);
+      });
+      if (opts.xTitle) el("text", { x: W - m.r, y: H - 2, "text-anchor": "end", class: "tick" }, svg).textContent = opts.xTitle;
+      pts.forEach(function (p) { el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3, class: "pt" }, svg); });
+      var ring = el("circle", { r: 6, class: "ring", visibility: "hidden" }, svg);
+      var tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; container.appendChild(tip);
+      var hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+      function show(evt) {
+        var r = svg.getBoundingClientRect(), k = W / r.width;
+        var px = (evt.clientX - r.left) * k, py = (evt.clientY - r.top) * k, best = null, bd = 400;
+        pts.forEach(function (p) { var dx = X(p[0]) - px, dy = Y(p[1]) - py, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = p; } });
+        if (!best) { ring.setAttribute("visibility", "hidden"); tip.hidden = true; return; }
+        ring.setAttribute("cx", X(best[0])); ring.setAttribute("cy", Y(best[1])); ring.setAttribute("visibility", "visible");
+        tip.innerHTML = '<span class="tip-x">' + best[2] + "</span>" + (opts.tipFmt ? opts.tipFmt(best) : "");
+        tip.hidden = false;
+        tip.style.top = Math.max(0, Y(best[1]) / k - 12) + "px";
+        tip.style.left = Math.min(Math.max(0, X(best[0]) / k - tip.offsetWidth / 2), r.width - tip.offsetWidth) + "px";
+      }
+      hit.addEventListener("pointermove", show);
+      hit.addEventListener("pointerdown", show);
+      hit.addEventListener("pointerleave", function () { ring.setAttribute("visibility", "hidden"); tip.hidden = true; });
+    }
+    draw();
+    var lastW = container.clientWidth;
+    window.addEventListener("resize", function () { if (Math.abs(container.clientWidth - lastW) > 8) { lastW = container.clientWidth; draw(); } });
+  }
+
+  global.Charts = { line: line, bars: bars, scatter: scatter, spark: spark, diverging: diverging, fmtNum: fmtNum, fmtDay: fmtDay, niceTicks: niceTicks };
 })(window);

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Law | Naomi Luna-Tinga</title>
+<meta name="description" content="New federal laws, executive orders and agency rules on AI, technology, energy, finance, labor, health, defense, civil rights, trade and immigration, tagged by a policy-area classifier.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .controls { margin: 24px 0 8px; }
+  .controls .filters { margin: 0 0 10px; }
+  .filters button .n { color: var(--ink-3); font-size: 12px; margin-left: 3px; }
+  .row2 { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; font-size: 15px; }
+  .row2 input[type="search"] { font: inherit; font-size: 15px; padding: 5px 8px; border: 1px solid #ccc; border-radius: 4px; min-width: 220px; }
+  .row2 label { color: var(--ink-2); cursor: pointer; }
+  .count { color: var(--ink-3); font-size: 14px; margin: 16px 0 0; }
+  .feed { list-style: none; margin: 8px 0 0; padding: 0; max-width: 860px; }
+  .feed > li { display: grid; grid-template-columns: 96px 1fr; gap: 18px; padding: 16px 0; border-top: 1px solid var(--rule); }
+  .feed .day { color: var(--ink-3); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .feed .kind { display: block; color: var(--ink); font-size: 13px; margin-top: 2px; }
+  .feed h3 { font-size: 17px; font-weight: 700; margin: 0; line-height: 1.35; }
+  .feed h3 a { color: var(--ink); }
+  .feed .who { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; }
+  .feed .abs { margin: 6px 0 0; color: #333; font-size: 15px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .feed .tags { margin: 8px 0 0; font-size: 13px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .tag { color: var(--ink); background: #f0f0f0; border-radius: 3px; padding: 1px 7px; font-size: 13px; }
+  .tag.ai { background: #dbe9fb; }
+  .due { color: var(--down); }
+  .more { font: inherit; margin: 16px 0 0; padding: 8px 14px; border: 1px solid #ccc; background: #fff; border-radius: 4px; cursor: pointer; }
+  .more:hover { border-color: var(--ink); }
+  .ml { max-width: 760px; }
+  .ml .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px 32px; margin: 16px 0; }
+  .ml .stats p { margin: 0; }
+  .ml .stats .big { font-size: 30px; line-height: 1.2; }
+  .ml .stats .cap { color: var(--ink-2); font-size: 14px; }
+  @media (max-width: 640px) { .feed > li { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Law</h1>
+<p class="lede">New federal laws, executive orders and agency rules, sorted by topic: AI, technology, energy, finance, labor, health, defense, civil rights, trade and immigration.</p>
+<p class="asof" id="asof">Loading…</p>
+
+<div class="controls">
+  <div class="filters" id="topics" role="toolbar" aria-label="Topic"></div>
+  <div class="row2">
+    <span class="filters" id="kinds" role="toolbar" aria-label="Kind of document" style="margin:0"></span>
+    <input type="search" id="q" placeholder="Search titles and summaries" aria-label="Search titles and summaries">
+    <label><input type="checkbox" id="routine"> Show routine notices</label>
+  </div>
+</div>
+<p class="count" id="count" aria-live="polite"></p>
+<ol class="feed" id="feed"></ol>
+<button type="button" class="more" id="more" hidden>Show more</button>
+
+<section class="ml">
+  <h2>How the topics are assigned</h2>
+  <p>Congress files every bill under one of 33 policy areas chosen by the Congressional Research Service, so laws carry their official area. Agency rules and executive orders don't have one. A text classifier trained on those congressional labels reads each Federal Register document's title and summary and predicts the area, which then maps to a topic. Anything that mentions artificial intelligence or machine learning also gets the AI tag.</p>
+  <div class="stats" id="ml-stats"></div>
+  <p class="note">The classifier is TF-IDF over words and word pairs with a multinomial logistic regression, trained on the bills and joint resolutions of the 117th Congress (2021–22) from the <a href="https://huggingface.co/datasets/hheiden/us-congress-117-bills">us-congress-117-bills</a> dataset. Model, training code and next steps: <a href="https://github.com/n9omi/n9omi.github.io/tree/main/law/ml">law/ml</a>.</p>
+</section>
+
+<details class="methods">
+  <summary>Sources and methods</summary>
+  <p>Agency rules, proposed rules and presidential documents (executive orders, proclamations, memoranda and determinations) come from the <a href="https://www.federalregister.gov/developers/documentation/api/v1">Federal Register API</a>, covering the last 45 days. Public laws come from GovInfo's bulk data: the slip law for the title and bill number, and the bill status file for the CRS policy area, subjects, sponsor and summary. GovInfo publishes a law a few weeks after it's signed, so the newest laws can lag.</p>
+  <p>Routine notices are hidden unless you ask for them: airworthiness directives, safety and security zones, airspace changes, fishery openings, state air plan approvals and similar.</p>
+  <p>Topics group CRS policy areas: Technology and privacy is Science, Technology, Communications; Environment covers Environmental Protection, Public Lands and Natural Resources, and Water Resources Development; Finance and tax covers Finance and Financial Sector, Economics and Public Finance, and Taxation; Military and defense is Armed Forces and National Security; Civil rights is Civil Rights and Liberties, Minority Issues; Trade is Foreign Trade and International Finance.</p>
+  <p>Refreshed each weekday evening. Data: <a href="/law/data.json">data.json</a>. Code: <a href="https://github.com/n9omi/n9omi.github.io/tree/main/law">law/</a>. This is a reading list, not legal advice.</p>
+</details>
+
+<script src="/assets/charts.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D, items = [], st = { topic: "all", kind: "all", q: "", routine: false, shown: 40 };
+  var KINDS = [
+    ["all", "Everything"], ["law", "Laws"], ["exec", "Executive actions"], ["rule", "Final rules"],
+    ["proposed", "Proposed rules"], ["open", "Open for comment"]
+  ];
+  var KIND_LABEL = { law: "Law", eo: "Executive order", presidential: "Presidential document", rule: "Final rule", proposed: "Proposed rule" };
+  var today = new Date().toISOString().slice(0, 10);
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function day(s) { return s ? Charts.fmtDay(s) : ""; }
+
+  function matches(it, ignore) {
+    if (!st.routine && it.routine) return false;
+    if (ignore !== "topic" && st.topic !== "all" && it.topics.indexOf(st.topic) < 0) return false;
+    if (ignore !== "kind" && st.kind !== "all") {
+      if (st.kind === "exec" && !(it.kind === "eo" || it.kind === "presidential")) return false;
+      if (st.kind === "open" && !(it.kind === "proposed" && it.comments && it.comments >= today)) return false;
+      if (["law", "rule", "proposed"].indexOf(st.kind) >= 0 && it.kind !== st.kind) return false;
+    }
+    if (st.q) {
+      var hay = (it.title + " " + (it.official || "") + " " + (it.abstract || "") + " " + it.who.join(" ") + " " + (it.bill || "") + " " + it.id).toLowerCase();
+      if (st.q.toLowerCase().split(/\s+/).some(function (w) { return w && hay.indexOf(w) < 0; })) return false;
+    }
+    return true;
+  }
+
+  function renderFilters() {
+    var topicCount = {}, all = 0;
+    items.forEach(function (it) {
+      if (!matches(it, "topic")) return;
+      all++;
+      it.topics.forEach(function (t) { topicCount[t] = (topicCount[t] || 0) + 1; });
+    });
+    document.getElementById("topics").innerHTML = [{ id: "all", name: "All topics" }].concat(D.topics).map(function (t) {
+      var n = t.id === "all" ? all : (topicCount[t.id] || 0);
+      return '<button type="button" data-topic="' + t.id + '" aria-pressed="' + (st.topic === t.id) + '">' + esc(t.name) + '<span class="n">' + n + "</span></button>";
+    }).join("");
+    document.getElementById("kinds").innerHTML = KINDS.map(function (k) {
+      return '<button type="button" data-kind="' + k[0] + '" aria-pressed="' + (st.kind === k[0]) + '">' + k[1] + "</button>";
+    }).join("");
+  }
+
+  function why(it) {
+    if (it.label === "crs") return "CRS policy area: " + esc(it.area);
+    return "Model: " + esc(it.area) + ", " + Math.round(it.p * 100) + "%";
+  }
+
+  function renderFeed() {
+    var list = items.filter(function (it) { return matches(it); });
+    var topicName = {}; D.topics.forEach(function (t) { topicName[t.id] = t.name; });
+    document.getElementById("count").textContent = list.length.toLocaleString("en-US") + (list.length === 1 ? " document" : " documents");
+    document.getElementById("feed").innerHTML = list.slice(0, st.shown).map(function (it) {
+      var kind = KIND_LABEL[it.kind] || "";
+      if (it.kind === "presidential" && it.subtype) kind = it.subtype;
+      if (it.kind === "eo" && it.eo) kind = "Executive Order " + it.eo;
+      var who = it.kind === "law" ? [it.id, it.bill, it.who[0] ? "sponsored by " + it.who[0] : ""].filter(Boolean).join(", ") : it.who.join(", ");
+      var extra = [];
+      if (it.kind === "proposed" && it.comments) extra.push(it.comments >= today ? '<span class="due">Comments close ' + day(it.comments) + "</span>" : "Comments closed " + day(it.comments));
+      if (it.kind === "rule" && it.effective) extra.push((it.effective > today ? "Takes effect " : "Took effect ") + day(it.effective));
+      if (it.significant) extra.push("Significant under Executive Order 12866");
+      if (it.kind === "law") extra.push('<a href="' + esc(it.text) + '">Text of the law</a>');
+      return "<li><div class=\"day\">" + day(it.date) + '<span class="kind">' + esc(kind) + "</span></div><div>" +
+        '<h3><a href="' + esc(it.url) + '">' + esc(it.title) + "</a></h3>" +
+        (who ? '<p class="who">' + esc(who) + "</p>" : "") +
+        (it.abstract ? '<p class="abs">' + esc(it.abstract) + "</p>" : "") +
+        '<p class="tags">' + it.topics.map(function (t) { return '<span class="tag' + (t === "ai" ? " ai" : "") + '">' + esc(topicName[t]) + "</span>"; }).join("") +
+        "<span>" + why(it) + "</span>" + extra.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</p></div></li>";
+    }).join("");
+    document.getElementById("more").hidden = list.length <= st.shown;
+  }
+
+  function render() { renderFilters(); renderFeed(); }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.topic) { st.topic = b.dataset.topic; st.shown = 40; render(); document.querySelector('[data-topic="' + st.topic + '"]').focus(); }
+    else if (b.dataset.kind) { st.kind = b.dataset.kind; st.shown = 40; render(); document.querySelector('[data-kind="' + st.kind + '"]').focus(); }
+    else if (b.id === "more") { st.shown += 40; renderFeed(); }
+  });
+  var timer;
+  document.getElementById("q").addEventListener("input", function (e) {
+    clearTimeout(timer);
+    timer = setTimeout(function () { st.q = e.target.value.trim(); st.shown = 40; render(); }, 150);
+  });
+  document.getElementById("routine").addEventListener("change", function (e) { st.routine = e.target.checked; st.shown = 40; render(); });
+
+  function renderML() {
+    var m = D.model;
+    var stats = [
+      [m.train.toLocaleString("en-US"), "bills it learned from, 117th Congress"],
+      [Math.round(m.accuracy * 1000) / 10 + "%", "right on " + m.test.toLocaleString("en-US") + " held-out bills from the same Congress"],
+      [m.laws.accuracy === null ? "–" : Math.round(m.laws.accuracy * 1000) / 10 + "%", "right on the " + m.laws.n + " laws of the " + D.congress + "th Congress, which it never saw"],
+      [Math.round(m.titleOnlyAccuracy * 1000) / 10 + "%", "right from titles alone, closer to what a short rule summary gives it"]
+    ];
+    document.getElementById("ml-stats").innerHTML = stats.map(function (s) {
+      return '<div><p class="big">' + s[0] + '</p><p class="cap">' + s[1] + "</p></div>";
+    }).join("");
+  }
+
+  fetch("/law/data.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      D = d;
+      items = d.laws.concat(d.rules).sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
+      var latest = d.rules.reduce(function (a, r) { return r.date > a ? r.date : a; }, "");
+      document.getElementById("asof").textContent = d.laws.length + " laws of the " + d.congress + "th Congress and " +
+        d.rules.length + " Federal Register documents from the last " + d.days + " days, through " + day(latest) + ". Refreshed each weekday evening.";
+      var p = new URLSearchParams(location.hash.slice(1));
+      if (p.get("topic")) st.topic = p.get("topic");
+      render(); renderML();
+    })
+    .catch(function () { document.getElementById("asof").textContent = "The documents didn’t load. Reload the page, or open data.json from Sources and methods."; });
+})();
+</script>
+</body>
+</html>

@@ -74,6 +74,12 @@ svg.chart .tick { fill: var(--ink-3); }
 svg.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 svg.chart .endlabel { fill: var(--ink-2); font-size: 12px; }
 svg.chart .hair { stroke: #999; stroke-dasharray: 2 2; }
+svg.chart .bar { fill: var(--series-1); }
+svg.chart .bar.partial { fill: #9dc8f7; }
+svg.chart .bar.neg { fill: #dc3c3d; }
+svg.chart .bar.on { fill: #1757ac; }
+svg.chart .pt { fill: var(--series-1); fill-opacity: .45; stroke: #fff; stroke-width: .5; }
+svg.chart .ring { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 svg.chart .hairdot, svg.chart .dot { stroke: #fff; stroke-width: 2; }
 .tip {
   position: absolute; top: -8px; transform: translateY(-100%); pointer-events: none; z-index: 5;

@@ -327,3 +327,4 @@ details.method p { font-size: var(--fs-ui); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+.ramp-labels.bins { margin-left: 0; grid-template-columns: repeat(4, 1fr); }

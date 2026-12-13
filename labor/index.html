@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labor | Naomi Luna-Tinga</title>
+<meta name="description" content="US jobs, wages, who is unemployed, unions and strikes, states, and which jobs AI reaches, from BLS and Census data.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .hbars { list-style: none; margin: 16px 0 0; padding: 0; max-width: 760px; }
+  .hbars li { display: grid; grid-template-columns: minmax(150px, 280px) 1fr; gap: 12px; align-items: center; padding: 3px 0; font-size: 14px; }
+  .hbars .track { position: relative; height: 16px; }
+  .hbars .fill { position: absolute; left: 0; top: 2px; bottom: 2px; background: var(--series-1); border-radius: 0 4px 4px 0; }
+  .hbars .val { position: absolute; top: -2px; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13px; white-space: nowrap; }
+  .hbars .name small { color: var(--ink-3); margin-left: 4px; }
+  .tiles .panel .delta { color: var(--ink-3); font-size: 14px; margin: 0 0 8px; }
+  table.data td.sorted { font-weight: 700; }
+  table.data tr.us th, table.data tr.us td { background: #f6f6f6; }
+  @media (max-width: 640px) { .hbars li { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Labor</h1>
+<p class="lede">How the US job market is doing, who it leaves out, how much bargaining power workers have, and which jobs AI reaches.</p>
+<p class="asof" id="asof">Loading…</p>
+
+<div class="grid tiles" id="tiles"></div>
+
+<h2>Who is unemployed</h2>
+<p class="lede">Unemployment rates by race and ethnicity, three-month averages. The gap between Black and white workers has stayed close to double through every cycle.</p>
+<div class="grid two">
+  <div class="panel"><h3>By race and ethnicity</h3><p class="read" id="race-read"></p><div class="chart-box" id="race"></div></div>
+  <div class="panel"><h3>Unemployed, and underemployed</h3><p class="read">U-6 adds people working part time who want full-time work and people who want a job but have stopped looking.</p><div class="chart-box" id="u6"></div></div>
+</div>
+
+<h2>Wages and prices</h2>
+<p class="lede" id="wage-lede">Growth in average hourly pay against inflation, from a year earlier. When the blue line is above the orange one, paychecks are gaining on prices.</p>
+<div class="chart-box" id="wages"></div>
+
+<h2>Unions and strikes</h2>
+<p class="lede" id="union-lede">Union membership has slipped for decades even as large strikes came back.</p>
+<div class="grid two">
+  <div class="panel"><h3>Share of employed workers in a union</h3><p class="read">Members, and everyone covered by a union contract.</p><div class="chart-box" id="union"></div></div>
+  <div class="panel"><h3>Major strikes and lockouts started each year</h3><p class="read" id="strike-read">Work stoppages involving 1,000 or more workers.</p><div class="chart-box" id="strikes"></div></div>
+</div>
+
+<h2>States</h2>
+<p class="lede">American Community Survey estimates pooled over 2020–2024. Click a column to sort. The <a href="/maps/#labor">county map</a> has the same measures for every county.</p>
+<div class="tbl-wrap">
+  <table class="data" id="states">
+    <caption class="vh">Labor measures by state</caption>
+    <thead></thead><tbody></tbody>
+  </table>
+</div>
+
+<h2>Which jobs AI reaches</h2>
+<p class="lede" id="ai-lede"></p>
+<ul class="hbars" id="ai-groups" aria-label="Share of tasks exposed to large language models, by occupation group"></ul>
+<h3 style="margin-top:40px">Better-paid jobs are more exposed</h3>
+<p class="read" id="ai-read" style="color:var(--ink-2);font-size:14px;margin:2px 0 8px"></p>
+<div class="chart-box" id="ai-scatter"></div>
+
+<details class="methods">
+  <summary>Sources and methods</summary>
+  <h3>Jobs, wages and strikes</h3>
+  <p>Bureau of Labor Statistics public data API, refreshed each weekday evening through a scheduled job in this site's repository. Current Population Survey: unemployment rates (LNS14000000, LNS14000003, LNS14000006, LNS14000009, LNU04032183), U-6 (LNS13327709), prime-age employment-population ratio (LNS12300060). Current Employment Statistics: nonfarm payrolls (CES0000000001) and average hourly earnings of private employees (CES0500000003). JOLTS: job openings and quits rates. CPI-U all items, not seasonally adjusted (CUUR0000SA0). Union membership and representation (LUU0204899600, LUU0204899700), annual. Major work stoppages beginning in each month (WSU100).</p>
+  <p>The Asian unemployment rate is not seasonally adjusted, which is one reason every line in that chart is a three-month average. October 2025 is missing from the household survey because the federal shutdown stopped collection; BLS's 2025 union figures average the other eleven months.</p>
+  <h3>States</h3>
+  <p>Census Bureau American Community Survey 2024 5-year estimates: employment status (B23025), median earnings (B20002), median earnings of full-time, year-round workers by sex (B20017), Gini index (B19083) and ratio of income to poverty (C17002). These include 2020 and 2021, so they run higher on unemployment than the monthly survey does today.</p>
+  <h3>AI exposure</h3>
+  <p>Eloundou, Manning, Mishkin and Rock, "GPTs are GPTs: Labor market impact potential of LLMs" (<i>Science</i>, 2024), occupation scores from <a href="https://github.com/openai/GPTs-are-GPTs">their data</a>. Exposure here is their β measure as rated by GPT-4: the share of an occupation's tasks where a large language model could cut the time needed by at least half, counting tasks that need extra software built on top at half weight. It measures what the technology could touch, not jobs lost. O*NET occupations are averaged to SOC codes and weighted by May 2021 OEWS employment, which the paper's data includes.</p>
+  <p>Data: <a href="/labor/data.json">data.json</a>, <a href="/labor/acs_states.json">acs_states.json</a>, <a href="/labor/ai_exposure.json">ai_exposure.json</a>. Code: <a href="https://github.com/n9omi/n9omi.github.io/tree/main/labor">labor/</a>.</p>
+</details>
+
+<script src="/assets/charts.js"></script>
+<script>
+(function () {
+  "use strict";
+  var N = Charts.fmtNum, S = {};
+  var C1 = "var(--series-1)", C2 = "var(--series-2)", C3 = "var(--series-3)", C4 = "var(--series-4)";
+  function minus(s) { return String(s).replace("-", "−"); }
+  function since(pts, from) { return pts.filter(function (p) { return p[0] >= from; }); }
+  function avg3(pts) {
+    return pts.map(function (p, i) {
+      if (i < 2) return [p[0], null];
+      return [p[0], Math.round((pts[i][1] + pts[i - 1][1] + pts[i - 2][1]) / 3 * 10) / 10];
+    }).filter(function (p) { return p[1] !== null; });
+  }
+  function yoy(pts) {
+    var by = {}; pts.forEach(function (p) { by[p[0]] = p[1]; });
+    return pts.map(function (p) {
+      var y = +p[0].slice(0, 4) - 1, prev = by[y + p[0].slice(4)];
+      return prev ? [p[0], Math.round((p[1] / prev - 1) * 1000) / 10] : null;
+    }).filter(Boolean);
+  }
+  function diff(pts) { return pts.slice(1).map(function (p, i) { return [p[0], p[1] - pts[i][1]]; }); }
+  function yearAgo(pts) {
+    var last = pts[pts.length - 1], key = (+last[0].slice(0, 4) - 1) + last[0].slice(4);
+    var prev = pts.filter(function (p) { return p[0] === key; })[0];
+    return prev ? last[1] - prev[1] : null;
+  }
+  function monthName(k) { return Charts.fmtDay(k); }
+  var pct1 = function (v) { return N(v, 1) + "%"; };
+
+  function tile(box, o) {
+    var d = document.createElement("div");
+    d.className = "panel";
+    d.innerHTML = "<h3>" + o.title + "</h3><p class=\"big\">" + o.value + (o.unit ? "<small>" + o.unit + "</small>" : "") + "</p>" +
+      '<p class="delta">' + o.delta + "</p><div class=\"chart-box\"></div>";
+    box.appendChild(d);
+    var c = d.querySelector(".chart-box");
+    if (o.bars) Charts.bars(c, o.bars); else Charts.line(c, o.line);
+  }
+
+  function renderTiles() {
+    var box = document.getElementById("tiles"), s = S.series;
+    var u = s.LNS14000000, last = u[u.length - 1];
+    function ptsDelta(v, unit) { return v === null ? "" : (v === 0 ? "Unchanged" : (v > 0 ? "Up " : "Down ") + N(Math.abs(v), 1) + (unit || " points")) + " from a year earlier"; }
+    tile(box, { title: "Unemployment rate", value: N(last[1], 1) + "%", unit: monthName(last[0]), delta: ptsDelta(yearAgo(u)),
+      line: { kind: "date", height: 110, series: [{ name: "Unemployment rate", points: u }], fmt: pct1, tickFmt: function (v) { return v + "%"; }, label: "Unemployment rate, monthly" } });
+
+    var jobs = diff(s.CES0000000001), j3 = avg3(jobs), lastJ = j3[j3.length - 1];
+    var recent = since(jobs, jobs[Math.max(0, jobs.length - 24)][0]);
+    tile(box, { title: "Jobs added per month", value: minus(N(lastJ[1], 0)) + "k", unit: "3-month average", delta: "Payroll change, last 24 months",
+      bars: { height: 110, points: recent.map(function (p) { return [Charts.fmtDay(p[0]), p[1]]; }), label: "Monthly payroll change",
+        fmt: function (v) { return minus(N(v, 0)) + "k"; }, xFmt: function (x) { return x.slice(0, 3) + " ’" + x.slice(-2); } } });
+
+    var pa = s.LNS12300060, lastP = pa[pa.length - 1];
+    tile(box, { title: "Employed, ages 25–54", value: N(lastP[1], 1) + "%", unit: "of the population", delta: ptsDelta(yearAgo(pa)),
+      line: { kind: "date", height: 110, series: [{ name: "Prime-age employment rate", points: pa }], fmt: pct1, tickFmt: function (v) { return v + "%"; }, label: "Prime-age employment-population ratio" } });
+
+    var w = yoy(s.CES0500000003), p = yoy(s.CUUR0000SA0), byP = {};
+    p.forEach(function (x) { byP[x[0]] = x[1]; });
+    var real = w.filter(function (x) { return byP[x[0]] !== undefined; }).map(function (x) { return [x[0], Math.round((x[1] - byP[x[0]]) * 10) / 10]; });
+    var lastR = real[real.length - 1];
+    tile(box, { title: "Real wage growth", value: (lastR[1] > 0 ? "+" : "") + minus(N(lastR[1], 1)) + "%", unit: "from a year earlier",
+      delta: "Hourly pay growth minus inflation", line: { kind: "date", height: 110, zero: true, series: [{ name: "Real wage growth", points: real }],
+        fmt: function (v) { return (v > 0 ? "+" : "") + minus(N(v, 1)) + "%"; }, tickFmt: function (v) { return minus(v) + "%"; }, label: "Real average hourly earnings growth" } });
+
+    var o = s.JTS000000000000000JOR, q = s.JTS000000000000000QUR, lo = o[o.length - 1], lq = q[q.length - 1];
+    tile(box, { title: "Job openings rate", value: N(lo[1], 1) + "%", unit: monthName(lo[0]), delta: ptsDelta(yearAgo(o)),
+      line: { kind: "date", height: 110, series: [{ name: "Job openings rate", points: o }], fmt: pct1, tickFmt: function (v) { return v + "%"; }, label: "JOLTS job openings rate" } });
+    tile(box, { title: "Quits rate", value: N(lq[1], 1) + "%", unit: monthName(lq[0]), delta: ptsDelta(yearAgo(q)) + ". People quit more when they expect to find better jobs.",
+      line: { kind: "date", height: 110, series: [{ name: "Quits rate", points: q }], fmt: pct1, tickFmt: function (v) { return v + "%"; }, label: "JOLTS quits rate" } });
+
+    document.getElementById("asof").textContent = "BLS data through " + monthName(last[0]) + " (job openings through " + monthName(lo[0]) + "). Refreshed each weekday evening.";
+  }
+
+  function renderRace() {
+    var s = S.series;
+    var lines = [["White", "LNS14000003", C1], ["Black", "LNS14000006", C2], ["Hispanic", "LNS14000009", C3], ["Asian", "LNU04032183", C4]];
+    var series = lines.map(function (l) { return { name: l[0], color: l[2], points: avg3(s[l[1]]) }; });
+    var b = series[1].points, wpts = series[0].points;
+    var ratio = b[b.length - 1][1] / wpts[wpts.length - 1][1];
+    document.getElementById("race-read").textContent = "In the three months to " + Charts.fmtDay(b[b.length - 1][0]) + ", Black workers' rate was " + N(ratio, 1) + " times white workers'.";
+    Charts.line(document.getElementById("race"), { kind: "date", height: 220, series: series, fmt: pct1, tickFmt: function (v) { return v + "%"; }, label: "Unemployment rate by race and ethnicity" });
+    Charts.line(document.getElementById("u6"), { kind: "date", height: 220, label: "U-3 and U-6 rates",
+      series: [{ name: "U-3, official", color: C1, points: s.LNS14000000 }, { name: "U-6", color: C2, points: s.LNS13327709 }],
+      fmt: pct1, tickFmt: function (v) { return v + "%"; } });
+  }
+
+  function renderWages() {
+    var s = S.series, w = yoy(s.CES0500000003), p = yoy(s.CUUR0000SA0);
+    Charts.line(document.getElementById("wages"), { kind: "date", height: 240, label: "Wage growth and inflation", zero: true,
+      series: [{ name: "Hourly pay", color: C1, points: w }, { name: "Prices (CPI)", color: C2, points: p }],
+      fmt: function (v) { return minus(N(v, 1)) + "%"; }, tickFmt: function (v) { return minus(v) + "%"; } });
+  }
+
+  function renderUnions() {
+    var s = S.series, mem = s.LUU0204899600, rep = s.LUU0204899700;
+    Charts.line(document.getElementById("union"), { kind: "cat", height: 200, dots: false, label: "Union membership and representation rates",
+      series: [{ name: "Members", color: C1, points: mem }, { name: "Covered", color: C2, points: rep }],
+      fmt: pct1, tickFmt: function (v) { return v + "%"; } });
+    var byYear = {}, lastMonth = s.WSU100[s.WSU100.length - 1][0];
+    s.WSU100.forEach(function (p) { var y = p[0].slice(0, 4); byYear[y] = (byYear[y] || 0) + p[1]; });
+    var yrs = Object.keys(byYear).sort();
+    var thisYear = lastMonth.slice(0, 4), partial = lastMonth.slice(5) !== "12";
+    Charts.bars(document.getElementById("strikes"), { height: 200, label: "Major work stoppages beginning each year",
+      points: yrs.map(function (y) { return [y, byYear[y], y === thisYear && partial ? "through " + Charts.fmtDay(lastMonth) : ""]; }),
+      fmt: function (v) { return N(v, 0); }, unit: "stoppages", xFmt: function (y) { return "’" + y.slice(2); } });
+    var first = mem[0], latest = mem[mem.length - 1];
+    var peak = yrs.reduce(function (a, y) { return byYear[y] > byYear[a] ? y : a; }, yrs[0]);
+    document.getElementById("union-lede").textContent = "Union membership fell from " + N(first[1], 1) + "% of employed workers in " + first[0] +
+      " to " + N(latest[1], 1) + "% in " + latest[0] + ". Large strikes peaked at " + byYear[peak] + " in " + peak + " over this period.";
+    document.getElementById("strike-read").textContent = "Work stoppages involving 1,000 or more workers. " + thisYear + (partial ? " runs through " + Charts.fmtDay(lastMonth) + "." : ".");
+  }
+
+  var STATE_COLS = [
+    { k: "name", label: "State" },
+    { k: "u", label: "Unemployment", f: pct1 },
+    { k: "lf", label: "Participation", f: pct1, cls: "hide-sm" },
+    { k: "e", label: "Median earnings", f: function (v) { return "$" + N(v, 0); } },
+    { k: "w", label: "Women’s earnings, % of men’s", f: pct1 },
+    { k: "g", label: "Gini index", f: function (v) { return N(v, 3); }, cls: "hide-sm" },
+    { k: "p", label: "Poverty", f: pct1, cls: "hide-sm" }
+  ];
+  var stSort = { k: "name", dir: 1 };
+  function renderStates() {
+    var t = document.getElementById("states"), rows = S.acs.states.slice();
+    t.tHead.innerHTML = "<tr>" + STATE_COLS.map(function (c) {
+      var on = c.k === stSort.k;
+      return '<th scope="col"' + (c.cls ? ' class="' + c.cls + '"' : "") + (on ? ' aria-sort="' + (stSort.dir > 0 ? "ascending" : "descending") + '"' : "") +
+        '><button type="button" data-k="' + c.k + '">' + c.label + (on ? (stSort.dir > 0 ? " ↑" : " ↓") : "") + "</button></th>";
+    }).join("") + "</tr>";
+    rows.sort(function (a, b) {
+      var x = a[stSort.k], y = b[stSort.k];
+      if (x === null || x === undefined) return 1; if (y === null || y === undefined) return -1;
+      return (typeof x === "string" ? x.localeCompare(y) : x - y) * stSort.dir;
+    });
+    function tr(r, cls) {
+      return '<tr class="' + (cls || "") + '">' + STATE_COLS.map(function (c, i) {
+        if (i === 0) return '<th scope="row" style="font-weight:400">' + r.name + "</th>";
+        var v = r[c.k];
+        return '<td class="' + (c.cls || "") + (c.k === stSort.k ? " sorted" : "") + '">' + (v === null || v === undefined ? "–" : c.f(v)) + "</td>";
+      }).join("") + "</tr>";
+    }
+    t.tBodies[0].innerHTML = tr(S.acs.us, "us") + rows.map(function (r) { return tr(r); }).join("");
+    Array.prototype.forEach.call(t.tHead.querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () {
+        var k = b.dataset.k;
+        if (stSort.k === k) stSort.dir = -stSort.dir; else { stSort.k = k; stSort.dir = k === "name" ? 1 : -1; }
+        renderStates();
+        t.querySelector('[data-k="' + k + '"]').focus();
+      });
+    });
+  }
+
+  function renderAI() {
+    var a = S.ai, max = a.groups[0].gpt;
+    document.getElementById("ai-lede").textContent = N(a.shareHalf * 100, 0) + "% of US workers hold jobs where a large language model could speed up at least half of the tasks, " +
+      "by GPT-4's ratings in Eloundou and coauthors' study. Exposure is highest in computer, office and financial jobs and lowest in hands-on trades. It measures what the technology could touch, not jobs lost.";
+    document.getElementById("ai-groups").innerHTML = a.groups.map(function (g) {
+      var w = g.gpt / max * 80;
+      return '<li><span class="name">' + g.title + "<small>" + N(g.emp / 1e6, 1) + "M jobs</small></span>" +
+        '<span class="track"><span class="fill" style="width:' + w + '%"></span><span class="val" style="left:calc(' + w + '% + 6px)">' + N(g.gpt * 100, 0) + "% of tasks</span></span></li>";
+    }).join("");
+    var paid = a.occs.filter(function (o) { return o[1]; }).length;
+    document.getElementById("ai-read").textContent = "Each dot is one of " + paid + " occupations with a published median wage. The correlation between log wage and exposure is " + N(a.wageCorr, 2) + ". Wages bunch at certain values because the survey collects them in ranges.";
+    Charts.scatter(document.getElementById("ai-scatter"), {
+      height: 320, xLog: true, xTicks: [25000, 50000, 100000, 200000], xDomain: [22000, 220000],
+      points: a.occs.filter(function (o) { return o[1]; }).map(function (o) { return [o[1], Math.round(o[2] * 100), o[0], o[3]]; }),
+      xFmt: function (v) { return "$" + N(v / 1000, 0) + "k"; }, yFmt: function (v) { return v + "%"; }, xTitle: "Median annual wage, 2021 (log scale)",
+      tipFmt: function (p) { return "$" + N(p[0], 0) + " median wage<br><b>" + p[1] + "%</b> of tasks exposed<br>" + N(p[3], 0) + " jobs"; },
+      label: "Occupations by median wage and AI exposure"
+    });
+  }
+
+  Promise.all(["/labor/data.json", "/labor/acs_states.json", "/labor/ai_exposure.json"].map(function (u) {
+    return fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); });
+  })).then(function (d) {
+    S = d[0]; S.acs = d[1]; S.ai = d[2];
+    renderTiles(); renderRace(); renderWages(); renderUnions(); renderStates(); renderAI();
+  }).catch(function (e) {
+    document.getElementById("asof").textContent = "The data didn’t load. Reload the page, or open the files under Sources and methods.";
+    console.error(e);
+  });
+})();
+</script>
+</body>
+</html>

@@ -567,9 +567,142 @@
     },
   };
 
+
+  // ---------------------------------------------------------------- labor inequality (ACS counties)
+  const LABOR_BUILD = 'https://github.com/n9omi/n9omi.github.io/tree/main/maps/labor-build';
+  const BLUES = ['#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e'];
+  const NODATA = '#e9e9e9';
+  const pctF = (v) => `${v.toFixed(1)}%`;
+  const LABOR_MEASURES = [
+    { k: 'w', m: 'wm', label: 'Women’s earnings as a share of men’s', fmt: pctF, hi: false, dark: 'Darker: wider gender pay gap',
+      what: 'Median earnings of women who worked full time, year round, as a share of men’s.' },
+    { k: 'g', m: 'gm', label: 'Income inequality (Gini index)', fmt: (v) => v.toFixed(3), hi: true, dark: 'Darker: more unequal household incomes',
+      what: '0 means every household has the same income; 1 means one household has all of it.' },
+    { k: 'u', m: 'um', label: 'Unemployment rate', fmt: pctF, hi: true, dark: 'Darker: higher unemployment',
+      what: 'Unemployed people as a share of the civilian labor force, age 16 and over.' },
+    { k: 'lf', m: 'lfm', label: 'Labor force participation', fmt: pctF, hi: false, dark: 'Darker: fewer adults working or looking for work',
+      what: 'People 16 and over who are working or looking for work, as a share of everyone 16 and over.' },
+    { k: 'e', m: 'em', label: 'Median earnings of workers', fmt: (v) => `$${nf(Math.round(v))}`, hi: false, dark: 'Darker: lower earnings',
+      what: 'Median earnings in 2024 dollars of everyone 16 and over who had earnings, full or part time.' },
+    { k: 'p', m: 'pm', label: 'Poverty rate', fmt: pctF, hi: true, dark: 'Darker: more people in poverty',
+      what: 'People whose family income is below the federal poverty line.' },
+    { k: 'ai', m: null, label: 'AI exposure of local jobs', fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(2), hi: true, dark: 'Darker: jobs more exposed to AI',
+      what: 'Felten, Raj and Seamans’ AI Geographic Exposure: standard deviations from the average county, weighting each occupation’s exposure by local 2019 employment. Small counties swing widely.' },
+  ];
+  let laborData = null;
+  const loadLabor = () => (laborData ||= Promise.all([load('labor/counties.json'), load('labor/states.json')]));
+  const reliable = (p, ms, cv = 0.3) => !ms.m || (p[ms.m] !== undefined && p[ms.k] && (p[ms.m] / 1.645) / Math.abs(p[ms.k]) < cv);
+
+  const LABOR = {
+    id: 'labor',
+    group: 'Labor and inequality',
+    color: '#2370cd',
+    title: 'Labor inequality by county',
+    headline: 'In 450 counties, women working full time earn less than 70% of what men do',
+    dek: 'Nationally the figure is 82%. Switch the map to income inequality, unemployment, participation, earnings, poverty or AI exposure, for every county and Puerto Rico municipio.',
+    where: '3,222 counties, American Community Survey 2020–2024',
+    year: '2026',
+    basemap: 'map',
+    facts: [['Made with', 'Python (GeoPandas), Leaflet'], ['Data', 'Census Bureau American Community Survey 2024 5-year estimates (2020–2024); Felten, Raj and Seamans (2021) AI exposure'], ['Boundaries', 'Census cartographic boundary files 2024, 1:20 million'], ['Year', '2026']],
+    body: `<p>County estimates from the Census Bureau’s American Community Survey, pooled over 2020 to 2024: the Gini index of household income (table B19083), employment status (B23025), median earnings by sex for full-time, year-round workers (B20017), median earnings of all workers (B20002) and the ratio of income to poverty (C17002).</p>
+           <p>Rates are computed from the counts, and their margins of error follow the Census Bureau’s formulas for derived estimates. Every ACS figure is a survey estimate: the tooltip gives its 90% margin of error and flags estimates whose coefficient of variation is above 30%. The lists of extremes leave those out.</p>
+           <p>AI exposure is Felten, Raj and Seamans’ county AI Geographic Exposure score, which weights each occupation’s exposure to AI applications by its 2019 employment in the county. It uses 2019 county lines, so Connecticut’s new planning regions have no score.</p>`,
+    note: 'Colors split counties into seven groups with equal numbers of counties. Gray means the Census Bureau could not compute an estimate.',
+    links: [[LABOR_BUILD, 'Build code on GitHub'], ['https://www.census.gov/programs-surveys/acs/data/summary-file.html', 'ACS summary files'],
+      ['https://github.com/AIOE-Data/AIOE', 'AI Occupational Exposure data (Felten, Raj and Seamans)'], ['/labor/', 'Labor dashboard']],
+    async dots() { return [{ ll: [39.5, -98.35], label: 'Labor inequality by county' }]; },
+    async layers() {
+      const [counties, stateLines] = await loadLabor();
+      const st = { k: 'w' };
+      const measure = () => LABOR_MEASURES.find((x) => x.k === st.k);
+      let breaks = [];
+      const computeBreaks = () => {
+        const ms = measure();
+        const vals = counties.features.map((f) => f.properties[ms.k]).filter((v) => v !== undefined && v !== null).sort((a, b) => a - b);
+        breaks = [1, 2, 3, 4, 5, 6].map((i) => vals[Math.floor((i * vals.length) / 7)]);
+        breaks.lo = vals[0]; breaks.hi = vals[vals.length - 1];
+      };
+      const binOf = (v) => { let b = 0; while (b < breaks.length && v >= breaks[b]) b++; return b; };
+      const colorOf = (v) => {
+        if (v === undefined || v === null) return NODATA;
+        const b = binOf(v);
+        return BLUES[measure().hi ? b : 6 - b];
+      };
+      computeBreaks();
+      const style = (f) => ({ color: '#fff', weight: 0.3, fillColor: colorOf(f.properties[st.k]), fillOpacity: 0.92 });
+      const tip = (p) => {
+        const ms = measure(), v = p[ms.k];
+        if (v === undefined || v === null) return `<b>${esc(p.n)}</b><br>No estimate`;
+        const moe = ms.m && p[ms.m] !== undefined ? ` ± ${ms.fmt(p[ms.m]).replace('+', '')}` : '';
+        return `<b>${esc(p.n)}</b><br>${esc(ms.label)}: <b>${ms.fmt(v)}</b>${moe}${reliable(p, ms) ? '' : '<br><span class="muted">Wide margin of error: read with care</span>'}`;
+      };
+      const countyLayer = L.geoJSON(counties, {
+        style,
+        onEachFeature: (f, l) => {
+          l.bindTooltip(() => tip(f.properties), { sticky: true });
+          l.bindPopup(() => popup(f.properties.n, LABOR_MEASURES.map((ms) => {
+            const v = f.properties[ms.k];
+            if (v === undefined || v === null) return `${esc(ms.label)}: <span class="muted">no estimate</span>`;
+            const moe = ms.m && f.properties[ms.m] !== undefined ? ` <span class="muted">± ${ms.fmt(f.properties[ms.m]).replace('+', '')}</span>` : '';
+            return `${esc(ms.label)}: <b>${ms.fmt(v)}</b>${moe}`;
+          }).concat('<span class="muted">ACS 2020–2024 estimates, 90% margins of error</span>')), { maxWidth: 320 });
+          l.on('mouseover', () => l.setStyle({ weight: 1.6, color: '#16202a' })).on('mouseout', () => countyLayer.resetStyle(l));
+        },
+      });
+      const lineLayer = L.geoJSON(stateLines, { style: { color: '#ffffff', weight: 1.4, opacity: 1 }, interactive: false });
+
+      const byId = {};
+      countyLayer.eachLayer((l) => { byId[l.feature.properties.id] = l; });
+      const focus = (id) => { const l = byId[id]; if (!l) return; move(l.getBounds(), { maxZoom: 8 }); map.once('moveend', () => l.openPopup()); };
+
+      const legend = () => {
+        const ms = measure();
+        const edges = [breaks.lo, ...breaks, breaks.hi];
+        const bins = BLUES.map((_, i) => [ms.fmt(edges[i]), ms.fmt(edges[i + 1])]);
+        const order = ms.hi ? bins.map((b, i) => [b, BLUES[i]]) : bins.map((b, i) => [b, BLUES[6 - i]]);
+        return `<p class="hint">${esc(ms.what)}</p>
+          <ol class="ramp-labels bins">${order.map(([[a, b], c]) => `<li><i style="background:${c}"></i>${a} to ${b}</li>`).join('')}
+          <li><i style="background:${NODATA}"></i>No estimate</li></ol><p class="hint">${esc(ms.dark)}.</p>`;
+      };
+      const extremes = () => {
+        const ms = measure();
+        const rows = counties.features.map((f) => f.properties).filter((p) => p[ms.k] !== undefined && p[ms.k] !== null && reliable(p, ms, 0.1));
+        rows.sort((a, b) => (ms.hi ? b[ms.k] - a[ms.k] : a[ms.k] - b[ms.k]));
+        const top = rows.slice(0, 6);
+        return `<h3>${esc(ms.dark.replace('Darker: ', '').replace(/^./, (c) => c.toUpperCase()))}</h3>
+          <ol class="shortlist">${top.map((p) => `<li><button type="button" data-go="${esc(p.id)}"><span>${esc(p.n)}<span class="muted">${ms.fmt(p[ms.k])}</span></span></button></li>`).join('')}</ol>
+          <p class="hint">Among ${nf(rows.length)} counties whose estimate has a coefficient of variation under 10%.</p>`;
+      };
+      const options = LABOR_MEASURES.map((ms) => `<option value="${ms.k}"${ms.k === st.k ? ' selected' : ''}>${esc(ms.label)}</option>`).join('');
+      return {
+        layers: [
+          { name: 'Counties', layer: countyLayer, on: true, listed: false },
+          { name: 'State lines', layer: lineLayer, on: true, swatch: '#ffffff', border: '#9aa3a8' },
+        ],
+        key: '',
+        panel: `<label class="pick"><span>Show</span><select data-m>${options}</select></label>
+          <div class="legend-slot">${legend()}</div>
+          <div class="extremes">${extremes()}</div>`,
+        wire(el) {
+          const sel = el.querySelector('[data-m]');
+          const rewire = () => el.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => focus(b.dataset.go); });
+          sel.addEventListener('change', () => {
+            st.k = sel.value; computeBreaks(); countyLayer.setStyle(style);
+            countyLayer.eachLayer((l) => l.closeTooltip());
+            el.querySelector('.legend-slot').innerHTML = legend();
+            el.querySelector('.extremes').innerHTML = extremes();
+            rewire();
+          });
+          rewire();
+        },
+        view: [[49.5, -125], [24.5, -66.5]],
+      };
+    },
+  };
   // ---------------------------------------------------------------- projects
   const PROJECTS = [
     BORDERS,
+    LABOR,
     {
       id: 'metals',
       group: 'Earth observation and supply chains',

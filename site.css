@@ -24,9 +24,14 @@ h3 { font-size: 1em; margin: 0; }
 .entry ul { margin: 4px 0 0; padding-left: 18px; }
 .entry li { margin: 2px 0; }
 .note { color: #777; font-size: 14px; }
-.skills { margin: 0; padding: 0; list-style: none; }
-.skills li { margin: 0 0 6px; }
-.skills b { font-weight: 700; }
+.skills { margin: 0; display: grid; grid-template-columns: 180px 1fr; gap: 8px 20px; }
+.skills dt { font-weight: 700; }
+.skills dd { margin: 0; }
+.skills .tools { display: block; color: #777; }
+@media (max-width: 560px) {
+  .skills { grid-template-columns: 1fr; gap: 0; }
+  .skills dd { margin-bottom: 10px; }
+}
 
 @media (max-width: 640px) {
   body { margin: 40px auto; padding: 20px; }

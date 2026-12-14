@@ -177,7 +177,7 @@ STYLE = """
   .toc a { color: var(--ink-3); }
   .toc a:hover { color: var(--ink); }
   .toc a[aria-current="page"] { color: var(--ink); font-weight: 700; }
-  .toc.chapters { margin: -8px 0 30px; }
+  .toc.chapters { margin: -8px 0 16px; }
   h2.title { margin-top: 0; }
   .dash .prose > h2:first-child { margin-top: 28px; }
   .prose > p, .prose > ul, .prose > ol, .prose > h3 { max-width: 720px; }
@@ -299,7 +299,6 @@ def overview():
     title_block, intro = blocks[0], "\n\n".join(blocks[1:])
     name = re.search(r"\*\*(.+?)\*\*", title_block).group(1)
     sub = re.search(r"(?m)^\*([^*].*?)\*\s*$", title_block).group(1)
-    status = title_block.strip().splitlines()[-1].split("·")[-1].strip()
 
     dep_title, dep_body = split_title(read("results/deployments.md"))
     table = render("results/deployments.md", dep_body)  # subtitle, table, note
@@ -321,8 +320,7 @@ def overview():
         slug = re.sub(r"[^a-z0-9]+", "-", head_line.lower()).strip("-")
         parts.append(f'<h2 id="{slug}">{html.escape(head_line)}</h2>\n{html_body}')
 
-    body = (f'<p class="kicker">{html.escape(status)}</p>\n'
-            f'<h2 class="title">{html.escape(name)}</h2>\n'
+    body = (f'<h2 class="title">{html.escape(name)}</h2>\n'
             f'<p class="lede">{html.escape(sub)}</p>\n\n'
             '<div class="prose">\n' + "\n\n".join(parts) + "\n</div>\n"
             f'<p class="foot">Data: <a href="{URL["data/README.md"]}">Department of Migrant Workers, Table 7</a>, '
@@ -339,8 +337,7 @@ def chapter(i):
     pager = f'<a class="prev" href="{URL[prev_[0]]}"><span>Previous</span>{prev_[2]}</a>'
     if next_:
         pager += f'<a class="next" href="{URL[next_[0]]}"><span>Next</span>{next_[2]}</a>'
-    body = (f'<p class="kicker"><a href="{BASE}">{NAME}</a> · Research in progress</p>\n'
-            f'<h2 class="title">{html.escape(title)}</h2>\n\n'
+    body = (f'<h2 class="title">{html.escape(title)}</h2>\n\n'
             f'<div class="prose">\n{body_html}\n</div>\n'
             f'<nav class="pager" aria-label="Chapter">{pager}</nav>\n'
             f'<p class="foot">Written in Markdown: <a href="{REPO.replace('/tree/', '/blob/')}/src/{src}">src/{src}</a>.</p>\n')

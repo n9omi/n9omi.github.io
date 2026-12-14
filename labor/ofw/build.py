@@ -177,6 +177,7 @@ STYLE = """
   .toc a { color: var(--ink-3); }
   .toc a:hover { color: var(--ink); }
   .toc a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+  .toc.chapters { margin: -8px 0 30px; }
   h2.title { margin-top: 0; }
   .dash .prose > h2:first-child { margin-top: 28px; }
   .prose > p, .prose > ul, .prose > ol, .prose > h3 { max-width: 720px; }
@@ -279,11 +280,11 @@ def shell(title, desc, body, current, extra_style="", script=""):
   <a href="/labor/">US labor market</a>
   <a href="{BASE}" {sub_cur}>{NAME}<span class="tag-ml">research project</span></a>
 </nav>
-
-{body}
-<nav class="toc" aria-label="Chapters" style="margin-top:40px">
+<nav class="toc chapters" aria-label="Chapters">
 {nav}
 </nav>
+
+{body}
 {script}
 </body>
 </html>
@@ -314,9 +315,9 @@ def overview():
             continue
         html_body = render("README.md", body)
         if head_line == "First observation":
-            sub, _, rest = table.partition("</p>")
+            caption, _, rest = table.partition("</p>")
             html_body += (f'\n<h3 id="four-comparisons">{html.escape(dep_title)}</h3>\n'
-                          + sub + "</p>\n" + figure + "\n" + rest)
+                          + caption + "</p>\n" + figure + "\n" + rest)
         slug = re.sub(r"[^a-z0-9]+", "-", head_line.lower()).strip("-")
         parts.append(f'<h2 id="{slug}">{html.escape(head_line)}</h2>\n{html_body}')
 

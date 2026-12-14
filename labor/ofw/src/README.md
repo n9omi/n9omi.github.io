@@ -6,13 +6,21 @@ Naomi Tinga · Research in progress
 
 About 2.05 million Filipinos worked abroad between April and September 2025, according to the Philippine Statistics Authority. Women made up 58 percent. Three occupation groups held 72 percent of these workers: elementary occupations (41.8 percent), service and sales (16.1 percent), and plant and machine operators (13.9 percent).
 
-The project follows three occupations. The counts below are 2025 deployments recorded by the Department of Migrant Workers.
+The project follows three occupations. The deployment counts below come from the Department of Migrant Workers and the Philippine Overseas Employment Administration, which it absorbed.
 
-| Occupation | Deployed in 2025 | Context |
+| Occupation | Early 1990s | 2000 | 2025 | Change since early 1990s | Change since 2000 |
+|---|---:|---:|---:|---:|---:|
+| Seafarers | 111,212 | 198,324 | 567,359 | +410% | +186% |
+| Nurses | 6,744 | 7,683 | 7,812 | +16% | +2% |
+| Domestic workers | 71,079 | 68,270 | 201,542 | +184% | +195% |
+
+Seafarer counts include every deployment and start in 1990. Nurse and domestic worker counts cover new hires only and start in 1993, the earliest year in the agency's online occupation tables. The endpoints hide large swings. Nurse new hires reached 13,536 in 2001.
+
+| Occupation | Who the 2025 count covers | Context |
 |---|---|---|
-| Seafarers | 567,359 deployments: 129,002 officers, 208,979 ratings and 229,378 non-marine crew | More than half went to ships flagged in the Bahamas, Panama, Liberia or the Marshall Islands. The ILO minimum basic wage for an able seafarer is 690 US dollars a month, rising to 704 on 1 January 2027. |
-| Nurses | 7,812 newly hired nursing professionals | The Professional Regulation Commission passed 47,627 nurses in its two 2025 licensure exams. |
-| Domestic workers | 201,542 newly hired domestic cleaners, helpers and housekeepers, 52 percent of all land-based new hires | The department raised its wage floor from 400 to 500 US dollars a month in 2025, the first increase since 2006, and phased it in voluntarily. Hong Kong requires at least HK$5,220 a month on contracts signed from 3 October 2026. |
+| Seafarers | 129,002 officers, 208,979 ratings and 229,378 non-marine crew | More than half went to ships flagged in the Bahamas, Panama, Liberia or the Marshall Islands. The ILO minimum basic wage for an able seafarer is 690 US dollars a month, rising to 704 on 1 January 2027. |
+| Nurses | Newly hired nursing professionals | The Professional Regulation Commission passed 47,627 nurses in its two 2025 licensure exams. |
+| Domestic workers | 123,904 newly hired domestic cleaners and helpers and 77,638 domestic housekeepers, together 52 percent of all land-based new hires | The department raised its wage floor from 400 to 500 US dollars a month in 2025, the first increase since 2006, and phased it in voluntarily. Hong Kong requires at least HK$5,220 a month on contracts signed from 3 October 2026. |
 
 Seafarer deployments fell sharply in 2026: 155,966 from January to August, 57 percent below the same months of 2025. The survey estimates workers, while deployment counts come from processed contracts. All 2025 and 2026 deployment figures are preliminary. [Sources and limits](data/README.md#preface-figures)
 

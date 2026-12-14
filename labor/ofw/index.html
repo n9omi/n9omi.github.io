@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After Empire, the Visa | Naomi Luna-Tinga</title>
+<meta name="description" content="After Empire, the Visa: 2025 (preliminary) minus 2024, in deployments.. A cargo ship arrives in port. The cargo clears customs. What determines whether a…">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .kicker { margin: 0 0 2px; color: var(--ink-3); font-size: 14px; }
+  .kicker a { color: var(--ink-3); }
+  .subnav a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .toc { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 14px 0 8px; font-size: 14px; }
+  .toc a { color: var(--ink-3); }
+  .toc a:hover { color: var(--ink); }
+  .toc a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+  h2.title { margin-top: 0; }
+  .dash .prose > h2:first-child { margin-top: 28px; }
+  .prose > p, .prose > ul, .prose > ol, .prose > h3 { max-width: 720px; }
+  .prose p, .prose li { margin: 0 0 12px; }
+  .prose h3 { margin: 28px 0 6px; font-size: 17px; }
+  .dash .prose h2 { scroll-margin-top: 16px; }
+  .prose .tbl-wrap { margin: 8px 0 24px; max-width: 980px; }
+  table.text { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.5; }
+  table.text th, table.text td { text-align: left; vertical-align: top; padding: 8px 18px 8px 0; border-bottom: 1px solid var(--rule); }
+  table.text thead th { font-weight: 400; color: var(--ink-3); font-size: 13px; border-bottom-color: var(--ink); vertical-align: bottom; }
+  table.text td:last-child, table.text th:last-child { padding-right: 0; }
+  table.text td[style*="right"], table.text th[style*="right"] { font-variant-numeric: tabular-nums; }
+  .eq { margin: 18px 0 20px; max-width: 720px; overflow-x: auto; }
+  .eq math { font-size: 1.15em; }
+  ul.tasks { list-style: none; padding-left: 0; }
+  ul.tasks li { position: relative; padding-left: 26px; }
+  ul.tasks li::before { position: absolute; left: 0; top: 0; width: 18px; text-align: center; }
+  ul.tasks li.done::before { content: "✓"; color: var(--up); }
+  ul.tasks li.todo::before { content: "○"; color: var(--ink-3); }
+  .pager { display: flex; justify-content: space-between; gap: 20px; margin: 48px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 15px; max-width: 720px; }
+  .pager span { color: var(--ink-3); font-size: 13px; display: block; }
+  .pager .next { text-align: right; margin-left: auto; }
+  .foot { color: var(--ink-3); font-size: 14px; margin: 18px 0 0; max-width: 720px; }
+
+  .dchart { margin: 18px 0 18px; max-width: 900px; }
+  h3#four-comparisons { margin: 32px 0 2px; font-size: 17px; }
+  .dchart .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 0 0 10px; padding: 0; font-size: 13px; color: var(--ink-2); }
+  .dchart .k { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .dchart .k.kt { width: 2px; height: 14px; border-radius: 0; background: var(--ink); vertical-align: -3px; margin: 0 8px 0 4px; }
+  .dchart ol { list-style: none; margin: 0; padding: 0; }
+  .dchart ol > li, .dchart .zero { display: grid; grid-template-columns: 190px 1fr; gap: 12px; align-items: center; }
+  .dchart ol > li { padding: 6px 0; position: relative; }
+  .dchart .name { font-size: 15px; line-height: 1.25; }
+  .dchart .name small { display: block; color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .dchart .plot { position: relative; height: 26px; margin: 0 66px; }
+  .dchart li .plot::before { content: ""; position: absolute; left: var(--z); top: -6px; bottom: -6px; width: 1px; background: #999; }
+  .dchart .bar { position: absolute; top: 6px; height: 14px; border-radius: 0 4px 4px 0; }
+  .dchart .bar.neg { border-radius: 4px 0 0 4px; }
+  .dchart .nh { background: var(--series-2); }
+  .dchart .rh { background: var(--series-1); }
+  .dchart .tot { position: absolute; top: 1px; height: 24px; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 0 1px #fff; }
+  .dchart .v { position: absolute; top: 3px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dchart .zero { margin: 0; font-size: 12px; color: var(--ink-3); }
+  .dchart .zero .plot { height: 16px; }
+  .dchart .zero .plot span { position: absolute; transform: translateX(-50%); }
+  .dchart ol > li:hover .name { font-weight: 700; }
+  .dchart .tip { left: 0; top: 0; }
+  @media (max-width: 640px) {
+    .dchart ol > li, .dchart .zero { grid-template-columns: 1fr; gap: 2px; }
+    .dchart .zero .name { display: none; }
+    .dchart .plot { margin: 0 58px; }
+  }
+</style>
+</head>
+<body class="dash">
+<!-- Built by labor/ofw/build.py from labor/ofw/src/. Edit the Markdown, then rebuild. -->
+<p class="home"><a href="/">Naomi Luna-Tinga</a> / <a href="/labor/">Labor</a></p>
+
+<h1>Labor</h1>
+<nav class="subnav" aria-label="Labor sections">
+  <a href="/labor/">US labor market</a>
+  <a href="/labor/ofw/" aria-current="page">After Empire, the Visa<span class="tag-ml">research project</span></a>
+</nav>
+
+<p class="kicker">Research in progress</p>
+<h2 class="title">After Empire, the Visa</h2>
+<p class="lede">&lt;p&gt;2025 (preliminary) minus 2024, in deployments.</p>
+
+<div class="prose">
+<p>A cargo ship arrives in port. The cargo clears customs. What determines whether a Filipino crew member can step ashore, leave the job, or take another contract?</p>
+<p>This project studies how migration rules shape the bargaining power of Filipino workers and how the gains and costs of overseas employment travel back to the Philippines. It brings three occupations into conversation. Seafarers move goods, nurses move professional expertise, and domestic workers sustain households across borders. Who takes over their work at home?</p>
+
+<h2 id="first-observation">First observation</h2>
+<p>In Qatar, Philippine land-based deployments rose by 17,806 between 2024 and 2025. Rehires rose by 29,664 while new hires fell by 11,858. Looking only at the total would hide a contraction in new hiring. The same split appears in Hong Kong and the UAE. In Saudi Arabia, the increase in rehires was too small to offset the decline in new hires.</p>
+<p><a href="/labor/ofw/#four-comparisons">See the four comparisons</a> · <a href="/labor/ofw/evidence/">Check the source and definitions</a></p>
+<p>The Department of Migrant Workers marks 2025 as preliminary. These counts track deployments. They cannot establish how many people migrated for the first time, changed employers or gained bargaining power.</p>
+<h3 id="four-comparisons">Change in land-based deployments</h3>
+<p>2025 (preliminary) minus 2024, in deployments.</p>
+<figure class="dchart" role="img" aria-label="Change in land-based deployments, 2024 to 2025. United Arab Emirates: total +94,266, new hires −3,465, rehires +97,731; Hong Kong: total +36,201, new hires −7,964, rehires +44,165; Qatar: total +17,806, new hires −11,858, rehires +29,664; Saudi Arabia: total −32,656, new hires −67,103, rehires +34,447">
+<ul class="legend" aria-hidden="true"><li><i class="k nh"></i>New hires</li><li><i class="k rh"></i>Rehires</li><li><i class="k kt"></i>Total</li></ul>
+<ol aria-hidden="true"><li data-tip="&lt;b&gt;United Arab Emirates&lt;/b&gt;&lt;br&gt;New hires −3,465&lt;br&gt;Rehires +97,731&lt;br&gt;Total +94,266" data-x="97.9"><span class="name">United Arab Emirates<small>Total +94,266</small></span><span class="plot" style="--z:40.71%"><span class="bar nh neg" style="left:38.61%;width:2.1%"></span><span class="v" style="right:calc(61.39% + 6px)">−3,465</span><span class="bar rh" style="left:40.71%;width:59.29%"></span><span class="v" style="left:calc(100.0% + 6px)">+97,731</span><span class="tot" style="left:97.9%"></span></span></li><li data-tip="&lt;b&gt;Hong Kong&lt;/b&gt;&lt;br&gt;New hires −7,964&lt;br&gt;Rehires +44,165&lt;br&gt;Total +36,201" data-x="62.67"><span class="name">Hong Kong<small>Total +36,201</small></span><span class="plot" style="--z:40.71%"><span class="bar nh neg" style="left:35.88%;width:4.83%"></span><span class="v" style="right:calc(64.12% + 6px)">−7,964</span><span class="bar rh" style="left:40.71%;width:26.79%"></span><span class="v" style="left:calc(67.5% + 6px)">+44,165</span><span class="tot" style="left:62.67%"></span></span></li><li data-tip="&lt;b&gt;Qatar&lt;/b&gt;&lt;br&gt;New hires −11,858&lt;br&gt;Rehires +29,664&lt;br&gt;Total +17,806" data-x="51.51"><span class="name">Qatar<small>Total +17,806</small></span><span class="plot" style="--z:40.71%"><span class="bar nh neg" style="left:33.52%;width:7.19%"></span><span class="v" style="right:calc(66.48% + 6px)">−11,858</span><span class="bar rh" style="left:40.71%;width:18.0%"></span><span class="v" style="left:calc(58.71% + 6px)">+29,664</span><span class="tot" style="left:51.51%"></span></span></li><li data-tip="&lt;b&gt;Saudi Arabia&lt;/b&gt;&lt;br&gt;New hires −67,103&lt;br&gt;Rehires +34,447&lt;br&gt;Total −32,656" data-x="20.9"><span class="name">Saudi Arabia<small>Total −32,656</small></span><span class="plot" style="--z:40.71%"><span class="bar nh neg" style="left:0.0%;width:40.71%"></span><span class="v" style="right:calc(100.0% + 6px)">−67,103</span><span class="bar rh" style="left:40.71%;width:20.9%"></span><span class="v" style="left:calc(61.61% + 6px)">+34,447</span><span class="tot" style="left:20.9%"></span></span></li></ol>
+<p class="zero" aria-hidden="true"><span class="name"></span><span class="plot"><span style="left:40.71%">0</span></span></p>
+</figure>
+
+<div class="tbl-wrap"><table class="data">
+<thead>
+<tr>
+<th>Destination</th>
+<th style="text-align: right;">Total</th>
+<th style="text-align: right;">New hires</th>
+<th style="text-align: right;">Rehires</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hong Kong</td>
+<td style="text-align: right;">+36,201</td>
+<td style="text-align: right;">−7,964</td>
+<td style="text-align: right;">+44,165</td>
+</tr>
+<tr>
+<td>Qatar</td>
+<td style="text-align: right;">+17,806</td>
+<td style="text-align: right;">−11,858</td>
+<td style="text-align: right;">+29,664</td>
+</tr>
+<tr>
+<td>Saudi Arabia</td>
+<td style="text-align: right;">−32,656</td>
+<td style="text-align: right;">−67,103</td>
+<td style="text-align: right;">+34,447</td>
+</tr>
+<tr>
+<td>United Arab Emirates</td>
+<td style="text-align: right;">+94,266</td>
+<td style="text-align: right;">−3,465</td>
+<td style="text-align: right;">+97,731</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each total equals the sum of the two changes. <a href="/labor/ofw/evidence/">Source and limits</a></p>
+
+<h2 id="research-guide">Research guide</h2>
+<div class="tbl-wrap"><table class="text">
+<thead>
+<tr>
+<th>Start here</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/labor/ofw/history/">The Archipelago of Labor</a></td>
+<td>How could colonial institutions persist after independence?</td>
+</tr>
+<tr>
+<td><a href="/labor/ofw/cases/">Three occupations and six settings</a></td>
+<td>Who can leave a job, and at what cost?</td>
+</tr>
+<tr>
+<td><a href="/labor/ofw/methods/">The Price of Mobility</a></td>
+<td>How could we measure wage gaps, reform effects and oil shocks?</td>
+</tr>
+<tr>
+<td><a href="/labor/ofw/visa-index/">Visa Restrictiveness Index</a></td>
+<td>Which rules constrain workers, and how should we score them?</td>
+</tr>
+<tr>
+<td><a href="/labor/ofw/readings/">Reading seminar</a></td>
+<td>Where do Filipino scholarship and political economy meet?</td>
+</tr>
+<tr>
+<td><a href="/labor/ofw/oral-histories/">Oral histories</a></td>
+<td>What would a worker add to the administrative record?</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="roadmap">Roadmap</h2>
+<ul class="tasks">
+<li class="done"><span class="vh">Done: </span>Reconcile four destination totals against new hires and rehires.</li>
+<li class="todo"><span class="vh">To do: </span>Extend the series with complete destination tables and a revision log. Build a migration atlas in QGIS and MapLibre.</li>
+<li class="todo"><span class="vh">To do: </span>Double-code visa rules and publish the supporting legal excerpts or section references.</li>
+<li class="todo"><span class="vh">To do: </span>Assess access to wage microdata before estimating wage gaps or reform effects.</li>
+<li class="todo"><span class="vh">To do: </span>Model oil shocks and evaluate remittance forecasts out of sample.</li>
+<li class="todo"><span class="vh">To do: </span>Build a separate seafarer network by vessel flag, vessel type and port where records permit.</li>
+<li class="todo"><span class="vh">To do: </span>Develop participant-reviewed oral histories, a research paper and a policy brief.</li>
+</ul>
+<p>Only the deployment pilot reports empirical results. Other chapters describe proposed research. Keep private records out of Git, including issues and pull requests.</p>
+</div>
+<p class="foot">Data: <a href="/labor/ofw/evidence/">Department of Migrant Workers, Table 7</a>, 2024 and preliminary 2025. Text and code: <a href="https://github.com/n9omi/n9omi.github.io/tree/main/labor/ofw">labor/ofw/</a>.</p>
+
+<nav class="toc" aria-label="Chapters" style="margin-top:40px">
+  <a href="/labor/ofw/" aria-current="page">Overview</a>
+  <a href="/labor/ofw/history/">The Archipelago of Labor</a>
+  <a href="/labor/ofw/cases/">Three occupations</a>
+  <a href="/labor/ofw/methods/">The Price of Mobility</a>
+  <a href="/labor/ofw/visa-index/">Visa Restrictiveness Index</a>
+  <a href="/labor/ofw/readings/">Reading seminar</a>
+  <a href="/labor/ofw/oral-histories/">Oral histories</a>
+  <a href="/labor/ofw/evidence/">Evidence register</a>
+</nav>
+<script>
+(function () {
+  var tip = document.createElement("div"), fig = document.querySelector(".dchart");
+  if (!fig) return;
+  tip.className = "tip"; tip.hidden = true; fig.style.position = "relative"; fig.appendChild(tip);
+  Array.prototype.forEach.call(fig.querySelectorAll("li[data-tip]"), function (li) {
+    li.addEventListener("mouseenter", function () {
+      var plot = li.querySelector(".plot"), fb = fig.getBoundingClientRect(), pb = plot.getBoundingClientRect();
+      tip.innerHTML = li.dataset.tip; tip.hidden = false;
+      var x = pb.left - fb.left + pb.width * li.dataset.x / 100, w = tip.offsetWidth;
+      tip.style.left = Math.max(0, Math.min(fig.clientWidth - w, x - w / 2)) + "px";
+      tip.style.top = (li.offsetTop - 4) + "px";
+    });
+    li.addEventListener("mouseleave", function () { tip.hidden = true; });
+  });
+})();
+</script>
+</body>
+</html>

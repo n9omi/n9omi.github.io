@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visa Restrictiveness Index · proposed protocol · After Empire, the Visa | Naomi Luna-Tinga</title>
+<meta name="description" content="After Empire, the Visa. Unit of observation is destination × visa pathway × covered occupation × effective period. Split midyear changes and record the legal…">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .kicker { margin: 0 0 2px; color: var(--ink-3); font-size: 14px; }
+  .kicker a { color: var(--ink-3); }
+  .subnav a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .toc { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 14px 0 8px; font-size: 14px; }
+  .toc a { color: var(--ink-3); }
+  .toc a:hover { color: var(--ink); }
+  .toc a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+  h2.title { margin-top: 0; }
+  .dash .prose > h2:first-child { margin-top: 28px; }
+  .prose > p, .prose > ul, .prose > ol, .prose > h3 { max-width: 720px; }
+  .prose p, .prose li { margin: 0 0 12px; }
+  .prose h3 { margin: 28px 0 6px; font-size: 17px; }
+  .dash .prose h2 { scroll-margin-top: 16px; }
+  .prose .tbl-wrap { margin: 8px 0 24px; max-width: 980px; }
+  table.text { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.5; }
+  table.text th, table.text td { text-align: left; vertical-align: top; padding: 8px 18px 8px 0; border-bottom: 1px solid var(--rule); }
+  table.text thead th { font-weight: 400; color: var(--ink-3); font-size: 13px; border-bottom-color: var(--ink); vertical-align: bottom; }
+  table.text td:last-child, table.text th:last-child { padding-right: 0; }
+  table.text td[style*="right"], table.text th[style*="right"] { font-variant-numeric: tabular-nums; }
+  .eq { margin: 18px 0 20px; max-width: 720px; overflow-x: auto; }
+  .eq math { font-size: 1.15em; }
+  ul.tasks { list-style: none; padding-left: 0; }
+  ul.tasks li { position: relative; padding-left: 26px; }
+  ul.tasks li::before { position: absolute; left: 0; top: 0; width: 18px; text-align: center; }
+  ul.tasks li.done::before { content: "✓"; color: var(--up); }
+  ul.tasks li.todo::before { content: "○"; color: var(--ink-3); }
+  .pager { display: flex; justify-content: space-between; gap: 20px; margin: 48px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 15px; max-width: 720px; }
+  .pager span { color: var(--ink-3); font-size: 13px; display: block; }
+  .pager .next { text-align: right; margin-left: auto; }
+  .foot { color: var(--ink-3); font-size: 14px; margin: 18px 0 0; max-width: 720px; }
+</style>
+</head>
+<body class="dash">
+<!-- Built by labor/ofw/build.py from labor/ofw/src/. Edit the Markdown, then rebuild. -->
+<p class="home"><a href="/">Naomi Luna-Tinga</a> / <a href="/labor/">Labor</a> / <a href="/labor/ofw/">After Empire, the Visa</a></p>
+
+<h1>Labor</h1>
+<nav class="subnav" aria-label="Labor sections">
+  <a href="/labor/">US labor market</a>
+  <a href="/labor/ofw/" aria-current="true">After Empire, the Visa<span class="tag-ml">research project</span></a>
+</nav>
+
+<p class="kicker"><a href="/labor/ofw/">After Empire, the Visa</a> · Research in progress</p>
+<h2 class="title">Visa Restrictiveness Index · proposed protocol</h2>
+
+<div class="prose">
+<p>Unit of observation is destination × visa pathway × covered occupation × effective period. Split midyear changes and record the legal provision, source URL, effective dates, reviewer and reasoning for each dimension. Record actual enforcement separately using decisions, processing times and worker reports.</p>
+<div class="tbl-wrap"><table class="text">
+<thead>
+<tr>
+<th>Dimension</th>
+<th style="text-align: right;">Weight</th>
+<th>Low restriction (0)</th>
+<th>High restriction (1)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Employer dependence</td>
+<td style="text-align: right;">20%</td>
+<td>Residence survives job loss independently</td>
+<td>Status ends immediately</td>
+</tr>
+<tr>
+<td>Job mobility</td>
+<td style="text-align: right;">20%</td>
+<td>Free transfer</td>
+<td>Transfer barred or employer veto</td>
+</tr>
+<tr>
+<td>Permanent residence</td>
+<td style="text-align: right;">15%</td>
+<td>Direct eligibility</td>
+<td>No pathway</td>
+</tr>
+<tr>
+<td>Family reunification</td>
+<td style="text-align: right;">10%</td>
+<td>Eligible dependants can join</td>
+<td>Excluded</td>
+</tr>
+<tr>
+<td>Collective bargaining</td>
+<td style="text-align: right;">10%</td>
+<td>Full access</td>
+<td>Excluded</td>
+</tr>
+<tr>
+<td>Social protection</td>
+<td style="text-align: right;">10%</td>
+<td>Equal eligibility</td>
+<td>Excluded</td>
+</tr>
+<tr>
+<td>Recruitment costs</td>
+<td style="text-align: right;">10%</td>
+<td>No worker-paid fees</td>
+<td>Permitted fees ≥ one month's gross pay</td>
+</tr>
+<tr>
+<td>Exit</td>
+<td style="text-align: right;">5%</td>
+<td>No exit authorization</td>
+<td>Employer can block departure</td>
+</tr>
+</tbody>
+</table></div>
+<p>Compute the weighted mean multiplied by 100. Assign 0.5 to documented intermediate conditions, such as a defined grace period or conditional transfer. Record the exact condition. For fees use the legal ceiling relative to contract pay. Flag uncapped or unclear amounts for review. Never treat missing evidence as zero. Withhold totals until all eight entries have supporting records.</p>
+<p><strong>Illustration only.</strong> Employer dependence of 1 and mobility of 0.5 with all other dimensions at zero gives 30 points. No jurisdiction has been scored.</p>
+<p>Have two reviewers code independently and publish disagreements. Compare equal weights, omission of each dimension and a merged employer-dependence measure. Report rank reversals. Re-estimate wage models without the cost dimension to avoid mechanical links to wages. The weights express research priorities and remain open to revision.</p>
+</div>
+<nav class="pager" aria-label="Chapter"><a class="prev" href="/labor/ofw/methods/"><span>Previous</span>The Price of Mobility</a><a class="next" href="/labor/ofw/readings/"><span>Next</span>Reading seminar</a></nav>
+<p class="foot">Written in Markdown: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/labor/ofw/src/research/index.md">src/research/index.md</a>.</p>
+
+<nav class="toc" aria-label="Chapters" style="margin-top:40px">
+  <a href="/labor/ofw/">Overview</a>
+  <a href="/labor/ofw/history/">The Archipelago of Labor</a>
+  <a href="/labor/ofw/cases/">Three occupations</a>
+  <a href="/labor/ofw/methods/">The Price of Mobility</a>
+  <a href="/labor/ofw/visa-index/" aria-current="page">Visa Restrictiveness Index</a>
+  <a href="/labor/ofw/readings/">Reading seminar</a>
+  <a href="/labor/ofw/oral-histories/">Oral histories</a>
+  <a href="/labor/ofw/evidence/">Evidence register</a>
+</nav>
+
+</body>
+</html>

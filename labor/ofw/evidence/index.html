@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence register · After Empire, the Visa | Naomi Luna-Tinga</title>
+<meta name="description" content="After Empire, the Visa. Department of Migrant Workers, Table 7, 2024 vs 2025 is the source for deployments.csv. Read panels A, B and C in order for total…">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .kicker { margin: 0 0 2px; color: var(--ink-3); font-size: 14px; }
+  .kicker a { color: var(--ink-3); }
+  .subnav a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .toc { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 14px 0 8px; font-size: 14px; }
+  .toc a { color: var(--ink-3); }
+  .toc a:hover { color: var(--ink); }
+  .toc a[aria-current="page"] { color: var(--ink); font-weight: 700; }
+  h2.title { margin-top: 0; }
+  .dash .prose > h2:first-child { margin-top: 28px; }
+  .prose > p, .prose > ul, .prose > ol, .prose > h3 { max-width: 720px; }
+  .prose p, .prose li { margin: 0 0 12px; }
+  .prose h3 { margin: 28px 0 6px; font-size: 17px; }
+  .dash .prose h2 { scroll-margin-top: 16px; }
+  .prose .tbl-wrap { margin: 8px 0 24px; max-width: 980px; }
+  table.text { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.5; }
+  table.text th, table.text td { text-align: left; vertical-align: top; padding: 8px 18px 8px 0; border-bottom: 1px solid var(--rule); }
+  table.text thead th { font-weight: 400; color: var(--ink-3); font-size: 13px; border-bottom-color: var(--ink); vertical-align: bottom; }
+  table.text td:last-child, table.text th:last-child { padding-right: 0; }
+  table.text td[style*="right"], table.text th[style*="right"] { font-variant-numeric: tabular-nums; }
+  .eq { margin: 18px 0 20px; max-width: 720px; overflow-x: auto; }
+  .eq math { font-size: 1.15em; }
+  ul.tasks { list-style: none; padding-left: 0; }
+  ul.tasks li { position: relative; padding-left: 26px; }
+  ul.tasks li::before { position: absolute; left: 0; top: 0; width: 18px; text-align: center; }
+  ul.tasks li.done::before { content: "✓"; color: var(--up); }
+  ul.tasks li.todo::before { content: "○"; color: var(--ink-3); }
+  .pager { display: flex; justify-content: space-between; gap: 20px; margin: 48px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 15px; max-width: 720px; }
+  .pager span { color: var(--ink-3); font-size: 13px; display: block; }
+  .pager .next { text-align: right; margin-left: auto; }
+  .foot { color: var(--ink-3); font-size: 14px; margin: 18px 0 0; max-width: 720px; }
+</style>
+</head>
+<body class="dash">
+<!-- Built by labor/ofw/build.py from labor/ofw/src/. Edit the Markdown, then rebuild. -->
+<p class="home"><a href="/">Naomi Luna-Tinga</a> / <a href="/labor/">Labor</a> / <a href="/labor/ofw/">After Empire, the Visa</a></p>
+
+<h1>Labor</h1>
+<nav class="subnav" aria-label="Labor sections">
+  <a href="/labor/">US labor market</a>
+  <a href="/labor/ofw/" aria-current="true">After Empire, the Visa<span class="tag-ml">research project</span></a>
+</nav>
+
+<p class="kicker"><a href="/labor/ofw/">After Empire, the Visa</a> · Research in progress</p>
+<h2 class="title">Evidence register</h2>
+
+<div class="prose">
+<p><a href="https://dmw.gov.ph/archives/v1/resources/dsms/DMW/Externals/2025/Statistics/2024%20vs%202025/TAB%207%20-%20Deployed%20Landbased%20Overseas%20Filipino%20Workers%20by%20Top%2010%20Destinations_Total%2C%20New%20Hires%20%26%20Rehires%20%282024%20vs%202025%29.pdf">Department of Migrant Workers, Table 7, 2024 vs 2025</a> is the source for <code>deployments.csv</code>. Read panels A, B and C in order for total, new hires and rehires. Each row records annual land-based deployment counts for one destination. Commas were removed and names title-cased. All 2025 entries are preliminary. Preserve this snapshot when later estimates appear.</p>
+<p>The pilot selects three Gulf destinations and Hong Kong present across the panels. It excludes sea-based employment. A missing top-ten entry cannot be recoded as zero. This purposive sample cannot estimate national trends. Rehire status alone says nothing about voluntary retention.</p>
+<h2 id="expansion-sources">Expansion sources</h2>
+<div class="tbl-wrap"><table class="text">
+<thead>
+<tr>
+<th>Provider</th>
+<th>Intended use and caveat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://dmw.gov.ph/">DMW</a></td>
+<td>Full destination series. Check for classification changes and separate sea-based tables.</td>
+</tr>
+<tr>
+<td><a href="https://psa.gov.ph/statistics/survey/labor-and-employment/survey-overseas-filipinos">PSA Survey on Overseas Filipinos</a></td>
+<td>Weighted estimates of workers, demographics and remittances. Respect survey periods and precision estimates.</td>
+</tr>
+<tr>
+<td><a href="https://www.bsp.gov.ph/">Bangko Sentral ng Pilipinas</a></td>
+<td>Monthly cash remittances and exchange rates. Intermediary banks can obscure country of origin.</td>
+</tr>
+<tr>
+<td><a href="https://data.worldbank.org/indicator/BX.TRF.PWKR.DT.GD.ZS">World Bank</a></td>
+<td>Personal remittances as a share of GDP. Avoid splicing this broader concept into cash transfers.</td>
+</tr>
+<tr>
+<td><a href="https://ilostat.ilo.org/">ILOSTAT</a> and <a href="https://natlex.ilo.org/">NATLEX</a></td>
+<td>Occupation and wage benchmarks, legal texts. Verify coverage and effective dates against official gazettes.</td>
+</tr>
+<tr>
+<td><a href="https://www.migrationdataportal.org/">Migration Data Portal</a></td>
+<td>Context on migrant stocks and flows.</td>
+</tr>
+<tr>
+<td><a href="https://unctad.org/">UNCTAD</a></td>
+<td>Shipping and trade aggregates. Vessel flags cannot identify crew nationality.</td>
+</tr>
+<tr>
+<td><a href="https://fred.stlouisfed.org/series/DCOILBRENTEU">Brent</a> and <a href="https://www.matteoiacoviello.com/gpr.htm">GPR</a></td>
+<td>Oil and geopolitical risk. Match frequencies before estimating lags.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each extension log publisher, table, URL, retrieval date, reference period, units, revision, rights and transformations. Map separately reported origins and destinations in separate layers. Draw a connecting line only when a source observes both ends together.</p>
+</div>
+<nav class="pager" aria-label="Chapter"><a class="prev" href="/labor/ofw/oral-histories/"><span>Previous</span>Oral histories</a></nav>
+<p class="foot">Written in Markdown: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/labor/ofw/src/data/README.md">src/data/README.md</a>.</p>
+
+<nav class="toc" aria-label="Chapters" style="margin-top:40px">
+  <a href="/labor/ofw/">Overview</a>
+  <a href="/labor/ofw/history/">The Archipelago of Labor</a>
+  <a href="/labor/ofw/cases/">Three occupations</a>
+  <a href="/labor/ofw/methods/">The Price of Mobility</a>
+  <a href="/labor/ofw/visa-index/">Visa Restrictiveness Index</a>
+  <a href="/labor/ofw/readings/">Reading seminar</a>
+  <a href="/labor/ofw/oral-histories/">Oral histories</a>
+  <a href="/labor/ofw/evidence/" aria-current="page">Evidence register</a>
+</nav>
+
+</body>
+</html>

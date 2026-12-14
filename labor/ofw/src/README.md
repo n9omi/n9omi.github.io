@@ -1,0 +1,49 @@
+# OFW
+
+**After Empire, the Visa**  
+*The postcolonial political economy of Overseas Filipino Workers*  
+Naomi Tinga · Research in progress
+
+A cargo ship arrives in port. The cargo clears customs. What determines whether a Filipino crew member can step ashore, leave the job, or take another contract?
+
+OFW studies how migration rules shape the bargaining power of Filipino workers and how the gains and costs of overseas employment travel back to the Philippines. It brings three occupations into conversation. Seafarers move goods, nurses move professional expertise, and domestic workers sustain households across borders. Who takes over their work at home?
+
+## First observation
+
+In Qatar, Philippine land-based deployments rose by 17,806 between 2024 and 2025. Rehires rose by 29,664 while new hires fell by 11,858. Looking only at the total would hide a contraction in new hiring. The same split appears in Hong Kong and the UAE. In Saudi Arabia, the increase in rehires was too small to offset the decline in new hires.
+
+[See the four comparisons](results/deployments.md) · [Check the source and definitions](data/README.md)
+
+The Department of Migrant Workers marks 2025 as preliminary. These counts track deployments. They cannot establish how many people migrated for the first time, changed employers or gained bargaining power.
+
+## Research guide
+
+| Start here | Question |
+|---|---|
+| [The Archipelago of Labor](research/history.md) | How could colonial institutions persist after independence? |
+| [Three occupations and six settings](research/cases.md) | Who can leave a job, and at what cost? |
+| [The Price of Mobility](research/methods.md) | How could we measure wage gaps, reform effects and oil shocks? |
+| [Visa Restrictiveness Index](research/index.md) | Which rules constrain workers, and how should we score them? |
+| [Reading seminar](research/readings.md) | Where do Filipino scholarship and political economy meet? |
+| [Oral histories](research/fieldwork.md) | What would a worker add to the administrative record? |
+
+## Reproduce the pilot
+
+Run from the repository root with Python 3.9 or later. No packages or network connection required.
+
+```sh
+python3 analysis/deployments.py
+python3 -m unittest discover -s analysis
+```
+
+## Roadmap
+
+- [x] Reconcile four destination totals against new hires and rehires.
+- [ ] Extend the series with complete destination tables and a revision log. Build a migration atlas in QGIS and MapLibre.
+- [ ] Double-code visa rules and publish the supporting legal excerpts or section references.
+- [ ] Assess access to wage microdata before estimating wage gaps or reform effects.
+- [ ] Model oil shocks and evaluate remittance forecasts out of sample.
+- [ ] Build a separate seafarer network by vessel flag, vessel type and port where records permit.
+- [ ] Develop participant-reviewed oral histories, a research paper and a policy brief.
+
+Only the deployment pilot reports empirical results. Other chapters describe proposed research. Keep private records out of Git, including issues and pull requests.

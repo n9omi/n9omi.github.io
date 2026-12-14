@@ -1,4 +1,4 @@
-/* Model lab for /commodities/econometrics/. Data: data.json (built by build.py).
+/* Model lab for /econometrics/. Data: data.json (built by build.py).
    Models: /assets/econ.js. Charts: /assets/charts.js. The settings live in the URL hash,
    so any view can be linked. */
 (function () {
@@ -99,6 +99,7 @@
   // ------------------------------------------------------------ state <-> hash
   function readHash() {
     var h = location.hash.slice(1); if (!h) return;
+    if (!/(^|&)d=/.test(h) && /(^|&)t=(chg|yoy)(&|$)/.test(h)) S.d = 0; // ARIMA on changes needs no differencing
     h.split("&").forEach(function (kv) {
       var p = kv.split("="), k = p[0], v = decodeURIComponent(p[1] || "");
       if (!(k in DEFAULT)) return;
@@ -525,7 +526,7 @@
     }
   });
 
-  fetch("/commodities/econometrics/data.json", { cache: "no-cache" })
+  fetch("/econometrics/data.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
       D = d; d.series.forEach(function (s) { BY[s.id] = s; });

@@ -32,7 +32,7 @@ jobs:
       - name: Econometrics lab data
         run: |
           pip install --quiet xlrd
-          python3 commodities/econometrics/build.py
+          python3 econometrics/build.py
         continue-on-error: true
 
       - name: Labor
@@ -53,7 +53,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A commodities/data.json commodities/econometrics/data.json labor/data.json law/data.json law/cache.json radio/tracks.json
+          git add -A commodities/data.json econometrics/data.json labor/data.json law/data.json law/cache.json radio/tracks.json
           if git diff --cached --quiet; then
             echo "No changes."
           else

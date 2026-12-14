@@ -14,7 +14,7 @@ import sys
 import urllib.request
 
 PLAYLISTS = [
-    "1ZCQr5K5USFvrMiqfXIk78",  # AGGRO DRIFT
+    "0TKUS1V4Awm7Hsk1J2kLBo",  # chung
 ]
 OUT = pathlib.Path(__file__).with_name("tracks.json")
 NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', re.S)

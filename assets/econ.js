@@ -1,5 +1,5 @@
 /* Econ: small time-series econometrics for the browser, no dependencies.
-   Used by /commodities/econometrics/. Runs in Node too (module.exports), so the
+   Used by /econometrics/. Runs in Node too (module.exports), so the
    estimates can be checked against statsmodels and arch.
 
    Every model follows the same pattern:

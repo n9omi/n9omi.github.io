@@ -1,4 +1,4 @@
-"""Build commodities/econometrics/data.json: monthly open-data series for the model lab.
+"""Build econometrics/data.json: monthly open-data series for the model lab.
 
 Every series is monthly. Most come from FRED's public CSV download (no key), which
 republishes EIA spot prices, the IMF's Primary Commodity Prices, BLS price indexes and
@@ -8,7 +8,7 @@ and Matteo Iacoviello's spreadsheet and needs xlrd (`pip install xlrd`).
 
 If a series can't be fetched, the last good copy in data.json is kept and the series is
 listed under "stale". Runs every weekday from .github/workflows/refresh.yml; run by hand
-with `python3 commodities/econometrics/build.py`.
+with `python3 econometrics/build.py`.
 """
 import csv
 import datetime as dt

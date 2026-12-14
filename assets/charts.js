@@ -36,9 +36,12 @@
     return v.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   }
 
-  /* Line chart. opts: series [{name, color, points: [[x, y], ...]}], kind
+  /* Line chart. opts: series [{name, color, dash, points: [[x, y], ...]}], kind
      "date" (x = "YYYY-MM-DD" or "YYYY-MM") or "cat" (x = label), fmt (y -> text),
-     height, zero (include 0), label (accessible name), xFmt. */
+     height, zero (include 0), label (accessible name), xFmt.
+     Optional: bands [{lo: [[x, y]], hi: [[x, y]], color, opacity}] shaded behind the lines,
+     marker {x, label} a dashed vertical line, tipExtra(x) more HTML for the tooltip,
+     yDomain [lo, hi] to pin the scale. */
   function line(container, opts) {
     function draw() {
       container.textContent = "";
@@ -47,7 +50,9 @@
       var m = { t: 10, r: multi ? 92 : 14, b: 24, l: 46 };
       var all = [];
       opts.series.forEach(function (s) { s.points.forEach(function (p) { if (p[1] !== null) all.push(p[1]); }); });
+      (opts.bands || []).forEach(function (b) { b.lo.concat(b.hi).forEach(function (p) { if (p[1] !== null && isFinite(p[1])) all.push(p[1]); }); });
       var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+      if (opts.yDomain) { lo = opts.yDomain[0]; hi = opts.yDomain[1]; }
       if (opts.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
       var ticks = niceTicks(lo, hi, opts.ticks || 4);
       lo = ticks[0]; hi = ticks[ticks.length - 1];
@@ -84,6 +89,22 @@
         t.textContent = opts.xFmt ? opts.xFmt(x) : (opts.kind === "cat" ? x : fmtDay(x, false));
       });
 
+      (opts.bands || []).forEach(function (b) {
+        var pts = b.lo.filter(function (p) { return p[1] !== null; });
+        var top = b.hi.filter(function (p) { return p[1] !== null; }).reverse();
+        if (!pts.length) return;
+        var d = pts.concat(top).map(function (p, i) { return (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(Math.max(lo, Math.min(hi, p[1]))).toFixed(1); }).join("") + "Z";
+        el("path", { d: d, fill: b.color || "var(--series-2)", "fill-opacity": b.opacity || 0.15, stroke: "none" }, svg);
+      });
+      if (opts.marker) {
+        var mx = X(opts.marker.x);
+        el("line", { x1: mx, x2: mx, y1: m.t, y2: H - m.b, class: "hair" }, svg);
+        if (opts.marker.label) {
+          var near = mx + 70 > W - m.r;
+          el("text", { x: near ? mx - 4 : mx + 4, y: m.t + 10, "text-anchor": near ? "end" : "start", class: "tick" }, svg).textContent = opts.marker.label;
+        }
+      }
+
       var ends = [];
       opts.series.forEach(function (s) {
         var d = "", pen = false;
@@ -92,7 +113,9 @@
           d += (pen ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1);
           pen = true;
         });
-        el("path", { d: d, class: "line", stroke: s.color || "var(--series-1)" }, svg);
+        var ln = el("path", { d: d, class: "line", stroke: s.color || "var(--series-1)" }, svg);
+        if (s.dash) ln.setAttribute("stroke-dasharray", s.dash);
+        if (s.width) ln.setAttribute("stroke-width", s.width);
         if (opts.dots) s.points.forEach(function (p) {
           if (p[1] !== null) el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3.5, fill: s.color || "var(--series-1)", class: "dot" }, svg);
         });
@@ -130,7 +153,8 @@
           marks[k].setAttribute("cx", X(x)); marks[k].setAttribute("cy", Y(p[1])); marks[k].setAttribute("visibility", "visible");
           rows.push((opts.series.length > 1 ? '<span class="key" style="background:' + (s.color || "var(--series-1)") + '"></span>' + s.name + " " : "") + "<b>" + fmt(p[1]) + "</b>");
         });
-        tip.innerHTML = '<span class="tip-x">' + (opts.tipX ? opts.tipX(x) : (opts.kind === "cat" ? x : fmtDay(x))) + "</span>" + rows.join("<br>");
+        var extra = opts.tipExtra ? opts.tipExtra(x) : "";
+        tip.innerHTML = '<span class="tip-x">' + (opts.tipX ? opts.tipX(x) : (opts.kind === "cat" ? x : fmtDay(x))) + "</span>" + rows.join("<br>") + (extra ? "<br>" + extra : "");
         tip.hidden = false;
         var left = X(x) * (r.width / W);
         tip.style.left = Math.min(Math.max(0, left - tip.offsetWidth / 2), r.width - tip.offsetWidth) + "px";

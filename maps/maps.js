@@ -1191,7 +1191,9 @@
   let token = 0, observer = null, overview = null;
 
   function renderTabs() {
-    $('#tabs').innerHTML = SECTIONS.map((s) => `<a href="#section/${s.id}" data-section="${s.id}">${esc(s.name)}</a>`).join('');
+    // GIS is a separate page of notes and methods, not a map section
+    $('#tabs').innerHTML = SECTIONS.map((s) => `<a href="#section/${s.id}" data-section="${s.id}">${esc(s.name)}</a>`).join('') +
+      '<a href="gis/">GIS</a>';
   }
   function markTab() {
     document.querySelectorAll('#tabs a').forEach((a) => {

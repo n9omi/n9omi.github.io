@@ -7,7 +7,8 @@ America), each on its own basemap. Within a tab, the text on the left scrolls th
 as steps and the map on the right follows the step in view, drawing its layers (sites, monitoring
 radii, choropleths, raster overlays) or opening static maps in a zoomable viewer. Each map has a
 shareable link, for example `#nola`, `#atlas:change-permian_tx` or `#borders:kachin`, and each
-tab one like `#section/labor`.
+tab one like `#section/labor`. The last tab, GIS, links to `gis/`, plain pages of notes and methods
+behind the maps (`gis/research-notes/`).
 
 ## What's here
 

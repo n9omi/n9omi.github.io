@@ -4,6 +4,21 @@
 
 The pilot selects three Gulf destinations and Hong Kong present across the panels. It excludes sea-based employment. A missing top-ten entry cannot be recoded as zero. This purposive sample cannot estimate national trends. Rehire status alone says nothing about voluntary retention.
 
+## Preface figures
+
+The overview opens with the figures below, retrieved on 14 December 2026. They come from different instruments. The survey estimates workers abroad during a six-month window. Deployment tables count processed contracts, so one worker can appear more than once.
+
+| Figure | Source | Limits |
+|---|---|---|
+| OFWs, share of women and the three largest occupation groups, April–September 2025 | [PSA, 2025 Survey on Overseas Filipinos](https://psa.gov.ph/content/results-2025-survey-overseas-filipinos-preliminary-results), released 9 October 2026. The final results of 29 October 2026 left the figures unchanged. | Survey estimates with sampling error. 1.18 million of 2.05 million were women. The release does not say whether seafarers are covered. |
+| Seafarer deployments by category and flag, 2025 | [MARINA 2025 Statistical Report](https://marina.gov.ph/wp-content/uploads/2026/08/2025-MARINA-STAT-REPORT.pdf), Tables 7 and 10, compiled from DMW data | Preliminary. MARINA lists 2024 at 549,339, above the 504,057 that DMW first reported, so the 2025 total may also be revised. The four flags account for 295,339 deployments. |
+| ILO minimum basic wage for an able seafarer | [ILO Subcommittee on Wages of Seafarers, April 2025](https://www.ilo.org/resource/news/subcommittee-wages-seafarers-reaches-agreement-increase-seafarer-minimum), approved by the [Governing Body in November 2025](https://www.ilo.org/resource/record-decisions/gb/355/decision-concerning-sectoral-meetings-held-2025-and-proposals-sectoral-work) | Basic pay for normal hours. Overtime, allowances and leave pay are excluded. Contracts and collective agreements set actual pay. |
+| Newly hired nurses and domestic workers, 2025 | [DMW Table 10, top 10 skills of new hires](https://wcms.dmw.gov.ph/uploads/TAB_10_Deployed_Landbased_OF_Ws_by_Top_10_Skills_New_Hires_Only_2025_January_2026_19f1cc5f41.pdf), 2025 to January 2026 compendium | Preliminary and limited to new hires. Domestic workers combine domestic cleaners and helpers (123,904) with domestic housekeepers (77,638), out of 388,160 land-based new hires. |
+| Nurses passing the licensure exam, 2025 | Professional Regulation Commission results for [May](https://prc.gov.ph/node/7888) (6,935 of 10,770) and [November](https://www.prc.gov.ph/article/november-2025-nurses-licensure-examination-results-released-fifteen-15-working-days) (40,692 of 45,192) | Passers are not deployments, and the two counts cover different people. The special examination held abroad is excluded. |
+| Philippine wage floor for domestic workers | DMW Advisory No. 25, series of 2025, as reported by SunStar on [the increase](https://www.sunstar.com.ph/manila/dmw-ups-minimum-wage-rate-for-pinoy-domestic-workers) and [its voluntary rollout](https://www.sunstar.com.ph/manila/dmw-500-minimum-wage-for-domestic-workers-not-mandatory) | Secondary reports. Replace with the advisory text. Enforcement after the transition period has not been checked. |
+| Hong Kong minimum allowable wage | Hong Kong Government announcement of 2 October 2026, as reported by [The Standard](https://www.thestandard.com.hk/news/article/344449/HK-raises-minimum-wage-for-foreign-domestic-helpers-to-5220) | Secondary report. Applies to contracts signed on or after 3 October 2026. The food allowance stays at HK$1,236. |
+| Seafarer deployments, January–August 2026 | DMW data as reported by [SunStar on 28 September 2026](https://www.sunstar.com.ph/manila/sea-based-ofw-deployment-down-by-56): 155,966 against 359,938 a year earlier | Secondary report of preliminary counts. Replace with the DMW table once posted. |
+
 ## Expansion sources
 
 | Provider | Intended use and caveat |

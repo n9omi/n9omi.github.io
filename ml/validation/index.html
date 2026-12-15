@@ -26,7 +26,7 @@
   table.text code { font-size: 13px; }
   table.data.demo { max-width: 860px; }
   .rel-wrap { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px 40px; align-items: start; margin-top: 10px; }
-  @media (max-width: 820px) { .rel-wrap { grid-template-columns: 1fr; } }
+  @media (max-width: 820px) { .rel-wrap { grid-template-columns: minmax(0, 1fr); } }
   svg.rel { display: block; width: 100%; height: auto; font-size: 11px; overflow: visible; }
   svg.rel .grid { stroke: var(--grid); }
   svg.rel .diag { stroke: #999; stroke-dasharray: 3 3; }
@@ -36,6 +36,18 @@
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
   .note { color: var(--ink-3); font-size: 13px; margin: 6px 0 0; max-width: 760px; }
   .foot { color: var(--ink-3); font-size: 14px; margin: 18px 0 0; max-width: 720px; }
+  .nw { white-space: nowrap; }
+  table.docs th[scope="row"] { font-weight: 700; white-space: nowrap; }
+  table.docs td { width: 44%; }
+  @media (max-width: 640px) {
+    table.docs, table.docs tbody, table.docs tr, table.docs th, table.docs td { display: block; width: auto; }
+    table.docs thead { display: none; }
+    table.docs tr { border-bottom: 1px solid var(--rule); padding: 8px 0; }
+    table.docs th, table.docs td { border: 0; padding: 2px 0; }
+    table.docs td::before { display: block; color: var(--ink-3); font-size: 13px; }
+    table.docs td:nth-of-type(1)::before { content: "What the documentation says"; }
+    table.docs td:nth-of-type(2)::before { content: "What the audit does with it"; margin-top: 6px; }
+  }
 </style>
 </head>
 <body class="dash">
@@ -48,24 +60,39 @@
 </nav>
 
 <h2 class="title">Does Jev’s 0.8 mean 80%?</h2>
-<p class="lede">An independent calibration audit of TypeSafe AI’s Jev on U.S. petroleum inventory reports, run through LangChain against an LLM asked the same questions word for word.</p>
+<p class="lede">An independent calibration audit of TypeSafe AI’s Jev on U.S. petroleum inventory reports, run through TypeSafe’s LangChain integration against an LLM asked the same questions word for word.</p>
 <p class="links" style="margin:8px 0 0"><a href="https://github.com/n9omi/jev-calibration-audit">Code on GitHub</a> · <a href="https://github.com/n9omi/jev-calibration-audit#readme">README</a></p>
 
-<p class="status">Status: the harness, metrics and tests are built, and the offline demo runs end to end. The first live run against Jev is next. The figures further down come from that demo, with synthetic data and simulated forecasters, so they show what the audit measures, not how Jev performs.</p>
+<p class="status">Status: the harness, metrics and tests are built, and the offline demo runs end to end. The first live run against Jev is next, once the checks that TypeSafe’s latest documentation calls for (<a href="#docs">below</a>) are in. The figures further down come from that demo, with synthetic data and simulated forecasters, so they show what the audit measures, not how Jev performs.</p>
 
 <div class="prose">
 <h2 id="why">Why validate probabilities</h2>
-<p>Jev answers typed questions with probabilities instead of text: yes/no questions, pick-one questions and ordered levels. TypeSafe trains it for calibrated decisions, and the speed and cost advantages it reports over LLMs come from its own evaluations. If the probabilities are calibrated, they are more than labels: they can be thresholded, aggregated into indices and used as features. If they are not, every downstream use inherits the error.</p>
+<p>Jev is TypeSafe AI’s first “System One” model. It reads a piece of content, which TypeSafe calls the state, and answers typed questions with probabilities instead of prose. A <b>Noul</b> returns the probability that a yes/no statement is true. A <b>Choice</b> spreads probability over up to 255 options. A <b>Score</b> spreads it over 2 to 10 ordered levels. A fourth type, Box, locates objects in images and isn’t used here.</p>
+<p>TypeSafe trains Jev with what it calls reinforcement learning for calibrated decisions, and lists the current version, <code>jev-1.14.0</code>, at $0.042 per million input tokens with output free. Its documentation treats calibration as a property of many predictions taken together, not a promise about any single answer. It publishes no calibration results, and the speed and cost advantages it reports over LLMs come from its own evaluations. If the probabilities are calibrated, they are more than labels: they can be thresholded, aggregated into indices and used as features. If they are not, every downstream use inherits the error.</p>
 <p>I test it on U.S. oil and gas inventory data because the question connects to my economics thesis on commodity markets and to the work I care about across energy, geopolitics, and data and AI civics. It also has a useful property for an audit: the right answer to each question can be computed exactly from EIA data.</p>
 
 <h3>Five questions</h3>
 <ol>
   <li><b>Calibration.</b> When Jev says 0.8, is it right about 80% of the time? Reliability diagrams, expected calibration error, the Murphy decomposition and Spiegelhalter’s test.</li>
   <li><b>Against the alternative.</b> Does it beat an LLM used as a classifier on proper scoring rules, and at what cost and latency? Paired Brier and ranked-probability differences with Diebold–Mariano tests.</li>
-  <li><b>Under difficulty.</b> Does calibration hold when the answer needs arithmetic, and when it is genuinely uncertain because it is about next week?</li>
-  <li><b>Confidence.</b> Is Jev’s <code>confidence</code> field a useful signal for when to abstain?</li>
+  <li><b>Under difficulty.</b> Does calibration hold when the answer needs arithmetic, and when it is genuinely uncertain because it is about next week? TypeSafe’s own list of weak spots says “Jev is not a calculator.” A model that can’t subtract can still be calibrated, if its probabilities spread out when it has to.</li>
+  <li><b>Confidence and cut-offs.</b> Jev’s <code>confidence</code> measures how concentrated its probabilities are, not the chance that it is right. On a Choice it is the top probability rescaled, so the real test is on Scores: does confidence pick out wrong answers better than the top level’s probability does? And do TypeSafe’s suggested cut-offs for acting and for sending an answer to a person hold up on this data?</li>
   <li><b>Repairability.</b> Can a recalibration layer fitted on earlier weeks fix any miscalibration?</li>
 </ol>
+
+<h2 id="docs">What TypeSafe’s documentation changes</h2>
+<p>TypeSafe’s documentation now spells out how versions, confidence and Scores work, where Jev is known to be weak, and where it suggests drawing lines. Each point changes something in the audit.</p>
+<div class="tbl-wrap"><table class="text docs">
+<thead><tr><th scope="col">Topic</th><th scope="col">What the documentation says</th><th scope="col">What the audit does with it</th></tr></thead>
+<tbody>
+<tr><th scope="row">Versions</th><td><code>jev-latest</code> is an alias. It has pointed to <code>jev-1.14.0</code> since that version became available on 14 October 2026, and it moves with each new release, so answers can change under the same name. TypeSafe advises logging the returned <code>model</code> field and pinning a versioned id once thresholds are tuned.</td><td>The live run pins <code>jev-1.14.0</code> and stores the model id returned with every answer. Results from two versions are never pooled.</td></tr>
+<tr><th scope="row">Confidence</th><td>A number from 0 to 1: 1 when all probability sits on one answer, 0 when it is spread evenly. For a Choice with <i>n</i> options it is (top probability − 1/<i>n</i>) ÷ (1 − 1/<i>n</i>). For a Score it also counts how far probability sits from the most likely level. Nouls have no confidence field; <span class="nw">|2<i>p</i> − 1|</span> is the suggested stand-in.</td><td>Confidence is never scored as a probability. On a Choice it carries nothing beyond the top probability, so it is tested on Scores against the top level’s probability, and on Nouls through <span class="nw">|2<i>p</i> − 1|</span>.</td></tr>
+<tr><th scope="row">Scores</th><td><code>score</code> is the probability-weighted average of the level numbers, so it can be fractional: 0.52 on level 1 and 0.48 on level 2 gives 1.48. The documentation warns against reading levels as exact magnitudes.</td><td>Scores are judged on the probability of each level with the ranked probability score. The <code>score</code> field is kept only for reference.</td></tr>
+<tr><th scope="row">Weak spots</th><td>Arithmetic and counting belong in code. Dates are read as text, not as ordered values. A Choice leans toward the option listed first. Material in the state that is unrelated to the question lowers accuracy.</td><td>The levels-only view tests the arithmetic weakness on purpose. Dates are already stripped from the state, and the state holds only the report. Each Choice is asked a second time with its options reversed.</td></tr>
+<tr><th scope="row">Repeat calls</th><td>In TypeSafe’s own repeat test (14 yes/no questions, 15 identical calls each), Jev moved less than the LLMs it was compared with, but it did move: a mean standard deviation of about 0.01, with one question swinging from 0.43 to 0.53, across 0.5.</td><td>A subsample is answered several times to measure run-to-run spread. A calibration gap smaller than that spread is not reported as a finding.</td></tr>
+<tr><th scope="row">Cut-offs</th><td>Suggested starting points: act on a Noul above 0.7 or below 0.3 and send the middle to a person; for a Choice, example floors of 0.67 (below it, a person decides) and 0.93 for high-stakes actions; send a Score with confidence below 0.5 to triage. TypeSafe says to tune them on labelled data.</td><td>At each suggested cut-off the audit reports how many answers Jev would act on and how often those answers are wrong, so the defaults are tested along with the model.</td></tr>
+</tbody></table></div>
+<p class="note">Already in the harness: stripped dates, Scores judged on their level probabilities, and the returned model id logged with every answer. Added before the first live call: the pinned id, reversed options, repeated calls, the <span class="nw">|2<i>p</i> − 1|</span> stand-in for Nouls and the cut-off tables.</p>
 
 <h2 id="design">Design</h2>
 <h3>Ground truth</h3>
@@ -74,11 +101,11 @@
 <div class="tbl-wrap"><table class="text">
 <thead><tr><th>Question</th><th>Type</th><th>Horizon</th><th>What it tests</th></tr></thead>
 <tbody>
-<tr><td>Crude, gasoline, distillate and Cushing draws</td><td>Yes/no</td><td>This week</td><td>Did stocks fall this week?</td></tr>
+<tr><td>Crude, gasoline, distillate and Cushing draws</td><td>Noul (yes/no)</td><td>This week</td><td>Did stocks fall this week?</td></tr>
 <tr><td>Crude change bucket</td><td>Score, 5 levels</td><td>This week</td><td>Size of this week’s crude change</td></tr>
 <tr><td>Refinery utilization bucket</td><td>Score, 4 levels</td><td>This week</td><td>Utilization band</td></tr>
 <tr><td>Largest percentage mover</td><td>Choice of 3</td><td>This week</td><td>Which product moved most in percentage terms (needs arithmetic)</td></tr>
-<tr><td>Next week’s crude and gasoline draws</td><td>Yes/no</td><td>Next week</td><td>Will next week’s report show a draw? (a forecast)</td></tr>
+<tr><td>Next week’s crude and gasoline draws</td><td>Noul (yes/no)</td><td>Next week</td><td>Will next week’s report show a draw? (a forecast)</td></tr>
 <tr><td>Next week’s crude bucket</td><td>Score, 5 levels</td><td>Next week</td><td>Size of next week’s crude change (a forecast)</td></tr>
 </tbody></table></div>
 <p>Every arm receives identical instructions and criteria. Changing the wording changes a fingerprint that invalidates cached predictions, so two wordings are never scored together. The text each arm reads comes in three views: changes stated outright, levels only (so the answer needs subtraction), and real EIA Weekly Petroleum Status Report highlights as the check on real report language.</p>
@@ -86,7 +113,7 @@
 <div class="tbl-wrap"><table class="text">
 <thead><tr><th>Arm</th><th>Role</th></tr></thead>
 <tbody>
-<tr><td>Jev</td><td>Through <code>langchain-typesafe</code>; all questions in one request</td></tr>
+<tr><td>Jev</td><td><code>jev-1.14.0</code>, pinned, through TypeSafe’s LangChain integration (<code>langchain-typesafe</code>); all questions about a report in one request, which Jev answers in parallel</td></tr>
 <tr><td>LLM as classifier</td><td>Any chat model with structured output, asked for probabilities, one call per report</td></tr>
 <tr><td>Rules</td><td>A regex parser with deterministic answers; shows which questions are pure extraction</td></tr>
 <tr><td>Climatology</td><td>The historical base rate from earlier weeks only; the bar for forecast skill</td></tr>
@@ -99,7 +126,9 @@
   <li><b>Paired comparisons.</b> The loss difference on identical items, with a circular block-bootstrap interval and a Diebold–Mariano test using Newey–West variance, because weekly losses are autocorrelated. The <a href="/econometrics/">Model lab</a> uses the same test to compare forecasts against a benchmark.</li>
   <li><b>Recalibration.</b> Platt scaling and isotonic regression, fitted on earlier weeks only and scored on later ones.</li>
   <li><b>Common sample.</b> Every metric table uses the items every arm answered; coverage is reported separately.</li>
-  <li><b>Prospective track.</b> Historical EIA reports are public and may be in any model’s training data, and stripping dates only partly helps. The strongest evidence comes from weeks published after Jev’s release on 15 September 2026: each Wednesday after the EIA release, the audit runs again with a pinned model id, and none of that sample can have been memorized.</li>
+  <li><b>Stability checks.</b> Choices asked again with their options reversed, and a subsample asked several times over, so that position bias and run-to-run noise are measured instead of mistaken for calibration.</li>
+  <li><b>Cut-offs.</b> Coverage and error rate at the thresholds TypeSafe suggests, for Nouls, Choices and Scores.</li>
+  <li><b>Prospective track.</b> Historical EIA reports are public and may be in any model’s training data, and stripping dates only partly helps. The strongest evidence comes from reports published after the version under test was released, which for <code>jev-1.14.0</code> means weeks from 14 October 2026 on. Each Wednesday after the EIA release, the audit runs again with that pinned id, and none of that sample can have been memorized.</li>
 </ul>
 </div>
 
@@ -121,7 +150,7 @@
   </div>
 </div>
 
-<p class="foot">Demo data: <a href="/ml/validation/demo.json">demo.json</a>, from <code>jev-audit demo</code> (configs/demo.yaml, report weeks January 2023 to October 2026, levels-only view). Not affiliated with TypeSafe AI, LangChain or the EIA.</p>
+<p class="foot">Demo data: <a href="/ml/validation/demo.json">demo.json</a>, from <code>jev-audit demo</code> (configs/demo.yaml, report weeks January 2023 to October 2026, levels-only view). Details of Jev from <a href="https://docs.typesafe.ai/introduction">TypeSafe’s documentation</a>, read 15 December 2026. Not affiliated with TypeSafe AI, LangChain or the EIA.</p>
 
 <script>
 (function () {

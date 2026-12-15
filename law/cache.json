@@ -1251,6 +1251,26 @@
 "title": "",
 "url": "https://www.congress.gov/bill/119th-congress/house-bill/2400"
 },
+"PLAW-119publ152.xml": {
+"area": "Public Lands and Natural Resources",
+"bill": "H.R. 5254",
+"date": "2026-12-02",
+"law": "Public Law 119–152",
+"n": 152,
+"name": "Gateway Partnership Act",
+"official": "To authorize the Secretary of the Interior to enter into an agreement with the Gateway Arch Park Foundation to host private events in Gateway Arch National Park buildings, and for other purposes.Dec. 2, 2026[H.R. 5254]",
+"sponsor": "Rep. Bell, Wesley [D-MO-1]",
+"subjects": [
+"Missouri",
+"Parks, recreation areas, trails",
+"Public-private cooperation",
+"User charges and fees"
+],
+"summary": "Gateway Partnership Act This bill authorizes the National Park Service (NPS) to enter into a one-time agreement with the Gateway Arch Park Foundation to host private events at the Gateway Arch National Park and its buildings for a period of up to five years. The NPS manages the park, located in St. Louis, Missouri, and its buildings, such as the Arch Visitor Center and the Old Courthouse. The bill outlines the terms and conditions that must be included in the agreement. The bill also requires private events hosted at the park or its buildings to be consistent with the park's purposes and compatible with NPS programs. Such events may not (1) degrade the integrity, appearance, or purposes of the park; or (2) take place during times or in locations that prevent or disrupt public use or access to the park or its buildings. The NPS must charge a fee to cover the cost of wear and tear resultin",
+"text": "https://www.govinfo.gov/app/details/PLAW-119publ152",
+"title": "",
+"url": "https://www.congress.gov/bill/119th-congress/house-bill/5254"
+},
 "PLAW-119publ153.xml": {
 "area": "Crime and Law Enforcement",
 "bill": "H.R. 7834",
@@ -1277,6 +1297,28 @@
 "text": "https://www.govinfo.gov/app/details/PLAW-119publ153",
 "title": "Safe Cloud Storage Act",
 "url": "https://www.congress.gov/bill/119th-congress/house-bill/7834"
+},
+"PLAW-119publ154.xml": {
+"area": "Public Lands and Natural Resources",
+"bill": "H.R. 8454",
+"date": "2026-12-02",
+"law": "Public Law 119–154",
+"n": 154,
+"name": "To provide for the transfer of administrative jurisdiction over certain Federal land in the State of California, and for other purposes.",
+"official": "To provide for the transfer of administrative jurisdiction over certain Federal land in the State of California, and for other purposes.Dec. 2, 2026[H.R. 8454]",
+"sponsor": "Rep. McClintock, Tom [R-CA-5]",
+"subjects": [
+"California",
+"Geography and mapping",
+"Hazardous wastes and toxic substances",
+"Land transfers",
+"Land use and conservation",
+"Parks, recreation areas, trails"
+],
+"summary": "This bill exchanges administrative jurisdiction over specified parcels of federal land between Yosemite National Park and Stanislaus National Forest in California. By way of background, cattle are grazing on the land currently managed by the National Park Service. However, grazing on federal lands primarily occurs on lands managed by the Bureau of Land Management or the Forest Service. The transfer would allow the land with cattle grazing to be managed by the Forest Service, which has a multiple-use management plan that is consistent with grazing.",
+"text": "https://www.govinfo.gov/app/details/PLAW-119publ154",
+"title": "",
+"url": "https://www.congress.gov/bill/119th-congress/house-bill/8454"
 },
 "PLAW-119publ16.xml": {
 "area": "Environmental Protection",

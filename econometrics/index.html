@@ -57,6 +57,12 @@
   .granger { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--ink-2); }
   .granger li { margin: 2px 0; }
   #acf svg.chart .bar.partial.neg { fill: #f3b1b1; }
+  dl.interp { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 0 24px; margin: 8px 0 0; max-width: 900px; }
+  dl.interp dt, dl.interp dd { margin: 0; padding: 10px 0; border-top: 1px solid var(--rule); }
+  dl.interp dt { font-weight: 700; }
+  dl.interp dd { color: var(--ink-2); }
+  dl.interp dd b { color: var(--ink); font-weight: 700; }
+  @media (max-width: 640px) { dl.interp { grid-template-columns: 1fr; } dl.interp dd { border-top: 0; padding-top: 0; } }
 </style>
 </head>
 <body class="dash">
@@ -122,6 +128,10 @@
   </div>
   <div class="chart-box" id="main"></div>
   <p class="note" id="main-note"></p>
+
+  <h3 id="interp-h" style="margin:28px 0 2px;font-size:16px">How to interpret this</h3>
+  <p class="read" style="color:var(--ink-2);font-size:14px;margin:0 0 6px;max-width:820px">A plain-language reading of the results on this page. It changes with every setting above.</p>
+  <dl class="interp" id="interp" aria-labelledby="interp-h"></dl>
 
   <div id="extra" hidden>
     <h3 id="extra-title" style="margin:28px 0 2px"></h3>

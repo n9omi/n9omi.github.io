@@ -52,6 +52,12 @@
   ul.movers li span:first-child { color: var(--ink-2); }
   h3.small { margin: 28px 0 2px; font-size: 16px; }
   .read { color: var(--ink-2); font-size: 14px; margin: 0 0 6px; max-width: 840px; }
+  dl.interp { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 0 24px; margin: 8px 0 0; max-width: 900px; }
+  dl.interp dt, dl.interp dd { margin: 0; padding: 10px 0; border-top: 1px solid var(--rule); }
+  dl.interp dt { font-weight: 700; }
+  dl.interp dd { color: var(--ink-2); }
+  dl.interp dd b { color: var(--ink); font-weight: 700; }
+  @media (max-width: 640px) { dl.interp { grid-template-columns: 1fr; } dl.interp dd { border-top: 0; padding-top: 0; } }
   svg.chart .hist { fill: #c9c9c9; }
   svg.chart .hist.out { fill: #9a9a9a; }
   svg.chart .actual { stroke: var(--series-2); stroke-width: 2; }
@@ -135,6 +141,10 @@
   <ul class="legend" id="legend" aria-hidden="true"></ul>
   <div class="chart-box" id="main"></div>
   <p class="note" id="main-note"></p>
+
+  <h3 class="small" id="interp-h">How to interpret this</h3>
+  <p class="read">A plain-language reading of the results on this page. It changes with every setting above.</p>
+  <dl class="interp" id="interp" aria-labelledby="interp-h"></dl>
 
   <h3 class="small">Every window</h3>
   <p class="read">Each window tested four ways: the mean with the usual t-test and with Brown and Warner's adjustment for firms moving together; the mean with the top and bottom 10% of firms dropped (Yuen's test); and the median (Wilcoxon's signed-rank test).</p>

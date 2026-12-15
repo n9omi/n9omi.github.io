@@ -187,6 +187,7 @@
       (Object.keys(d0).length > 1 ? " in most markets" : "") + ".";
 
     drawPath(s, pl, w);
+    drawInterpret(e, s, pl, pp, w, opts);
     drawWindows(s, w);
     drawGroups(s, w);
     drawHist(pl, m.mean, w);
@@ -227,6 +228,103 @@
     $("main-note").textContent = "CARs add up from day −10, the start of the event window. " +
       (groups.length ? "Lines for groups with at least three firms. " : "The blue band is a 95% confidence interval across firms; it treats firms as independent, so it is too narrow when they move together. ") +
       "The gray band is where the same calculation lands on the middle 95% of " + pl.means.length + " ordinary trading days.";
+  }
+
+  /* Plain-language reading of the current settings. */
+  var GROUP_WORDS = { eq: "toolmakers", dev: "device makers", test: "test-equipment makers", "rare earths": "rare-earth producers",
+    magnets: "magnet makers", germanium: "germanium producers", gallium: "gallium producers", antimony: "antimony producers" };
+  function groupPhrase(key, by) {
+    if (by === "europe") return key === "Europe" ? "European firms" : "firms elsewhere";
+    if (by === "segment") return GROUP_WORDS[key] || key;
+    if (key === "Other") return "firms in other markets";
+    return "firms in " + (key === "U.S. & Canada" ? "the U.S. & Canada" : key);
+  }
+  function drawInterpret(e, s, pl, pp, w, opts) {
+    var m = s.main, items = [], raw = state.m === "raw";
+    var abs = function (v) { return pct(Math.abs(v)).replace("+", ""); };
+    var pts = function (v) { return (Math.abs(v) * 100).toFixed(1) + " percentage points"; };
+    var who = s.n + " " + firmWord(state.u), against = raw ? "" : " against their benchmark";
+
+    items.push(["What the number means", raw
+      ? "On average, the " + who + "' shares " + (m.mean >= 0 ? "rose" : "fell") + " <b>" + abs(m.mean) + "</b> over days " + wlabel(w) +
+        ". With raw returns there is no benchmark, so this includes whatever the whole stock market did on those days."
+      : "On average, the " + who + " did <b>" + abs(m.mean) + " " + (m.mean >= 0 ? "better" : "worse") + "</b> over days " + wlabel(w) + " than " +
+        (state.m === "mm" ? "the usual relationship between each firm and its home stock market predicted" : "their home stock markets did over the same days") +
+        ". Think of it as the part of the move the market as a whole does not explain: the price investors put on the news for these firms."]);
+
+    var strong = pp < 0.05 && m.p_dep < 0.05;
+    var often = pp === 0 ? "on none of the " + pl.means.length + " ordinary trading days" : "on " + share(pp) + " of ordinary trading days";
+    var span = w[1] - w[0] >= 15 ? "month" : w[1] - w[0] >= 4 ? "week or two" : "couple of days";
+    var verdict = strong ? "<b>Yes, it stands out.</b> A move this large shows up " + often + ", and it holds up when firms that move together are not counted as separate evidence."
+      : m.p < 0.05 ? "<b>Not clearly.</b> The standard t-test calls it significant (" + (m.p < 0.001 ? "p < 0.001" : "p = " + m.p.toFixed(3)) + "), but a move this large shows up " + often +
+        (m.p_dep >= 0.05 ? ", and the adjustment for firms moving together removes the significance" : "") +
+        ". Firms that react on the same day share one shock, so they are weaker evidence than their number suggests."
+      : pp < 0.05 ? "<b>Partly.</b> The average is larger than on " + Math.round((1 - pp) * 100) + "% of ordinary days, but the firms disagree too much for the tests to be sure of it."
+      : "<b>No.</b> A move this large shows up " + often + ", so this could be an ordinary " + span + ".";
+    if (!strong) {
+      var best = null;
+      E.WINDOWS.forEach(function (win) {
+        if (win[0] === w[0] && win[1] === w[1]) return;
+        var st = E.study(D, { date: opts.date, u: opts.u, L: opts.L, model: opts.model, w: win });
+        var pw = E.placeboP(E.placebo(D, opts, win), st.main.mean);
+        if (pw < 0.05 && (!best || pw < best.p)) best = { w: win, p: pw, mean: st.main.mean };
+      });
+      if (best) verdict += " One window does stand out: days " + wlabel(best.w) + ", at " + pct(best.mean) + ", larger than on " + Math.round((1 - best.p) * 100) +
+        "% of ordinary days. A short, sharp reaction can be real even when the longer total is lost in noise.";
+    }
+    items.push(["Is it real or noise?", verdict]);
+
+    var up = Math.round(m.pos * 100), sameSign = (m.median >= 0) === (m.mean >= 0);
+    var breadth = m.pos >= 0.7 ? "<b>Broad.</b> " + up + "% of the firms rose" + against + ", so most of the group moved up together."
+      : m.pos <= 0.3 ? "<b>Broad.</b> Only " + up + "% of the firms rose" + against + ", so most of the group moved down together."
+      : !sameSign || Math.abs(m.median) < Math.abs(m.mean) / 2 ? "<b>Narrow.</b> The median firm moved " + pct(m.median) + " against a mean of " + pct(m.mean) + ": a minority of large moves carries the average."
+      : "<b>Mixed.</b> " + up + "% of the firms rose" + against + "; the median firm moved " + pct(m.median) + ".";
+    var f = s.rows.map(function (r) { return { n: r.F.n, v: E.car(r.ar, w) }; }).sort(function (a, b) { return b.v - a.v; });
+    var list = function (xs) { return xs.map(function (x) { return esc(x.n) + " (" + pct(x.v, 0) + ")"; }).join(", "); };
+    breadth += " Strongest: " + list(f.slice(0, 3)) + ". Weakest: " + list(f.slice(-3).reverse()) + ".";
+    items.push(["How widespread", breadth]);
+
+    var pre = s.path[E.PRE - 1].mean;            // CAR from day -10 to day -1
+    var w05 = s.windows.filter(function (x) { return x.w[0] === 0 && x.w[1] === 5; })[0].mean;
+    var w020 = s.windows.filter(function (x) { return x.w[0] === 0 && x.w[1] === 20; })[0].mean;
+    var t1, t2;
+    if (Math.abs(pre) < 0.01) t1 = "Little happened before day 0 (" + pct(pre) + " over the ten trading days before), so prices did not move ahead of the news.";
+    else if (pre * w05 > 0 && Math.abs(pre) >= Math.abs(w05) / 2) t1 = "<b>Part of the move came early:</b> " + pct(pre) + " in the ten trading days before day 0. The news may have leaked or been expected, or something else was moving these stocks.";
+    else if (pre * w05 > 0) t1 = "Some of the move (" + pct(pre) + ") came in the ten trading days before day 0, but most came after.";
+    else t1 = "In the ten trading days before day 0 these firms drifted the other way (" + pct(pre) + "), so what followed was not just an earlier trend carrying on.";
+    if (Math.abs(w05) < 0.01) t2 = "There was no clear move in the first week (" + pct(w05) + "); after a month the total was " + pct(w020) + ".";
+    else if (w020 * w05 < 0 || Math.abs(w020) < Math.abs(w05) / 2) t2 = "<b>It faded:</b> " + pct(w05) + " in the first week became " + pct(w020) + " after a month. Either the first reaction overshot, or later news pushed the other way.";
+    else if (Math.abs(w020) >= Math.abs(w05) + 0.01) t2 = "<b>It kept building:</b> " + pct(w05) + " in the first week grew to " + pct(w020) + " after a month. Investors took weeks to price the news in, or more news pointed the same way.";
+    else t2 = "The first week's " + pct(w05) + " roughly held over the month (" + pct(w020) + "), so the market treated it as lasting news.";
+    items.push(["When it happened", t1 + " " + t2 + (e.note ? " Other news fell inside the window: " + esc(e.note) : "")]);
+
+    if (state.by !== "none") {
+      var g = E.groups(s.rows, state.by, w, 3);
+      if (g.length > 1) {
+        var hi = g.slice().sort(function (a, b) { return b.stats.mean - a.stats.mean; }), top = hi[0], bot = hi[hi.length - 1];
+        var cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+        items.push(["Who gained, who lost",
+          cap(esc(groupPhrase(top.key, state.by))) + " did best (" + pct(top.stats.mean) + ", " + top.stats.n + " firms) and " + esc(groupPhrase(bot.key, state.by)) +
+          " worst (" + pct(bot.stats.mean) + ", " + bot.stats.n + " firms), a gap of " + pts(top.stats.mean - bot.stats.mean) + ". " +
+          (top.stats.mean > 0 && bot.stats.mean < 0 ? "<b>The same news helped some firms and hurt others</b>, which is why an average over everyone can hide a real effect. " : "") +
+          (Math.min(top.stats.n, bot.stats.n) <= 5 ? "One of these groups has five firms or fewer, so read it as a hint, not a finding." : "")]);
+      }
+    } else items.push(["Who gained, who lost", "Switch Compare to Region, Industry or Country to see whether the effect differs by where firms are listed or what they make. In both papers, the split mattered more than the average."]);
+
+    var caveats = [];
+    if (state.u !== e.u) caveats.push("<b>These are not the firms this event was about.</b> Use them as a check: a big move here points to something market-wide rather than specific to the event.");
+    if (raw) caveats.push("Raw returns include the whole market's move. Switch to the market model to isolate what is specific to these firms.");
+    if (state.m === "mm" && state.u === "chips") caveats.push("In Taiwan and Korea a few chipmakers make up much of the home index, so measuring against it can hide part of an industry-wide move. Compare with raw returns.");
+    if (w[0] < 0) caveats.push("This window starts before the event, so it includes any run-up.");
+    caveats.push("The benchmark was estimated over " + (state.L === 126 ? "six months" : "a year") + " before the event. A longer stretch gives steadier estimates but may describe the firms as they were, not as they are.");
+    items.push(["Choices that change the answer", caveats.join(" ")]);
+
+    items.push(["What you can and cannot infer",
+      "<b>You can infer</b> how investors repriced these firms around the event, relative to normal, and which firms they saw as winners or losers. " +
+      "<b>You cannot infer</b> that the event alone caused it: other news on the same days moves the same stocks. Nor does it tell you what happened to the firms' sales or profits later. " +
+      "An event study measures a change in expectations, here for " + s.n + " large listed firms; state-owned and private firms are not in it."]);
+
+    $("interp").innerHTML = items.map(function (it) { return "<dt>" + it[0] + "</dt><dd>" + it[1] + "</dd>"; }).join("");
   }
 
   function drawWindows(s, w) {

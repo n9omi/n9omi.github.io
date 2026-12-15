@@ -266,7 +266,7 @@
     y.forEach(function (v, i) { if (pr.mean[i] !== null && pr.var[i] !== null) resid.push(std ? (v - pr.mean[i]) / Math.sqrt(pr.var[i]) : v - pr.mean[i]); });
     var ctx = { smp: smp, id: id, th: th, pr: pr, fc: fc, y: y, X: X, months: months, resid: resid, cmp: cmp };
     $("out").hidden = false;
-    renderHeadline(ctx); renderMain(ctx); renderExtra(ctx); renderEstimates(ctx); renderStats(ctx); renderCompare(ctx);
+    renderHeadline(ctx); renderMain(ctx); renderExtra(ctx); renderEstimates(ctx); renderStats(ctx); renderCompare(ctx); renderInterpret(ctx);
     var notes = [];
     if (smp.filled) notes.push(smp.filled + " missing month" + (smp.filled > 1 ? "s" : "") + " filled by interpolation");
     if (needsX(id) && smp.multi.end < smp.end) notes.push("this model's sample ends " + mLabel(mKey(smp.multi.end)) + ", the latest month every driver has");
@@ -447,6 +447,7 @@
     rows.push(["Jarque–Bera", "p = " + pfmt(jb.p), jb.p < 0.05 ? "fat tails or skew (kurtosis " + N(jb.kurt, 1) + ")" : "consistent with normal"]);
     rows.push(["ADF unit-root test on the series", N(ad.stat, 2).replace("-", "−") + ", p = " + pfmt(ad.p),
       ad.p < 0.05 ? "stationary at 5%" : "can’t rule out a unit root: consider differencing"]);
+    c.diag = { lb: lb, jb: jb, ad: ad };
     $("stats").innerHTML = rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + r[1] + (r[2] ? "<small>" + r[2] + "</small>" : "") + "</dd>"; }).join("");
     var ac = E.acf(r, 24), band = 1.96 / Math.sqrt(r.length), out = ac.filter(function (v) { return Math.abs(v) > band; }).length;
     $("acf-read").textContent = (std ? "Standardized residuals. " : "") + out + " of 24 lags outside ±" + N(band, 2) + " (5% band); about 1 is expected by chance.";
@@ -491,6 +492,155 @@
     $("oos-title").textContent = "One-month-ahead forecasts in the test window";
     $("oos-legend").innerHTML = series.map(function (s) { return '<li><i style="background:' + s.color + '"></i>' + esc(s.name) + "</li>"; }).join("");
     C.line($("oos"), { kind: "date", height: 220, label: "Test-window forecasts", series: series, endLabels: false, zero: isChange(smp.t), fmt: fm, tickFmt: tickFmt(smp) });
+  }
+
+  // ------------------------------------------------------------ plain-language reading
+  function renderInterpret(c) {
+    var smp = c.smp, id = c.id, th = c.th, name = smp.s.name, t = smp.t, u = smp.unit, items = [];
+    var first = c.months[0], last = c.months[c.months.length - 1], n = c.months.length;
+    var fC = function (v) { return chgFmt(v, u, Math.abs(v) < 10 ? 2 : 1); };
+    var pr = function (p) { return p < 0.001 ? "p < 0.001" : "p = " + N(p, 3); };
+    var sigw = function (p) { return p < 0.05 ? "" : ", though not significant"; };
+    var price = smp.s.kind === "price" && (smp.s.src === "eia" || smp.s.src === "imf");
+
+    // 1. what is being modeled
+    var what = {
+      level: name + " as published, in " + smp.s.unit + ".",
+      log: "the logarithm of " + name + ", so the model thinks in percentage moves. The chart converts its numbers back to " + smp.s.unit + ".",
+      chg: smp.s.kind === "rate" ? "the change in " + name + " from one month to the next, in " + (u === "pp" ? "percentage points" : "points") + "."
+        : "the percentage change in " + name + " from one month to the next.",
+      yoy: "the change in " + name + " from the same month a year earlier. Neighboring months share eleven of their twelve months, so this series moves slowly and its errors run together.",
+    }[t];
+    items.push(["What is being modeled", "The model works on " + what + " The sample runs from " + mLabel(first) + " to " + mLabel(last) + ", " + n + " months."]);
+
+    // 2. what the model assumes, and what it found
+    var found = "";
+    if (id === "rw") found = "It assumes nothing about next month can be predicted: the best guess is this month's value, and every surprise is permanent. That is why its 95% range widens month after month. Every other model is scored against it.";
+    else if (id === "mean") found = "It assumes each month is a fresh draw around the long-run average, " + (isChange(t) ? fC(th.mu) : vfmt(smp, true)(disp(smp)(th.mu))) + ", whatever happened recently. " +
+      (isChange(t) ? "For changes it is the yardstick every other model has to beat." : "In levels it ignores where the series is now, so it is rarely a good forecast.");
+    else if (id === "trend") {
+      var b = th.b[1], tp = th.params[1].p;
+      found = t === "log" ? "On a straight line, " + name + " " + (b >= 0 ? "grew" : "fell") + " about " + N(Math.abs(b) * 100, 2) + "% a month, " + N(Math.abs(b) * 1200, 1) + "% a year, over the sample (" + pr(tp) + ")."
+        : "On a straight line, the series " + (b >= 0 ? "rose" : "fell") + " about " + sig(Math.abs(b), 3) + " " + u + " a month over the sample (" + pr(tp) + ").";
+      found += " A straight line assumes that pace carries on and ignores cycles and shocks. On a series that wanders, it can look far more certain than it is.";
+    } else if (id === "ar") {
+      var S1 = th.phi.reduce(function (a, v) { return a + v; }, 0);
+      found = "Each month is a weighted mix of the last " + th.p + " month" + (th.p > 1 ? "s" : "") + (th.chosenBy ? ", a number picked by AIC" : "") + ". The weights add up to " + N(S1, 2) + ". ";
+      found += S1 >= 0.98 ? "<b>That is close to 1: surprises barely fade</b>, so the series behaves almost like a random walk and the forecast moves only slowly away from the latest value."
+        : S1 > 0 ? "<b>A surprise loses half its effect in about " + N(Math.log(0.5) / Math.log(S1), 1) + " months</b>, so the series is pulled back toward its average."
+        : "<b>The weights are negative: a rise tends to be followed by a fall</b>, a zigzag.";
+    } else if (id === "arima") {
+      found = th.d === 0 ? "It models the series directly. " : th.d === 1 ? "It models the month-to-month change and adds the changes back up, so the series has no fixed level to return to. " : "It models the change in the change. ";
+      var nn = function (v) { return Math.abs(v) < 0.005 ? "0.00" : N(v, 2).replace("-", "−"); };
+      var ph = th.p ? th.phi[0] : 0;
+      if (th.p && th.d === 0) found += "The first AR term is " + nn(ph) + (Math.abs(ph) < 0.05 ? ": close to zero, so last month's value says little about this month's"
+        : ph >= 0.8 ? ": <b>highly persistent</b>, a high month tends to be followed by another high month" + (ph < 1 ? ", and a surprise loses half its effect in about " + N(Math.log(0.5) / Math.log(ph), 1) + " months" : "")
+        : ph > 0 ? ": departures from the average fade fairly quickly" : ": <b>a zigzag</b>, a high month tends to be followed by a low one") + sigw(th.params[0].p) + ". ";
+      else if (th.p) found += "The first AR term is " + nn(ph) + (Math.abs(ph) < 0.05 ? ": close to zero, so last month's move says little about this month's"
+        : ph > 0 ? ": <b>momentum</b>, a rise tends to be followed by a further rise" : ": <b>reversal</b>, a rise tends to be partly undone the next month") + sigw(th.params[0].p) + ". ";
+      if (th.q) found += "The first MA term is " + nn(th.theta[0]) + (Math.abs(th.theta[0]) < 0.05 ? ": close to zero, so last month's surprise barely carries over"
+        : th.theta[0] > 0 ? ": part of last month's surprise carries into this month" : ": part of last month's surprise is taken back") + sigw(th.params[th.p].p) + ". ";
+      if (th.d === 1 && th.params.length > th.p + th.q) found += "On average it drifts " + (t === "log" ? (th.mu >= 0 ? "up " : "down ") + N(Math.abs(th.mu) * 100, 2) + "% a month" : fC(th.mu) + " a month") + ". ";
+    } else if (id === "ets") {
+      found = "It keeps a running level that leans toward each new month with weight α = " + N(th.a, 2) + ". " +
+        (th.a > 0.8 ? "<b>That is high: the level jumps to almost every new value</b>, which is what a series close to a random walk calls for."
+          : th.a < 0.3 ? "<b>That is low: the level moves slowly</b> and treats most monthly swings as noise." : "That is in between: each new month moves the level part of the way.") +
+        (th.trend ? " The trend weight β = " + N(th.b, 2) + " sets how quickly the slope adapts." : "");
+    } else if (id === "reg") {
+      var drv = th.params.filter(function (q) { return q.name !== "Constant" && q.name !== "Own value last month"; });
+      found = drv.map(function (q) {
+        var dn = esc(q.name.replace(/, \d+ months? earlier$/, "")), ago = S.L + " month" + (+S.L > 1 ? "s" : "") + " earlier";
+        return (isChange(t) ? "A bigger rise in " + dn + " " + ago + " went with a <b>" + (q.est >= 0 ? "bigger" : "smaller") + "</b> change in " + name
+          : "When " + dn + " was higher " + ago + ", " + name + " tended to be <b>" + (q.est >= 0 ? "higher" : "lower") + "</b>") + " (" + pr(q.p) + (q.p < 0.05 ? "" : ", not significant") + ").";
+      }).join(" ");
+      var own = th.params.filter(function (q) { return q.name === "Own value last month"; })[0];
+      if (own) found += " Its own value last month has a weight of " + N(own.est, 2) + (own.est > 0.9 ? ", so most of the forecast is simply last month carried forward." : ".");
+      found += " Together they account for " + N(100 * th.r2, 0) + "% of the variation in the sample (R²).";
+    } else if (id === "var") {
+      found = th.granger.map(function (g) {
+        return "Past values of " + esc(g.name) + " <b>" + (g.p < 0.05 ? "do" : "do not") + "</b> help forecast " + name + " (" + pr(g.p) + ").";
+      }).join(" ") + " The " + name + " equation accounts for " + N(100 * th.r2, 0) + "% of the variation in the sample (R²). The impulse responses show how a surprise in each variable feeds through over the following months.";
+    } else if (id === "garch") {
+      var lr = th.persistence < 1 ? Math.sqrt(th.om / (1 - th.persistence)) : NaN, now = c.fc.sd[0];
+      found = "Right now the model expects a typical move of about ±" + N(now, 1) + (u === "%" ? "%" : " " + u) + " next month" +
+        (isFinite(lr) ? ", <b>" + (now > lr * 1.1 ? "above" : now < lr * 0.9 ? "below" : "close to") + "</b> its long-run ±" + N(lr, 1) + (u === "%" ? "%" : " " + u) : "") + ". " +
+        (th.persistence >= 1 ? "α + β = " + N(th.persistence, 2) + ", so in this fit a jump in volatility never fades."
+          : (th.persistence >= 0.8 ? "<b>Volatility comes in spells:</b> α + β = " : "Volatility does not linger here: α + β = ") + N(th.persistence, 2) +
+            ", so a jump in volatility loses half its excess " + (Math.log(0.5) / Math.log(th.persistence) < 1 ? "within a month." : "in about " + N(Math.log(0.5) / Math.log(th.persistence), 1) + " months.")) +
+        " Its forecast of the change itself is just the average; what it adds is the width of the range.";
+    } else if (id === "ms") {
+      var un = u === "%" ? "%" : " " + u, sd1 = Math.sqrt(th.sig2[0]), sd2 = Math.sqrt(th.sig2[1]), pm = E.models.ms.probs(c.y, th).smooth, pNow = pm[pm.length - 1][1];
+      found = "It sorts the months into two regimes. Regime 1 averages " + fC(th.mu[0]) + " a month with a typical swing of ±" + N(sd1, 1) + un + "; regime 2 averages " + fC(th.mu[1]) +
+        " with ±" + N(sd2, 1) + un + ". Spells of regime 1 last about " + N(th.duration[0], 1) + " months on average, spells of regime 2 about " + N(th.duration[1], 1) + ". " +
+        "<b>It puts a " + Math.round(100 * pNow) + "% chance on regime 2 in " + mLabel(last) + ".</b> The regimes are found by the model, not named in advance: check the chart to see which episodes they pick out.";
+    }
+    items.push(["What the model found", found]);
+
+    // 3. the forecast
+    var h = c.fc.mean.length, i = h - 1, f = disp(smp), fm = vfmt(smp, true), when = mLabel(mKey(mIndex(last) + h)), fct;
+    if (id === "garch" || id === "ms") fct = "Its 95% range for next month runs from " + fC(c.fc.lo95[0]) + " to " + fC(c.fc.hi95[0]) + ". Read the range, not the center: these models are about how much " + name + " moves, not which way.";
+    else if (isChange(t)) {
+      var lo = c.fc.lo95[0], hi = c.fc.hi95[0];
+      fct = "Next month's best guess is " + fC(c.fc.mean[0]) + ", with a 95% range of " + fC(lo) + " to " + fC(hi) + ". " +
+        (lo < 0 && hi > 0 ? "<b>The range includes zero, so the model cannot say whether " + name + " will rise or fall</b>, only how far it is likely to move." : "<b>Even the edge of the range is " + (lo >= 0 ? "above" : "below") + " zero</b>, so the model is fairly sure of the direction.");
+    } else {
+      var mid = f(c.fc.mean[i]), l95 = f(c.fc.lo95[i]), h95 = f(c.fc.hi95[i]), latest = f(c.y[c.y.length - 1]);
+      var rate = smp.s.kind === "rate", pts = rate ? (smp.s.unit === "%" ? " percentage points" : " points") : "";
+      var below = rate ? mid - l95 : (1 - l95 / mid) * 100, above = rate ? h95 - mid : (h95 / mid - 1) * 100, chg = rate ? mid - latest : (mid / latest - 1) * 100;
+      var near = rate ? Math.abs(chg) < 0.05 : Math.abs(chg) < 0.5;
+      fct = "Best guess for " + when + ": " + fm(mid) + ", " + (near ? "about where it is now" : (chg > 0 ? "up " : "down ") + N(Math.abs(chg), rate ? 2 : 1) + (rate ? pts : "%") + " from the latest " + fm(latest)) + ". " +
+        "The 95% range, " + fm(l95) + " to " + fm(h95) + ", runs <b>from " + (rate ? N(below, 2) + pts : N(below, 0) + "%") + " below to " + (rate ? N(above, 2) + pts : N(above, 0) + "%") + " above the best guess</b>: if the model is right, 19 times out of 20 the value lands inside it. " +
+        "Uncertainty grows with the horizon, so the range for " + when + " is wider than for next month.";
+    }
+    items.push(["The forecast in plain terms", fct]);
+
+    // 4. did it beat the yardstick?
+    var cmp = c.cmp, bname = cmp.bench === "mean" ? "assuming the average change" : "assuming no change";
+    if (!cmp.nTest) items.push(["Did it beat the simple yardstick?", "The sample is too short to hold back months for a test. Pick an earlier start."]);
+    else {
+      var row = cmp.rows.filter(function (r) { return r.id === id; })[0], txt = "";
+      var winners = cmp.rows.filter(function (r) { return r.rel !== undefined && r.rel < 0 && r.dm && r.dm.p < 0.05; });
+      if (!row || row.rmse === undefined) txt = "This model could not be tested here (" + (row ? row.off : "no result") + ").";
+      else if (id === cmp.bench) txt = "This is the yardstick itself: " + bname + ".";
+      else if (row.rel < 0 && row.dm && row.dm.p < 0.05) txt = "<b>Yes.</b> On the last " + row.nT + " months, which it never saw, its one-month-ahead forecasts were " + N(-row.rel, 1) + "% more accurate than " + bname + ", and a gap that size is unlikely to be luck.";
+      else if (Math.abs(row.rel) < 1) txt = "<b>No better.</b> Its accuracy on the last " + row.nT + " months was within 1% of " + bname + (id === "ets" && th.a > 0.95 ? ": with α near 1, smoothing is the random walk in disguise." : ".");
+      else if (row.rel < 0) txt = "<b>Barely.</b> It was " + N(-row.rel, 1) + "% more accurate than " + bname + " on the last " + row.nT + " months, but a gap that size could easily be luck.";
+      else txt = "<b>No.</b> It was " + N(row.rel, 1) + "% less accurate than " + bname + " on the last " + row.nT + " months. For this series and period, the simple yardstick is the better forecast.";
+      var others = winners.filter(function (r) { return r.id !== id; });
+      if (!winners.length) txt += " No model on this page beat the yardstick by more than luck would allow. " +
+        (price ? "For a traded price that is normal: if past prices reliably predicted next month, traders would already have acted on it, and the pattern would disappear." : "The series' own past says little about next month beyond what the yardstick already uses.");
+      else if (others.length) txt += (id === cmp.bench ? " Models that beat it by more than luck: " : " Other models that beat the yardstick by more than luck: ") + others.map(function (r) { return esc(r.label) + " (" + N(-r.rel, 1) + "%)"; }).join(", ") + ".";
+      var ls = cmp.rows.filter(function (r) { return r.ls !== undefined; }).sort(function (a, b) { return b.ls - a.ls; })[0];
+      if (ls && ls.id === id && id !== cmp.bench) txt += " It also has the best log score, so it gets the width of its range right more often than the others: useful if you care about risk, not only the central guess.";
+      items.push(["Did it beat the simple yardstick?", txt]);
+    }
+
+    // 5. diagnostics
+    var d = c.diag || {}, dx = [];
+    if (d.lb) dx.push(d.lb.p < 0.05 ? "<b>Its errors still follow a pattern</b> (Ljung–Box " + pr(d.lb.p) + "): something predictable is left over, so more lags or another model may do better."
+      : "Its errors look like noise (Ljung–Box " + pr(d.lb.p) + "): it has used what the series' own past can tell it.");
+    if (d.jb) dx.push(d.jb.p >= 0.05 ? "Its surprises are roughly bell-shaped, so the 95% range can be taken at face value."
+      : d.jb.kurt > 3.5 ? "<b>Big surprises are more common than a bell curve allows</b> (kurtosis " + N(d.jb.kurt, 1) + " against 3 for a bell curve), so the 95% range is probably too narrow in turbulent months" + (MODEL[id].ret ? ", even after the model lets volatility change" : "") + "."
+      : "<b>Its surprises are lopsided or flatter than a bell curve</b> (skew " + N(d.jb.skew, 2).replace("-", "−") + ", kurtosis " + N(d.jb.kurt, 1) + "), so treat the 95% range as approximate.");
+    if (d.ad) {
+      var stat = d.ad.p < 0.05;
+      dx.push(!isChange(t) ? (stat ? "The series tends to return to a stable average (ADF " + pr(d.ad.p) + "), so modeling it in levels is reasonable."
+          : "<b>The series has no fixed average to return to</b> (ADF " + pr(d.ad.p) + "). Models in levels can look precise and mislead; a random walk, ARIMA with d = 1, or a change transform is safer" +
+            (id === "rw" || (id === "arima" && th.d >= 1) ? ", and this model already works that way." : "."))
+        : (stat ? "In changes the series is stable (ADF " + pr(d.ad.p) + "), which is what these models assume." : "Even its changes wander (ADF " + pr(d.ad.p) + "), so treat the results with extra caution."));
+    }
+    items.push(["Is the model missing something?", dx.join(" ")]);
+
+    // 6. inference
+    var can = "how predictable " + name + " has been with this model since " + mLabel(first) + ", and a plausible range for the next " + h + " month" + (h > 1 ? "s" : "") + " if that period is a fair guide";
+    if (id === "reg" || id === "var") can += ", and whether the drivers carried information ahead of time";
+    var cannot = "why " + name + " moves: a forecasting model finds patterns, not causes.";
+    if (id === "reg" || id === "var") cannot += " A driver that helps forecast may not cause the move; both can respond to something else. Granger tests are about prediction, not causation.";
+    cannot += " The ranges also leave out the chance that the model itself is wrong, or that a shock unlike anything in the sample arrives.";
+    if (h > 1) cannot += " The test scores one-month-ahead forecasts only, so the " + h + "-month forecast is less tested than it looks.";
+    items.push(["What you can and cannot infer", "<b>You can infer</b> " + can + ". <b>You cannot infer</b> " + cannot]);
+
+    $("interp").innerHTML = items.map(function (it) { return "<dt>" + it[0] + "</dt><dd>" + it[1] + "</dd>"; }).join("");
   }
 
   // ------------------------------------------------------------ events

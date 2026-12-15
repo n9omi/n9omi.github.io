@@ -1,0 +1,45 @@
+# Refreshes the US federal DJ01 obligations series on the Cybersecurity page once a month: downloads a
+# new vintage from USAspending, rebuilds and backtests it, and commits the result if every check passes.
+# A failed check keeps the last good release (see econometrics/markets/cybersecurity/data/last_attempt.json).
+name: Refresh cybersecurity contracts
+
+on:
+  schedule:
+    - cron: "41 14 20 * *"   # the 20th of each month, 14:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and build
+        working-directory: econometrics/markets/cyber-build
+        run: |
+          pip install --quiet numpy
+          V=$(date -u +%F)
+          python3 fetch.py "$V"
+          python3 build.py "$V"
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A econometrics/markets/cybersecurity/data
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Refresh cybersecurity contract data ($(date -u +%F))"
+            git pull --rebase --autostash
+            git push
+          fi

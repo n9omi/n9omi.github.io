@@ -1,0 +1,24 @@
+{
+  "first_month": "2020-11",
+  "start_rule": "PSC DJ01 was activated in the October 2020 PSC manual (version 1.5, effective October 30, 2020), when 40 new IT codes replaced 68 old ones; DJ01 took in the former code D310. No transaction used DJ01 in October 2020, so the series starts in November 2020, the first full month the code existed. Agencies moved to the new codes over FY2021, so the earliest months may understate comparable spending.",
+  "start_sources": [
+    [
+      "https://www.fpds.gov/downloads/top_requests/October_2020_PSC_Manual.pdf",
+      "FPDS, PSC Manual, October 2020 edition (revision chart, V1.5)"
+    ],
+    [
+      "https://www.acquisition.gov/psc-manual",
+      "Acquisition.gov, PSC manual"
+    ],
+    [
+      "https://www.energy.gov/sites/default/files/2026-04/AP%204.303%20Special%20Interest%20Functions%20by%20Product%20and%20Service%20Code%20%28PSC%29.docx",
+      "U.S. Department of Energy, AP 4.303 (DJ01 includes former PSC D310)"
+    ]
+  ],
+  "exclusions": [
+    "Months that ended fewer than 120 days before retrieval are downloaded but not used.",
+    "Other codes are out of scope: DJ10 (security and compliance as a service), 7J20 (security products) and all other PSCs.",
+    "Grants, loans, IDV records and sub-awards are out of scope; only prime contract transactions (award types A to D) are counted.",
+    "Transactions that share an award, modification and action date but disagree on amount, action type or agency are set aside until the revision order is known."
+  ]
+}

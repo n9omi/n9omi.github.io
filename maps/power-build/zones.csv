@@ -1,0 +1,12 @@
+zone_id,nyiso_name,ptid,label,lat,lon,placement
+A,WEST,61752,West,42.62,-78.62,"Southern Erie County, between Buffalo and Jamestown, inside zone A as drawn"
+B,GENESE,61753,Genesee,43.06,-77.70,"West of Rochester, in the northern (lake shore) part of zone B"
+C,CENTRL,61754,Central,42.50,-76.40,"Finger Lakes, south of Syracuse, near the middle of zone C"
+D,NORTH,61755,North,44.72,-73.82,"Clinton County, west of Plattsburgh, in the small northeastern zone D"
+E,MHK VL,61756,Mohawk Valley,43.62,-75.30,"Western Adirondack foothills north of Utica, mid-way along the long zone E"
+F,CAPITL,61757,Capital,43.10,-73.98,"Saratoga County, north of Albany, in the middle of zone F"
+G,HUD VL,61758,Hudson Valley,41.75,-74.20,"Ulster County, west of the Hudson between Kingston and Newburgh"
+H,MILLWD,61759,Millwood,41.24,-73.82,"Northern Westchester, around Millwood; zone H is drawn very small"
+I,DUNWOD,61760,Dunwoodie,41.00,-73.82,"Southern Westchester, between Yonkers and White Plains"
+J,N.Y.C.,61761,New York City,40.70,-73.95,"Western Brooklyn and Queens, central to the five boroughs"
+K,LONGIL,61762,Long Island,40.81,-73.10,"Central Suffolk County, mid-island"

@@ -1,0 +1,90 @@
+/* Cybersecurity market forecasts. Loads after /site.css and /assets/dash.css. */
+:root { --c-low: #00a383; --c-base: #257de0; --c-high: #e0601d; --obs: #000; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: -9999px; top: 0; background: #fff; padding: 6px 10px; z-index: 10; }
+.skip:focus { left: 8px; top: 8px; }
+.crumbs { margin: -10px 0 4px; font-size: 14px; color: var(--ink-3); }
+.crumbs a { color: var(--ink-3); }
+h2.title { margin: 6px 0 4px; font-size: 26px; }
+.viewbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px 20px; flex-wrap: wrap; margin: 22px 0 14px; border-bottom: 1px solid var(--rule); }
+.views { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.views a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 15px; }
+.views a:hover { color: var(--ink); text-decoration: none; }
+.views a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 700; }
+.linkbtn { font: inherit; font-size: 15px; background: none; border: 0; padding: 0; color: #555; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; min-height: 44px; }
+.linkbtn:hover { color: #000; }
+.btn { font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; background: #fff; border: 1px solid #b5b5b5; border-radius: 4px; cursor: pointer; }
+.notice { margin: 0 0 12px; padding: 8px 12px; background: #fdf3dd; border-left: 3px solid #b7791f; font-size: 14px; max-width: 760px; }
+.scenario-tag { display: inline-block; margin: 0 0 12px; padding: 3px 10px; border: 1px solid var(--ink); font-size: 14px; font-weight: 700; }
+input:focus-visible, select:focus-visible, .chart-focus:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+/* layout: a 280px rail beside the chart from 1100px */
+.g-wrap { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 0 40px; align-items: start; }
+.rail { border-top: 1px solid var(--ink); padding-top: 8px; }
+.rail-h { margin: 0 0 6px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.field { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.field label, .field .lab { font-size: 14px; color: var(--ink-2); }
+.field .v { font-size: 22px; font-variant-numeric: tabular-nums; }
+.field input, .field select { font: inherit; font-size: 16px; height: 44px; padding: 4px 8px; box-sizing: border-box; border: 1px solid #b5b5b5; border-radius: 4px; background: #fff; max-width: 160px; font-variant-numeric: tabular-nums; }
+.field input[aria-invalid="true"] { border-color: #b3261e; box-shadow: 0 0 0 1px #b3261e; }
+.field .err { color: #b3261e; font-size: 14px; min-height: 0; }
+.field .err:empty { display: none; }
+.hint { font-size: 13px; color: var(--ink-3); margin: 6px 0 0; }
+.rail-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
+.rail-toggle { display: none; }
+
+.headline { font-size: 22px; line-height: 1.35; margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+.headline b { font-size: 28px; }
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; }
+.chart-head .filters { margin: 0; }
+.chart-head .filters button { min-height: 44px; }
+.axis-t { margin: 0; font-size: 13px; color: var(--ink-3); }
+.readout { margin: 6px 0 0; font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; min-height: 1.5em; }
+.chart-focus { display: block; }
+svg.chart .pl { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+svg.chart .pl.low { stroke: var(--c-low); stroke-dasharray: 2 4; stroke-width: 2.6; }
+svg.chart .pl.base { stroke: var(--c-base); }
+svg.chart .pl.high { stroke: var(--c-high); stroke-dasharray: 8 5; }
+svg.chart .apt { stroke: #fff; stroke-width: 1.5; }
+svg.chart .elab { font-size: 12px; fill: var(--ink); font-variant-numeric: tabular-nums; }
+svg.chart .hit { fill: transparent; cursor: pointer; }
+svg.chart .act { stroke: #999; stroke-dasharray: 2 2; }
+svg.chart .rule { stroke: var(--ink); stroke-width: 1.2; }
+svg.chart .rule-l { font-size: 12px; fill: var(--ink-2); }
+svg.chart .obs { fill: none; stroke: var(--obs); stroke-width: 1.8; }
+svg.chart .fc { fill: none; stroke: var(--series-2); stroke-width: 2; stroke-dasharray: 6 4; }
+svg.chart .fcpt { fill: var(--series-2); stroke: #fff; stroke-width: 1.5; }
+svg.chart .actual { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+svg.chart .band { fill: var(--series-2); opacity: .12; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 6px 0; padding: 0; font-size: 13px; color: var(--ink-2); }
+.key svg { vertical-align: -2px; margin-right: 6px; }
+table.data.mini { max-width: 520px; }
+table.data td.l, table.data th.l { text-align: left; }
+.methods-v h3 { margin: 28px 0 6px; font-size: 18px; }
+.methods-v p, .methods-v li { max-width: 760px; }
+.us-controls { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: flex-end; padding: 10px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); margin-bottom: 14px; }
+.us-controls .field { border: 0; padding: 0; }
+.us-controls .field select { max-width: none; }
+.cov { font-size: 14px; color: var(--ink-3); margin: 2px 0 10px; }
+.research { max-width: 760px; padding: 14px 18px; border-left: 3px solid var(--ink); background: #fafaf7; }
+.research p { margin: 0 0 8px; }
+.stat-row { display: flex; flex-wrap: wrap; gap: 10px 36px; margin: 8px 0 12px; }
+.stat-row div { font-variant-numeric: tabular-nums; }
+.stat-row b { display: block; font-size: 22px; }
+.stat-row span { font-size: 13px; color: var(--ink-3); }
+
+@media (max-width: 1099px) {
+  .g-wrap { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 18px; margin-bottom: 18px; }
+  .rail-h, .rail .hint, .rail-acts { grid-column: 1 / -1; }
+  .field { border-bottom: 0; }
+}
+@media (max-width: 759px) {
+  h2.title { font-size: 22px; }
+  .rail-toggle { display: inline-flex; }
+  .rail { grid-template-columns: 1fr 1fr; }
+  .rail:not(.open) { display: none; }
+  .headline { font-size: 18px; }
+  .headline b { font-size: 24px; }
+  .field input, .field select { max-width: none; width: 100%; }
+}

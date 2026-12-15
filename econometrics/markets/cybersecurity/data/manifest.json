@@ -1,0 +1,299 @@
+{
+ "release_id": "c20261215T2158Z",
+ "built_utc": "2026-12-15T21:58:17Z",
+ "code_version": "3bd8aea",
+ "scenarios": {
+  "file": "scenarios.json",
+  "sha256": "fe0f37950bcd2c682a4e17f569178f59f2a44ae4197220c6a1bc91b190b45d48",
+  "source_url": "https://www.gartner.com/en/documents/7408930",
+  "source_date": "2026-02-05"
+ },
+ "us_contracts": {
+  "status": "published",
+  "problems": [],
+  "series_label": "US federal DJ01 obligations",
+  "units": "USD, nominal; models in USD millions",
+  "vintage": "2026-12-15",
+  "retrieval": {
+   "api": "https://api.usaspending.gov/api/v2",
+   "endpoint": "search/spending_by_transaction",
+   "filter": {
+    "award_type_codes": [
+     "A",
+     "B",
+     "C",
+     "D"
+    ],
+    "psc_codes": [
+     "DJ01"
+    ]
+   },
+   "first_retrieved_utc": "2026-12-15T21:47:55Z",
+   "last_retrieved_utc": "2026-12-15T21:54:43Z",
+   "raw_file_sha256": {
+    "tx_2020-10.json": "aa47e5df0215ede701d3c609fe0f33a374d48fb1f99b84b7fdcff8694bc2e5a4",
+    "tx_2020-11.json": "ebd549e6283321c4d74cbacf15d8200d360f4f169b7d9686280785d46dca0869",
+    "tx_2020-12.json": "b15793f48e65f77dc6a6e690473b14c54462c80ced8d12a853a53d44bce22a1d",
+    "tx_2021-01.json": "66c7152e638a61f4ced0faa8fab592f239c8725021422561e97976d3e4c31dc0",
+    "tx_2021-02.json": "3df0eff1cd30c635024f57d53e0778e7556f49d34c44290d76122d14d0f4a217",
+    "tx_2021-03.json": "a844a901b31ad3cbf6b39a7e1d25bd83df287232e1600f27d774b41b24d459bd",
+    "tx_2021-04.json": "8b0595655934d932637c2dbaaf4b7d8839d42ecc3da97fc5f7df8ca3aa2fe68e",
+    "tx_2021-05.json": "dbae0af093ac00a60e91b04e2c7a500f0da8d33925145d456bbe5171cc374b84",
+    "tx_2021-06.json": "8a87a8ef0ec9d34bfb45042a12157fd80ba4f406a5559b1ad75244b354637740",
+    "tx_2021-07.json": "b029fa483f9690cbafb3efd87faba9d61a730fd333e6eb094ae2688eb1d054f2",
+    "tx_2021-08.json": "ad10efe9094c549b5f5fb991fb3301f66e1537550eb1fc882f222e4c9bd174a1",
+    "tx_2021-09.json": "47b24ffcc359052000228415174036ffaba7534bcf133cd94d97315b9764ac94",
+    "tx_2021-10.json": "8241e11f1e422ee532e73b19b41e1c73e9de70dbaf62de8f0ec2867905e33147",
+    "tx_2021-11.json": "a3dabec7b7675af414f93ad94346cae90bdadab99fc4a22d45a54deefb06fa58",
+    "tx_2021-12.json": "eb485d67dbd1977040c2b1b369fdebbe121212200dc77f19cc929d5d02fa08d4",
+    "tx_2022-01.json": "b1ff68302015b7cf0473c59e40e5fe0d8a2908bde9fb4a682d5592ead89b97a6",
+    "tx_2022-02.json": "c97658f97ae8fcbba33452aaecbb8db87c271c2bd545138c4a2452a9679c646f",
+    "tx_2022-03.json": "e1a67a4f6ce4cc8623de43f96e24d7edd090dad7f7a377ed79171c6efee77a62",
+    "tx_2022-04.json": "f72f10f35ae2768d2931ace5dea0bd02b4222aa8dc23c4511968f87d09a520f4",
+    "tx_2022-05.json": "a1ad544bcbbc9b21d0ffb1bd4ee157c2addd8051fd0f62489946635946734c9f",
+    "tx_2022-06.json": "881eca6cb7970d175f32ae71b7e66867e7ad9bdf9eb3019b7e6e90043fc92394",
+    "tx_2022-07.json": "4486b9b7c88d379425238719d54862e51b0661fbf3776de8588fb67cbc2069cc",
+    "tx_2022-08.json": "9664c20a9edb276b2c60c4e86176d33681ddf57e8f6d808e37d9d29bc0d7c2ce",
+    "tx_2022-09.json": "c4f103fa9ec3e81a7572f2311ae32412a0fba3e747428121432a438da7c1a498",
+    "tx_2022-10.json": "cc0bc2e313ff405f8c504853f81e4ffc23b5298581e8cee1a67dd2fb1d530184",
+    "tx_2022-11.json": "8e3f1614290ba832a443e6975a951b0dfe81158e55078449a7cbecafe06ecabc",
+    "tx_2022-12.json": "b5962fa566d710f00ed7ba589ef2a7a72aefceb6009c7e414cc2dd6b6dfa7638",
+    "tx_2023-01.json": "daf20a9d5a9983eac3503ef1b7fd41bc56ee8b5128848acbed2c9246a36f6202",
+    "tx_2023-02.json": "5cd8e65db80eee93aa879424315df55c1fae890877b54505f6538a442515664b",
+    "tx_2023-03.json": "ee519510a303b2c245f0c09fa32b8a83eb0b145e7c3f5a783864ef83c9bbed1a",
+    "tx_2023-04.json": "beafc3292866a88c7b686731982452caf7d3ca655b5427b4caa81a20a9cca2ff",
+    "tx_2023-05.json": "370c889dc66cb619a470eeb8b0d1ccbfd6ff208f944ae9b2202ff72b6cb625e4",
+    "tx_2023-06.json": "fda34afa5bad632e3a2267b8165e1d4b1eafa6e9cba319524ca972f1ea8b7b40",
+    "tx_2023-07.json": "13e8070059b91d50395a377944654f931eeb882200a259b40768edffcb457db8",
+    "tx_2023-08.json": "652b8891ed3ae4db42fdf19d284e991acd89cef74eabd55a52ae8c974dbfa333",
+    "tx_2023-09.json": "24e2243af11213978ef1f3efcee2464c46c2443964db49e0d9711e1f8c11acf4",
+    "tx_2023-10.json": "d27ce82f9a0c757a50016506e10c7cf4e6d3380d42a4543b1df3e5743844168e",
+    "tx_2023-11.json": "094f40dadb189bdbeb581e0e28591f4cee0c966c2e8f8071278521b74863c65c",
+    "tx_2023-12.json": "7232c3b7d77e4ddfaf320fa2ff72b41d46ec2b1dbefeccbdfbc7b0794aa151cf",
+    "tx_2024-01.json": "7bd9b56aa748d2d8869635bbf6219cf33599c85324cae545cf11f8ccd13dcc85",
+    "tx_2024-02.json": "4af95f2ab080af793bd3618af08445c7b29dd3ecb067282ca176b682f477b272",
+    "tx_2024-03.json": "a6db8bfdf1283b36b3463a996906448e98a43d7d8e2f0f0fe5d30a943cc120a3",
+    "tx_2024-04.json": "c9b3ca08ffb45b722ac3d0755f068456364049ec3d8c2447af9f4e621654abb4",
+    "tx_2024-05.json": "a06f0d413891acf9c5291751099afe5c9accbd390ba62b301e69bb8c645de181",
+    "tx_2024-06.json": "1905c9e087f37665b760d3260e77ccc21576a67f702ea9aac7d9a87f8e42c229",
+    "tx_2024-07.json": "c552a5572d1b70ad061e5847f2060d282ba41db58e0685f36cbbb7b5f91f2ad0",
+    "tx_2024-08.json": "2430432f88fb4469975fc9ee00f8847d37366f93ca9e52ee3a0f5cab11637786",
+    "tx_2024-09.json": "baa22c5e55607702c71abf7c792e156a627cf039e1135b52d96d5a8db340a409",
+    "tx_2024-10.json": "caad8f9a8499ffa29b15c14de25544358578363807b0cbf93be0bddda3a9df5a",
+    "tx_2024-11.json": "8a3f9a7fae2304987a7855afbd699ce939136248e22548f6dfd34a5e193b9cd9",
+    "tx_2024-12.json": "ad7fe898274b8e9edbc2ecf51faec547161c0fb87af8b19a3f58ea4e6d0e273f",
+    "tx_2025-01.json": "85c8222a06818d127d36d59a04907bffb253748623befceca0764c618ae02235",
+    "tx_2025-02.json": "97e71fe98bdd81ac0a8d932b8f8aa3daa5bf89ba8214574ae436a7e6d6523630",
+    "tx_2025-03.json": "a4069aef51145b1e56ce618cd3f82000d7dfef0b3cd562965b51bd51becefe60",
+    "tx_2025-04.json": "b9aa9479d5d7646431087ea3569992e67451ad3dfe27324f515332ae873d6cb6",
+    "tx_2025-05.json": "4605a1c87594ac425ab7ca89711161d5bfb82a14d2d0cfdbddab2c65eb812e4d",
+    "tx_2025-06.json": "7b8ab53cafab5c012fe5a5ef27549f4d834ae61a41bcf41108e91f8aba6fa297",
+    "tx_2025-07.json": "79e0548018e2846c454e5a216c478805a9a798fa4846e8a1aff95add8ee09af1",
+    "tx_2025-08.json": "ce33ff02f68e5936301dbef50c0359a1ef8eb29177b1a20266c946a673d8fd88",
+    "tx_2025-09.json": "d641411231225b3392ab0e16b0cc254afe41119bbccb11aa62cdcfcec8f7b660",
+    "tx_2025-10.json": "b2f51290bafb5c28fed84a8ed4458268e3ae7baf23a9bcb8d374d84a02b78308",
+    "tx_2025-11.json": "14456eaee4d82689afbf6ef930311136319e69e30314785f1b361d12971ff8f4",
+    "tx_2025-12.json": "8290971671c61b3b0ebc21c36b859e0c26cc67b75e83c96e4ddf5be88e4282fb",
+    "tx_2026-01.json": "60d440ca4382295470a2a78a35014e1543d22d5de16b95a65ded96b858e329db",
+    "tx_2026-02.json": "0d993163c61a91693ff2c3fe93925e9420a535e8726de61333ab963b1ea5b973",
+    "tx_2026-03.json": "11284980264fed09763322aaf425bf4e993957970daa92a2a81e46238a46e9b5",
+    "tx_2026-04.json": "593c69eeed93bf86ca85c35084f84679e6dec2f5a7aa71e0d4c793e439316738",
+    "tx_2026-05.json": "c10a081a47f6b72f8eec63d47907584b930aafb5a7aadc41af62c7fdea4995d8",
+    "tx_2026-06.json": "2dc1afc1ca39e8ad97d540ef59a1251ff7e27ec1106ff3b55c87e489ab78fce6",
+    "tx_2026-07.json": "f9738d55178deaf21f98e788abb553fec43e9a405e251fa1a4f2473280b7a32b",
+    "tx_2026-08.json": "f355eab8d5d83860a7f007d6b63a588266ec4150bc7fac7ef53d660a2d53f477",
+    "tx_2026-09.json": "46c95a8a79e17b8c08de9e7ca72cd8f39ed6c20a8a011799e4d839abbad89674",
+    "tx_2026-10.json": "5f9f3f31ba6e3d829fbf2a8abf36dc7369b07e1b9963f2d277396e38dec2ed1f",
+    "tx_2026-11.json": "30cc9e7c341e2cd11ff98110b98bbfad5b9d908c12ad426a75e34d8040a4eb10",
+    "tx_2026-12.json": "6ea6e441197d856abae31b12828532b23d2a731e3be3fda870571bee5d6f8c36"
+   }
+  },
+  "coverage": {
+   "first_month": "2020-11",
+   "last_month": "2026-07",
+   "months": 69,
+   "missing": []
+  },
+  "cutoff": "2026-07",
+  "lag_days": 120,
+  "files": {
+   "monthly.csv": {
+    "sha256": "1b3520781a2ffe8c1457f9617b441e5386aef196780482f57f4db9078125f0b2",
+    "rows": 69
+   },
+   "predictions.csv": {
+    "sha256": "f8c6c03d777a01a8b27db5e774b941f53f3f526cda28e2b166f879591020fe16",
+    "rows": 1224
+   }
+  },
+  "checks": {
+   "reconciliation_monthly_max_abs_diff_usd": 0.0,
+   "reconciliation_fy_diff_usd": {
+    "2021": 0.0,
+    "2022": 0.0,
+    "2023": 0.0,
+    "2024": 0.0,
+    "2025": 0.0,
+    "2026": 0.0,
+    "2027": 0.0
+   },
+   "usaspending_fy_totals_usd": {
+    "2021": 685302945.55,
+    "2022": 1095591928.38,
+    "2023": 1583760808.3,
+    "2024": 1803331079.66,
+    "2025": 1535389542.38,
+    "2026": 1286669216.29,
+    "2027": 25901563.57
+   },
+   "totals_sha256": {
+    "month": "f2b363f3b73ef52b1949729859713a273ce5614635e7c5280ada37778d6672b0",
+    "fiscal_year": "448ad8c21b164fa39f444002d9b8e855ef09b14fa9d3326b0c7eb3cfb32af282"
+   },
+   "identical_duplicates_collapsed": 0,
+   "conflicting_versions_quarantined": [],
+   "conflicting_versions_count": 0,
+   "seasonal_fixture": "passed",
+   "negative_months": [],
+   "september_vs_fy_mean": {
+    "2021": 2.9,
+    "2022": 2.92,
+    "2023": 3.23,
+    "2024": 1.94,
+    "2025": 2.04
+   },
+   "agencies_by_fy": {
+    "2021": 23,
+    "2022": 31,
+    "2023": 31,
+    "2024": 32,
+    "2025": 35,
+    "2026": 33
+   },
+   "months_over_1000_transactions": [
+    "2023-09",
+    "2023-10",
+    "2023-11",
+    "2023-12",
+    "2024-01",
+    "2024-02",
+    "2024-03",
+    "2024-05"
+   ],
+   "exceptions_note": "September is the last month of the federal fiscal year and is usually the largest; the seasonal models keep it. From September 2023 to July 2024 the number of transactions rose to about 770 to 2,600 a month while dollars stayed in their usual range: many small actions, not a jump in spending. Dollars, not counts, are modelled.",
+   "non_dj01_rows": 0
+  },
+  "exclusions": [
+   "Months that ended fewer than 120 days before retrieval are downloaded but not used.",
+   "Other codes are out of scope: DJ10 (security and compliance as a service), 7J20 (security products) and all other PSCs.",
+   "Grants, loans, IDV records and sub-awards are out of scope; only prime contract transactions (award types A to D) are counted.",
+   "Transactions that share an award, modification and action date but disagree on amount, action type or agency are set aside until the revision order is known."
+  ],
+  "scores": {
+   "1": {
+    "cases": 33,
+    "snaive": {
+     "mae": 35.44952051727273,
+     "rmse": 46.92089017505325
+    },
+    "ols": {
+     "mae": 45.062486710400876,
+     "rmse": 52.322540954829016,
+     "gain": -0.2711733770402971
+    },
+    "last": {
+     "mae": 59.093501446969704,
+     "rmse": 79.71984747819995,
+     "gain": -0.666976043249343
+    },
+    "decision": "snaive",
+    "exploratory": false
+   },
+   "3": {
+    "cases": 31,
+    "snaive": {
+     "mae": 36.745535702258074,
+     "rmse": 48.18343557970355
+    },
+    "ols": {
+     "mae": 47.92432933158321,
+     "rmse": 55.885628658180934,
+     "gain": -0.30422181676448323
+    },
+    "last": {
+     "mae": 65.49642099580646,
+     "rmse": 86.60178409375338,
+     "gain": -0.7824320626731698
+    },
+    "decision": "snaive",
+    "exploratory": false
+   },
+   "6": {
+    "cases": 28,
+    "snaive": {
+     "mae": 36.6255290625,
+     "rmse": 48.69774889418194
+    },
+    "ols": {
+     "mae": 54.27839364448888,
+     "rmse": 62.54395004450414,
+     "gain": -0.4819825142147427
+    },
+    "last": {
+     "mae": 66.24778971607142,
+     "rmse": 79.78822300349269,
+     "gain": -0.8087872424456237
+    },
+    "decision": "snaive",
+    "exploratory": false
+   },
+   "12": {
+    "cases": 22,
+    "snaive": {
+     "mae": 29.261151394090916,
+     "rmse": 34.73588516139107
+    },
+    "ols": {
+     "mae": 70.85239305349423,
+     "rmse": 76.95500117561345,
+     "gain": -1.4213808984906304
+    },
+    "last": {
+     "mae": 29.261151394090916,
+     "rmse": 34.73588516139107,
+     "gain": 0.0
+    },
+    "decision": "snaive",
+    "exploratory": false
+   }
+  },
+  "evaluation_label": "retrospective, revised data",
+  "build": {
+   "first_month": "2020-11",
+   "last_month": "2026-07",
+   "start_rule": "PSC DJ01 was activated in the October 2020 PSC manual (version 1.5, effective October 30, 2020), when 40 new IT codes replaced 68 old ones; DJ01 took in the former code D310. No transaction used DJ01 in October 2020, so the series starts in November 2020, the first full month the code existed. Agencies moved to the new codes over FY2021, so the earliest months may understate comparable spending.",
+   "start_sources": [
+    [
+     "https://www.fpds.gov/downloads/top_requests/October_2020_PSC_Manual.pdf",
+     "FPDS, PSC Manual, October 2020 edition (revision chart, V1.5)"
+    ],
+    [
+     "https://www.acquisition.gov/psc-manual",
+     "Acquisition.gov, PSC manual"
+    ],
+    [
+     "https://www.energy.gov/sites/default/files/2026-04/AP%204.303%20Special%20Interest%20Functions%20by%20Product%20and%20Service%20Code%20%28PSC%29.docx",
+     "U.S. Department of Energy, AP 4.303 (DJ01 includes former PSC D310)"
+    ]
+   ],
+   "lag_rule": "Months are used only once 120 days have passed since the month ended, and only when the download for the month is complete. This buffer can’t guarantee completeness; it will be extended if successive snapshots show material revisions.",
+   "reconciliation": "Monthly sums of the downloaded transactions are compared with USAspending’s own monthly and fiscal-year totals for the same filter (prime contracts, PSC DJ01). Fiscal years run October to September.",
+   "revisions": "Only one snapshot (2026-12-15) exists so far, so every score is retrospective, computed on revised data. Each refresh saves its own vintage for real-time evaluation later.",
+   "evaluation": "Expanding window: the first origin has 36 consecutive months. At each origin every model is fit only on data through that month, then forecasts 1 to 12 months ahead; a forecast is scored once its target month is observed. All models are scored on the same origins.",
+   "decision_rule": "Seasonal naive stays the default unless the challenger cuts MAE by at least 5% at the selected horizon over 12 or more paired origins. This is a proposed rule; with fewer origins the comparison is marked exploratory."
+  },
+  "revisions_vs_previous": {
+   "previous_vintage": null
+  }
+ }
+}

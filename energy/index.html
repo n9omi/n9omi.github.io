@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy | Naomi Luna-Tinga</title>
+<meta name="description" content="Transmission 101: notes on how New York's electricity system works, who decides what gets built and who pays, after Kevin Lang's talk at the DCAS Fall Energy Forum, November 2026.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .prose { max-width: 720px; }
+  .prose p, .prose li { color: var(--ink); }
+  .toc { columns: 2; column-gap: 40px; margin: 8px 0 0; padding-left: 20px; max-width: 760px; font-size: 15px; }
+  .toc li { margin: 2px 0; break-inside: avoid; }
+  @media (max-width: 640px) { .toc { columns: 1; } }
+  .model { margin: 20px 0; padding: 14px 18px; border-left: 3px solid var(--ink); background: #fafaf7; max-width: 720px; }
+  .model p { margin: 0; }
+  .model .k { font-size: 13px; color: var(--ink-3); margin-bottom: 4px; }
+  .lesson { margin-top: 48px; padding-top: 6px; border-top: 1px solid var(--rule); max-width: 760px; }
+  .lesson h2 { margin: 6px 0 4px; font-size: 22px; }
+  .lesson .num { color: var(--ink-3); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+  .lesson h3 { font-size: 16px; margin: 20px 0 4px; }
+  .analogy { color: var(--ink-2); font-style: italic; }
+  .ask { margin: 14px 0 0; padding: 10px 14px; background: #f4f7fb; border-left: 3px solid var(--series-1); }
+  .ask p { margin: 0; }
+  .work { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  .work p { margin: 2px 0; }
+  table.data.prose-t { max-width: 760px; }
+  table.data.prose-t td, table.data.prose-t th { white-space: normal; text-align: left; }
+  table.data.prose-t td.n, table.data.prose-t th.n { text-align: right; white-space: nowrap; }
+  .related { margin: 10px 0 0; font-size: 15px; color: var(--ink-2); }
+  details.qa { border-top: 1px solid var(--rule); padding: 8px 0; max-width: 720px; }
+  details.qa summary { cursor: pointer; }
+  details.qa p { margin: 6px 0 0; color: var(--ink-2); }
+  .src { font-size: 14px; color: var(--ink-3); max-width: 720px; }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Energy</h1>
+<nav class="subnav" aria-label="Energy sections">
+  <a href="/energy/" aria-current="page">Transmission 101</a>
+  <a href="/maps/mapping-power/">Mapping Power <span class="tag-ml">map</span></a>
+</nav>
+<p class="lede">How New York’s electricity system works, who decides what gets built, and who pays for it. Study notes after Kevin Lang’s talk <em>Overview of New York State Electric System and Energy Policy</em> at the DCAS Fall Energy Forum on November 18, 2026, reorganized into twelve short lessons.</p>
+<p class="asof">Figures are as presented on November 18, 2026. Analogies and worked examples are mine, as teaching aids, not quotations.</p>
+
+<div class="model">
+  <p class="k">The talk in one sentence</p>
+  <p>New York has to connect a changing supply of electricity to growing demand, while deciding who builds the infrastructure, who runs it, how reliability is protected and who ends up paying.</p>
+</div>
+
+<div class="prose">
+  <p>An engineer asks whether a cable can carry the power. An economist asks whether building it is worth the cost. A regulator asks whether the investment is justified and whose bill goes up. A lawyer asks what the statute, tariff or contract allows. The same project looks different to each of them, and all four questions have to be answered.</p>
+</div>
+<div class="model">
+  <p class="k">Mental model</p>
+  <p><b>Power flows through wires. Money flows through markets and tariffs. Authority flows through laws and regulatory orders.</b></p>
+</div>
+
+<h2>Five questions that organize the talk</h2>
+<div class="tbl-wrap"><table class="data prose-t">
+  <caption class="vh">Five organising questions</caption>
+  <thead><tr><th scope="col">Question</th><th scope="col">Short answer</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Where does electricity come from?</th><td>Power plants and other resources: nuclear, hydro, gas, oil, wind, solar and storage.</td></tr>
+    <tr><th scope="row">How does it reach a customer?</th><td>High-voltage transmission, then substations, then local distribution.</td></tr>
+    <tr><th scope="row">Can the system meet demand at all times?</th><td>Two tests: resource adequacy and transmission security.</td></tr>
+    <tr><th scope="row">Who decides?</th><td>Utilities, NYISO, the PSC, FERC, state siting agencies, developers and customers.</td></tr>
+    <tr><th scope="row">Who pays?</th><td>Wholesale prices, utility tariffs, approved cost recovery and clean-energy procurements.</td></tr>
+  </tbody>
+</table></div>
+
+<h3 style="margin-top:24px">Five tradeoffs that keep coming back</h3>
+<ul class="prose">
+  <li><b>Reliability vs. decarbonization:</b> retiring old gas plants while keeping the lights on.</li>
+  <li><b>Competition vs. monopoly:</b> which jobs belong to competitive firms and which to regulated utilities.</li>
+  <li><b>Climate policy vs. construction time:</b> plans move faster than substations get built.</li>
+  <li><b>Public benefit vs. private cost:</b> how to share the bill for transmission and for data-center hookups.</li>
+  <li><b>Forecast vs. uncertainty:</b> building now for demand that may or may not arrive.</li>
+</ul>
+
+<h2>Lessons</h2>
+<ol class="toc">
+  <li><a href="#l1">Power is a rate; energy is a quantity</a></li>
+  <li><a href="#l2">The grid is a delivery network with bottlenecks</a></li>
+  <li><a href="#l3">Why utility regulation exists</a></li>
+  <li><a href="#l4">Forecasts drive billion-dollar decisions</a></li>
+  <li><a href="#l5">Reliability: enough power, and a grid that can deliver it</a></li>
+  <li><a href="#l6">Two 2026 reliability studies disagree</a></li>
+  <li><a href="#l7">Planning, competition and the $3 billion question</a></li>
+  <li><a href="#l8">Storage: owning it isn’t controlling it</a></li>
+  <li><a href="#l9">Data centers: who pays for new wires?</a></li>
+  <li><a href="#l10">Climate law and the money behind renewables</a></li>
+  <li><a href="#l11">Policy has to become physical investment</a></li>
+  <li><a href="#l12">Thinking like an energy regulatory attorney</a></li>
+</ol>
+
+<section class="lesson" id="l1">
+  <p class="num">Lesson 1</p>
+  <h2>Power is a rate; energy is a quantity</h2>
+  <p class="analogy">Think of water: megawatts are how fast it runs from the tap, megawatt-hours are how much ends up in the tank.</p>
+  <div class="tbl-wrap"><table class="data prose-t">
+    <thead><tr><th scope="col">Term</th><th scope="col">Plain meaning</th><th scope="col">Units</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Power, or load</th><td>How fast electricity is being used or produced right now</td><td>kW, MW</td></tr>
+      <tr><th scope="row">Energy</th><td>Total use or production over a period</td><td>kWh, MWh, GWh</td></tr>
+      <tr><th scope="row">Peak demand</th><td>The largest load at any one moment</td><td>MW</td></tr>
+      <tr><th scope="row">Capacity</th><td>What a resource is rated to produce under set conditions</td><td>MW</td></tr>
+    </tbody>
+  </table></div>
+  <div class="work">
+    <p><b>Worked example: a 400 MW data center</b></p>
+    <p>Running flat out for a day: 400 MW × 24 h = 9,600 MWh (9.6 GWh).</p>
+    <p>For a year: 400 MW × 8,760 h = 3,504,000 MWh, or 3.504 TWh.</p>
+    <p>The grid has to deliver the 400 MW in its most stressed hours, not just supply the 3.5 TWh over the year.</p>
+  </div>
+  <h3>Upstate and downstate make power differently</h3>
+  <p>In 2025 most of upstate New York’s electricity came from nuclear and hydro; downstate’s came almost entirely from fossil-fuel plants. New York City has to bring in supply from elsewhere, which takes transmission.</p>
+  <div class="tbl-wrap"><table class="data prose-t">
+    <caption>Electricity production in 2025, GWh (NYISO, <em>Power Trends 2026</em>, as shown in the talk)</caption>
+    <thead><tr><th scope="col">Region</th><th scope="col" class="n">Total</th><th scope="col" class="n">Nuclear</th><th scope="col" class="n">Hydro</th><th scope="col" class="n">Wind and solar</th><th scope="col" class="n">Gas, oil and dual fuel</th><th scope="col" class="n">Fossil share</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Upstate (zones A to E)</th><td class="n">67,627</td><td class="n">28,408</td><td class="n">23,124</td><td class="n">6,924</td><td class="n">8,381</td><td class="n">12%</td></tr>
+      <tr><th scope="row">Downstate (zones F to K)</th><td class="n">65,567</td><td class="n">0</td><td class="n">1,147</td><td class="n">1,143</td><td class="n">61,772</td><td class="n">94%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Wind and solar include offshore wind. Waste-to-energy (790 GWh upstate, 1,505 downstate) is in the totals but not in a column. The talk’s regional labels are kept as shown.</p>
+</section>
+
+<section class="lesson" id="l2">
+  <p class="num">Lesson 2</p>
+  <h2>The grid is a delivery network with bottlenecks</h2>
+  <p class="analogy">A warehouse can be full of goods and still unable to ship them over a jammed bridge. A region can have electricity it can’t export.</p>
+  <p>The chain runs generation → transmission → substation → distribution → customer. Transmission moves bulk power at high voltage; distribution brings stepped-down power to buildings. In New York City, the 345 kV and 138 kV systems are different layers of that high-voltage network.</p>
+  <h3>A line can add value without producing a megawatt-hour</h3>
+  <p>The talk credited Propel NY Energy with raising Long Island’s export capability by 2,265 MW and with 550 MW of statewide reliability benefits. Neither number makes the line a 550 MW power plant: it adds transfer capability, so existing and future supply can reach load. Follow its public record on the <a href="/maps/mapping-power/?view=projects">Mapping Power projects view</a>.</p>
+  <h3>Radial and network distribution</h3>
+  <p>A radial feeder is like a tree branch: a fault upstream cuts off everyone downstream. A network has several paths, so power can be rerouted when equipment fails. Networks give more redundancy and cost more to build and maintain.</p>
+  <div class="ask"><p>Engineering principle: electricity follows the physics and operating limits of the network, not the path written into a commercial contract.</p></div>
+</section>
+
+<section class="lesson" id="l3">
+  <p class="num">Lesson 3</p>
+  <h2>Why utility regulation exists</h2>
+  <p class="analogy">Restaurants can compete, but it would be wasteful for each one to lay its own water mains. Electricity has the same split between activities that can compete and networks that are natural monopolies.</p>
+  <div class="tbl-wrap"><table class="data prose-t">
+    <thead><tr><th scope="col">Activity</th><th scope="col">How New York treats it</th><th scope="col">The policy question</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Generation</th><td>Mostly competitive, paid through wholesale markets or bilateral contracts; plants needed for reliability can get cost-based rates.</td><td>Do market revenues bring enough reliable supply?</td></tr>
+      <tr><th scope="row">Transmission</th><td>Heavily regulated, with rates set by FERC or the PSC; some competition to develop new lines.</td><td>Which project is chosen, and who pays?</td></tr>
+      <tr><th scope="row">Distribution</th><td>A local monopoly, with prices and terms set by the PSC.</td><td>Are rates just and reasonable, and is service reliable?</td></tr>
+    </tbody>
+  </table></div>
+  <div class="work"><p><b>Cost recovery, simplified</b></p><p>Revenue requirement = operating costs + depreciation + taxes + an allowed return on the rate base. The details depend on the utility, the tariff and the regulator.</p></div>
+  <h3>Who governs what</h3>
+  <ul>
+    <li><b>PSC:</b> retail utility service and distribution rates in New York.</li>
+    <li><b>FERC:</b> interstate transmission and wholesale market rates and rules. FERC and the PSC overlap and try not to impose conflicting requirements.</li>
+    <li><b>NYISO:</b> runs the bulk grid and the wholesale markets, does the planning studies, and handles interconnection of large generators, storage and transmission.</li>
+    <li><b>ORES:</b> the one-stop siting process for large renewables (20 MW or more) and major transmission.</li>
+    <li><b>NYSERDA:</b> clean-energy procurement and incentives. <b>NYPA</b> owns much of the backbone transmission and a fleet of plants.</li>
+    <li><b>Utilities</b> connect distributed resources of 5 MW or less under the PSC’s standardized interconnection rules. Large new loads such as data centers and chip fabs will go through the PSC and NYISO; those rules were still being written in November 2026.</li>
+  </ul>
+  <div class="ask"><p>A necessary project isn’t automatically an authorized one. Siting, interconnection, rate recovery and contracts can each run through a different process and authority.</p></div>
+</section>
+
+<section class="lesson" id="l4">
+  <p class="num">Lesson 4</p>
+  <h2>Forecasts drive billion-dollar decisions</h2>
+  <p class="analogy">If a city expects twice the commuters, it builds a bigger bridge. If they never come, everyone pays for empty lanes; if more come than expected, the bridge jams.</p>
+  <p>The talk set out several paths for New York’s annual electricity use and for summer and winter peaks. Electrifying heat, transport and industry changes both how much electricity is used and when demand peaks. New York has peaked in summer, because of air conditioning; widespread electric heating could move the peak to winter, and when that happens depends on the assumptions.</p>
+  <p>New hyperscale data centers and chip fabs could each draw hundreds of megawatts. But a proposed 500 MW facility is not a financed, built and running one: <b>requested load ≠ committed load ≠ realized load</b>. If a project is cancelled, or later chips use much less power, an upgrade built only for it could sit underused.</p>
+  <div class="ask"><p>Ask of any forecast: what assumptions drive it, which of them could change, and how sensitive is the proposed investment to those changes?</p></div>
+</section>
+
+<section class="lesson" id="l5">
+  <p class="num">Lesson 5</p>
+  <h2>Reliability: enough power, and a grid that can deliver it</h2>
+  <p class="analogy">A hospital needs enough doctors on call, and roads open so they can reach patients. Solving one doesn’t solve the other.</p>
+  <div class="tbl-wrap"><table class="data prose-t">
+    <thead><tr><th scope="col">Test</th><th scope="col">What it asks</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Resource adequacy</th><td>A probabilistic test: can total supply meet demand, allowing for outages and uncertain conditions?</td></tr>
+      <tr><th scope="row">Transmission security</th><td>A deterministic test: can the network withstand defined disturbances without involuntarily cutting off load?</td></tr>
+      <tr><th scope="row">Loss of load expectation, 0.1 day a year</th><td>The usual benchmark, often read as one loss-of-load day in ten years. It is an expected frequency, not a blackout schedule or a guarantee.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Equal nameplate megawatts don’t give equal reliability. What matters is whether a resource can serve the grid during the actual hours of shortage, which is why 500 MW of solar, gas and storage count differently. A four-hour battery helps, but it can’t on its own cover a fifteen-hour shortfall.</p>
+  <div class="work">
+    <p><b>Worked example: a 15-hour shortfall</b></p>
+    <p>NYISO’s 2026 study found a possible New York City shortfall of 1,850 MW lasting 15 hours in summer 2036.</p>
+    <p>Covering all of it at a constant rate: 1,850 MW × 15 h = 27,750 MWh, before losses and operating limits.</p>
+  </div>
+  <div class="ask"><p>Never judge a reliability gap by its megawatts alone. Ask how many hours, how often, where, and under which scenario.</p></div>
+</section>
+
+<section class="lesson" id="l6">
+  <p class="num">Lesson 6</p>
+  <h2>Two 2026 reliability studies disagree, and that’s instructive</h2>
+  <p>Projections are conditional on their assumptions. Two careful studies can reach very different numbers without either making an arithmetic mistake.</p>
+  <div class="tbl-wrap"><table class="data prose-t">
+    <caption>New York City summer transmission security need in 2036, as presented</caption>
+    <thead><tr><th scope="col">Study</th><th scope="col" class="n">Size</th><th scope="col" class="n">Duration</th><th scope="col">Key assumptions</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">NYISO 2026 Reliability Needs Assessment</th><td class="n">1,850 MW</td><td class="n">15 hours</td><td>NYPA’s city gas turbines shut in 2031; 5,400 MW of gas-only units unavailable at winter peaks; old units become unavailable; 6,200 MW of new wind, solar and storage added.</td></tr>
+      <tr><th scope="row">Con Edison, July 2026 update</th><td class="n">675 MW</td><td class="n">8 hours</td><td>The NYPA turbines, or equivalent capacity, stay past 2031; no adjustment for aging plants; adds a 100 MW / 400 MWh storage facility.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The RNA also found a Lower Hudson Valley need growing to 1,950 MW for 7 hours in 2036, and a statewide resource adequacy shortfall of 225 MW in 2033 rising to 1,850 MW in 2036. The RNA concluded that new transmission can’t resolve these deficiencies: more supply is needed. More than 14,500 MW of large new loads sat in NYISO’s interconnection queue: a list of requests, not a forecast of consumption. Kevin argued that the 2031 shutdown of the NYPA units is unlikely, since the law requiring it lets them run if needed for reliability, and that the assumed unavailability of 5,400 MW of gas plants is questionable.</p>
+  <p>None of this predicts a particular blackout in 2036. These studies are early warnings, meant to start solutions, studies and permits years before a problem could arrive.</p>
+  <div class="ask">
+    <p><b>Forecasting checklist</b></p>
+    <ul style="margin:4px 0 0">
+      <li>Is the number local transmission security or statewide resource adequacy? Never add the two.</li>
+      <li>Test the assumptions on retirements, gas availability, imports, weather and load growth.</li>
+      <li>Keep peak MW, duration in hours and energy in MWh apart.</li>
+      <li>Ask who commissioned the study and which decision it is meant to inform.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="lesson" id="l7">
+  <p class="num">Lesson 7</p>
+  <h2>Planning, competition and the $3 billion question</h2>
+  <p>A project can be technically sound and still not be the cheapest way to meet a need. Transmission planning looks through four lenses: reliability (what must be built to meet the criteria), public policy (what supports the state’s clean-energy targets), the long term (what holds up across future scenarios) and economics (what cuts congestion and total cost).</p>
+  <p>The PSC set up the Coordinated Grid Planning Process in 2023 to find the grid upgrades the clean-energy transition needs. Its first cycle took about three years and picked eight projects, two of them in Con Edison’s territory with a preliminary cost of about $3 billion. Kevin questioned whether the advisory council (EPPAC) shaped the outcome, and argued that because NYISO and the utilities plan separately, bulk and local projects can’t be compared on equal terms. Those are his assessments, not settled findings.</p>
+  <div class="ask"><p>Governance questions: who chooses the model, who can put forward alternatives, and who has to defend the cost-benefit numbers in the regulatory record?</p></div>
+</section>
+
+<section class="lesson" id="l8">
+  <p class="num">Lesson 8</p>
+  <h2>Storage: owning it isn’t controlling it</h2>
+  <p class="analogy">You can rent a car without owning it, or own one and let someone else decide when it’s driven. For a battery, the right to dispatch it can matter as much as who owns it.</p>
+  <p>Con Edison proposed meeting its reliability needs with large-scale batteries plus distributed batteries of 5 MW or less whose dispatch it would control, procured through a new program called Reliability Asset Dispatch Rights (RADR), alongside a request for proposals for other clean resources.</p>
+  <div class="tbl-wrap"><table class="data prose-t">
+    <thead><tr><th scope="col">Party</th><th scope="col">Likely concern</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Utility</th><td>Will the stored energy be there when the grid needs it?</td></tr>
+      <tr><th scope="row">Battery developer</th><td>Can it keep its market participation and commercial control?</td></tr>
+      <tr><th scope="row">Regulator</th><td>Are the reliability benefits enough, the terms lawful and the cost reasonable?</td></tr>
+      <tr><th scope="row">Customers</th><td>Reliable service, without paying for assets that aren’t needed or don’t work well.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="ask"><p>Utility ownership, a contracted dispatch right and a market service agreement are three different arrangements. Each changes incentives and may need its own approval.</p></div>
+</section>
+
+<section class="lesson" id="l9">
+  <p class="num">Lesson 9</p>
+  <h2>Data centers: who pays for new wires?</h2>
+  <p class="analogy">A factory wants its own highway exit. Should the factory pay, or every taxpayer? It depends on who caused the cost and who benefits.</p>
+  <p>Large data centers and chip fabs can draw hundreds of megawatts, often around the clock, and may need new substations, transmission upgrades and new supply. Their demand can also change quickly as the technology does.</p>
+  <div class="work">
+    <p><b>Thought experiment: a $300 million upgrade for one campus</b></p>
+    <p>If the customer pays it all, other ratepayers are protected, but the project costs more to develop. If the utility spreads it over everyone, existing customers may fund assets that mostly serve the newcomer. If benefits are shared, a carefully justified split may be fair.</p>
+  </div>
+  <p>Contracts and tariffs can handle this with upfront contributions to network upgrades, security deposits and milestones, minimum-payment commitments if the customer walks away, tariff classes that allocate costs among beneficiaries, and operating requirements for reliability. The large-load rules were still being developed in November 2026, so these notes don’t assume their final terms.</p>
+  <div class="ask"><p>A privately owned facility can impose shared network costs. Regulatory law decides when and how those costs may be passed on to other customers.</p></div>
+</section>
+
+<section class="lesson" id="l10">
+  <p class="num">Lesson 10</p>
+  <h2>Climate law and the money behind renewables</h2>
+  <p>The Climate Leadership and Community Protection Act (chapter 106 of the Laws of 2019, amended by chapter 58 of the Laws of 2026) sets the targets the grid has to plan around, while staying reliable and affordable.</p>
+  <div class="tbl-wrap"><table class="data prose-t">
+    <thead><tr><th scope="col">Year</th><th scope="col">Target, as stated in the talk</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">2030</th><td>Greenhouse gas emissions 40% below 1990; 70% of electricity from renewables</td></tr>
+      <tr><th scope="row">2040</th><td>Emissions 60% below 1990; a carbon-free electricity sector</td></tr>
+      <tr><th scope="row">2050</th><td>Emissions 85% below 1990</td></tr>
+    </tbody>
+  </table></div>
+  <p>A wind or solar project can be good for society and still not pay its way at expected wholesale prices. Clean Energy Standard contracts add revenue, and NYSERDA buys renewable energy certificates or zero-emission credits so qualifying projects can be financed.</p>
+  <div class="tbl-wrap"><table class="data prose-t">
+    <thead><tr><th scope="col">Program</th><th scope="col">In plain English</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Tier 1</th><td>New wind and solar, sometimes paired with storage, mostly upstate</td></tr>
+      <tr><th scope="row">Tier 2</th><td>Existing renewables: plants facing big costs that might otherwise close, and competitive wind and run-of-river hydro on three-year terms</td></tr>
+      <tr><th scope="row">Tier 3</th><td>Existing nuclear plants, through zero-emission credits</td></tr>
+      <tr><th scope="row">Tier 4</th><td>New renewable power delivered into New York City, such as Champlain Hudson Power Express</td></tr>
+      <tr><th scope="row">Offshore wind</th><td>Offshore wind connected in New York City or on Long Island</td></tr>
+    </tbody>
+  </table></div>
+  <div class="work">
+    <p><b>Worked example: an index REC</b></p>
+    <p>REC price = strike price − reference energy price − reference capacity price.</p>
+    <p>With made-up inputs of $120, $65 and $15 per MWh: $120 − $65 − $15 = $40/MWh. Real contracts settle with more detail.</p>
+  </div>
+</section>
+
+<section class="lesson" id="l11">
+  <p class="num">Lesson 11</p>
+  <h2>Policy has to become physical investment</h2>
+  <p>A climate commitment doesn’t build a substation. The City and State need project pipelines, funding, procurement, approvals and construction. New York City’s plans, from PlaNYC 2030 through OneNYC 2050 to today’s PlaNYC and PowerUp NYC, share the same themes: clean and sustainable energy, reliable and resilient infrastructure, and equity and affordability, with investment on City-owned property and priority for disadvantaged communities. The Mayor’s Office of Climate and Environmental Justice was working with DCAS and other agencies on a new climate plan, <em>Our Climate Future</em>, due April 2, 2027.</p>
+  <h3>Con Edison’s capital spending</h3>
+  <p>Electric capital spending was set at about $1.5 billion for 2013 and about $4.6 billion for 2026, while gas stayed near $1 billion a year. The company projected about $5 to $6 billion a year through 2030, driven by reliability, aging equipment, load growth, physical and cyber security, resilience and policy goals, including several new substations and feeders.</p>
+  <p>Rising capital spending isn’t good or bad in itself. A regulator asks whether it is necessary, timely, efficient and fairly allocated.</p>
+  <div class="ask"><p>Two kinds of risk: <b>engineering risk</b>, that a feeder, generator or line fails; and <b>financial and regulatory risk</b>, that customers pay for an asset that is underused, too expensive or too late. Good planning has to handle both.</p></div>
+</section>
+
+<section class="lesson" id="l12">
+  <p class="num">Lesson 12</p>
+  <h2>Thinking like an energy regulatory attorney</h2>
+  <p>In a regulatory proceeding the lawyer doesn’t argue with physics. The job is to work out which authority applies, what evidence is needed, whose rights and obligations compete, and how the decision is recorded and enforced.</p>
+  <div class="tbl-wrap"><table class="data prose-t">
+    <thead><tr><th scope="col">The technical fact</th><th scope="col">The legal or policy question</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A forecast says peak load will rise.</th><td>Which assumptions are credible enough to support customer charges?</td></tr>
+      <tr><th scope="row">A generator plans to retire.</th><td>Which reliability obligations and environmental rules apply?</td></tr>
+      <tr><th scope="row">A new transmission line is proposed.</th><td>Who may build it, which permits does it need, and how are costs allocated?</td></tr>
+      <tr><th scope="row">A utility wants control of batteries.</th><td>Is the arrangement authorized, and does it distort competition?</td></tr>
+      <tr><th scope="row">A data center needs a major upgrade.</th><td>Which contract and tariff protections prevent cost shifting?</td></tr>
+    </tbody>
+  </table></div>
+  <div class="model"><p class="k">The one-minute version</p><p>The grid needs enough supply, enough delivery capacity and rules for investment. The system is changing fast; regulation decides how uncertainty, responsibility and cost are divided.</p></div>
+</section>
+
+<h2>Check yourself</h2>
+<details class="qa"><summary>Why can 500 MW of solar be worth less for reliability than 500 MW of gas?</summary><p>Reliability value depends on output during the hours of shortage. Solar produces nothing at night and little on winter evenings, so it may be absent during the shortage hours; a gas plant can run when called on, if it has fuel.</p></details>
+<details class="qa"><summary>How can a transmission line raise reliability without producing electricity?</summary><p>It lets supply in one place reach load in another, or keeps load served when other equipment fails, by adding transfer capability.</p></details>
+<details class="qa"><summary>Why might NYISO and Con Edison forecast different deficits?</summary><p>They made different assumptions about plant retirements, gas availability, aging units and new storage (lesson 6).</p></details>
+<details class="qa"><summary>What is the difference between owning a battery and holding dispatch rights?</summary><p>Ownership is about who holds the asset and earns its returns; dispatch rights are about who decides when it charges and discharges. The two can be split by contract (lesson 8).</p></details>
+<details class="qa"><summary>Why doesn’t an interconnection queue tell you how much demand there will be?</summary><p>It lists requests to connect. Many are speculative, change size, or are withdrawn before anything is built.</p></details>
+<details class="qa"><summary>What evidence would you want before approving a $3 billion utility project?</summary><p>The need and the forecast behind it, the alternatives considered and how they were compared, the cost-benefit analysis and its sensitivity to assumptions, who pays and why, and safeguards if demand doesn’t arrive.</p></details>
+
+<h2>Glossary</h2>
+<div class="tbl-wrap"><table class="data prose-t">
+  <thead><tr><th scope="col">Term</th><th scope="col">Working definition</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">PSC and FERC</th><td>The state and federal regulators, with different rate and utility jurisdictions</td></tr>
+    <tr><th scope="row">NYISO</th><td>The nonprofit that operates the bulk grid, runs the wholesale markets and does planning studies</td></tr>
+    <tr><th scope="row">Siting vs. interconnection</th><td>Permission to build a facility in a place, vs. permission and requirements to connect it to the grid</td></tr>
+    <tr><th scope="row">Tariff</th><td>The filed, regulator-approved terms and prices for a regulated service</td></tr>
+    <tr><th scope="row">LOLE</th><td>Loss of load expectation: the expected frequency of involuntary load shedding</td></tr>
+    <tr><th scope="row">RNA and STAR</th><td>NYISO’s longer-term (biennial) and near-term (quarterly) reliability assessments</td></tr>
+    <tr><th scope="row">Reserve margin</th><td>Capability held above expected peak demand</td></tr>
+    <tr><th scope="row">REC and ZEC</th><td>Renewable energy and zero-emission credits bought in state programs</td></tr>
+    <tr><th scope="row">CLCPA</th><td>The state climate law with the emissions and electricity targets</td></tr>
+    <tr><th scope="row">RADR</th><td>Con Edison’s proposed dispatch-rights program for distributed storage</td></tr>
+    <tr><th scope="row">CGPP</th><td>The PSC’s Coordinated Grid Planning Process</td></tr>
+  </tbody>
+</table></div>
+
+<details class="methods">
+  <summary>Sources and how to read these notes</summary>
+  <p>The primary material is Kevin Lang’s presentation <em>Overview of New York State Electric System and Energy Policy</em> (DCAS Fall Energy Forum, November 18, 2026) and the talk itself. Production figures are from NYISO’s <em>Power Trends 2026</em> as shown in the talk; reliability figures are from NYISO’s 2026 Reliability Needs Assessment and Con Edison’s January and July 2026 reliability assessments, as presented. The slides themselves aren’t reproduced here.</p>
+  <ul>
+    <li>A number labelled “projected” is not an outcome. Note the forecast year, the study date and its assumptions.</li>
+    <li>Kevin’s criticisms of planning processes are his assessments, not findings.</li>
+    <li>Project status and the rules described date from November 18, 2026 and are not live regulatory status. Check current rules before relying on them for compliance or legal advice. For the current record of one project, see <a href="/maps/mapping-power/?view=projects">Mapping Power</a>.</li>
+  </ul>
+</details>
+</body>
+</html>

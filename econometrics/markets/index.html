@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market forecasts | Econometrics | Naomi Luna-Tinga</title>
+<meta name="description" content="Market forecasts: how big might a market get, which assumptions drive the answer, and how well can a narrower, observable series be predicted?">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .sections { list-style: none; margin: 24px 0 0; padding: 0; max-width: 760px; }
+  .sections li { padding: 16px 0; border-top: 1px solid var(--rule); }
+  .sections h3 { margin: 0; font-size: 17px; }
+  .sections p { margin: 4px 0 0; color: var(--ink-2); }
+  .sections .meta { color: var(--ink-3); font-size: 14px; }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Econometrics</h1>
+<nav class="subnav" aria-label="Econometrics sections">
+  <a href="/econometrics/">Model lab</a>
+  <a href="/econometrics/events/">Event studies</a>
+  <a href="/econometrics/markets/" aria-current="page">Market forecasts</a>
+</nav>
+<p class="lede">How big might a market get, which assumptions drive the answer, and how well can we predict a narrower market we can actually observe? Each project keeps the two apart: a scenario is a conditional projection, a forecast is tested against data it never saw.</p>
+
+<ul class="sections" id="projects">
+  <li>
+    <h3><a href="/econometrics/markets/cybersecurity/">Cybersecurity</a></h3>
+    <p id="cyber-copy">Explore how annual growth changes the global cybersecurity outlook.</p>
+    <p class="meta" id="cyber-meta">Scenario calculator from Gartner’s 2026 estimate · US federal contracts in review</p>
+  </li>
+</ul>
+
+<script>
+// The second sentence appears once the US contract series has passed review (see the project's manifest).
+fetch('/econometrics/markets/cybersecurity/data/manifest.json', { cache: 'no-cache' })
+  .then(function (r) { return r.ok ? r.json() : null; })
+  .then(function (m) {
+    if (!m || !m.us_contracts || m.us_contracts.status !== 'published') return;
+    document.getElementById('cyber-copy').textContent = 'Explore how annual growth changes the global cybersecurity outlook. Then test how well past spending predicts US federal contracts for IT security and compliance services.';
+    document.getElementById('cyber-meta').textContent = 'Scenario calculator from Gartner’s 2026 estimate · US federal DJ01 obligations, backtested';
+  })
+  .catch(function () {});
+</script>
+</body>
+</html>

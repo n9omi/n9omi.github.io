@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cybersecurity | Market forecasts | Naomi Luna-Tinga</title>
+<meta name="description" content="The economics of cybersecurity: how much might the world spend on information security by 2035, which assumptions drive the answer, and how well can past spending predict US federal contracts for IT security services?">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<link rel="stylesheet" href="cyber.css">
+</head>
+<body class="dash">
+<a class="skip" href="#v-global">Skip to the table</a>
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Econometrics</h1>
+<nav class="subnav" aria-label="Econometrics sections">
+  <a href="/econometrics/">Model lab</a>
+  <a href="/econometrics/events/">Event studies</a>
+  <a href="/econometrics/markets/" aria-current="page">Market forecasts</a>
+</nav>
+<p class="crumbs"><a href="/econometrics/markets/">Market forecasts</a> / Cybersecurity</p>
+<h2 class="title">The economics of cybersecurity</h2>
+<p class="lede">How much might the world spend on information security by 2035? Which assumptions drive the answer, and how well can we predict a narrower market we can actually observe?</p>
+
+<div class="viewbar">
+  <nav class="views" aria-label="Cybersecurity views">
+    <a href="?view=global" data-view="global">Global scenarios</a>
+    <a href="?view=us" data-view="us">US contracts</a>
+    <a href="?view=methods" data-view="methods">Methods &amp; sources</a>
+  </nav>
+  <button type="button" class="linkbtn" id="share">Share</button>
+</div>
+<p class="notice" id="notice" role="status" hidden></p>
+<p class="vh" id="announce" aria-live="polite"></p>
+
+<!-- Global scenarios -->
+<section id="v-global" class="view" aria-labelledby="g-h">
+  <h2 class="vh" id="g-h">Global scenarios</h2>
+  <p class="scenario-tag">Scenario: a conditional projection, not a forecast. The paths have no probabilities.</p>
+  <button type="button" class="btn rail-toggle" id="rail-toggle" aria-expanded="false" aria-controls="assume">Edit growth assumptions</button>
+  <div class="g-wrap">
+    <form class="rail" id="assume" aria-label="Assumptions" onsubmit="return false" novalidate>
+      <p class="rail-h">Assumptions</p>
+      <div class="field fixed">
+        <span class="lab">2026 estimate</span>
+        <span class="v" id="anchor">$244B</span>
+        <span class="hint" id="anchor-src"></span>
+      </div>
+      <div class="field">
+        <label for="end">End year</label>
+        <select id="end"></select>
+      </div>
+      <div class="field">
+        <label for="r-low">Low growth, % a year</label>
+        <input id="r-low" type="number" inputmode="decimal" min="-20" max="40" step="0.1" aria-describedby="e-low">
+        <span class="err" id="e-low"></span>
+      </div>
+      <div class="field">
+        <label for="r-base">Base growth, % a year</label>
+        <input id="r-base" type="number" inputmode="decimal" min="-20" max="40" step="0.1" aria-describedby="e-base">
+        <span class="err" id="e-base"></span>
+      </div>
+      <div class="field">
+        <label for="r-high">High growth, % a year</label>
+        <input id="r-high" type="number" inputmode="decimal" min="-20" max="40" step="0.1" aria-describedby="e-high">
+        <span class="err" id="e-high"></span>
+      </div>
+      <p class="hint">Rates from −20% to +40% in steps of 0.1 point, with low ≤ base ≤ high. These limits are interface choices.</p>
+      <div class="rail-acts">
+        <button type="button" class="btn" id="reset">Reset assumptions</button>
+        <button type="button" class="linkbtn" id="g-csv">Download CSV</button>
+      </div>
+    </form>
+
+    <div class="g-main">
+      <p class="headline" id="g-headline" aria-live="off"></p>
+      <div class="chart-head">
+        <p class="axis-t">Annual spending, USD billions</p>
+        <div class="filters" role="group" aria-label="Show as">
+          <button type="button" data-show="chart" aria-pressed="true">Chart</button>
+          <button type="button" data-show="table" aria-pressed="false">Table</button>
+        </div>
+      </div>
+      <div class="chart-box" id="g-chart"></div>
+      <p class="readout" id="g-readout" aria-live="polite"></p>
+      <div id="g-table-wrap" class="tbl-wrap" hidden></div>
+      <p class="note">Each path compounds the 2026 estimate at one fixed rate: spending in year t = 244 × (1 + g)<sup>t − 2026</sup>, in nominal US dollars. Gartner reported 11.6% growth for 2026 in constant currency; the three rates here are editorial choices. <a href="?view=methods#m-global">How this is built</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- US contracts -->
+<section id="v-us" class="view" aria-labelledby="u-h" hidden>
+  <h2 class="vh" id="u-h">US contracts</h2>
+  <div id="us-body"></div>
+</section>
+
+<!-- Methods -->
+<section id="v-methods" class="view methods-v" aria-labelledby="m-h" hidden>
+  <h2 class="vh" id="m-h">Methods and sources</h2>
+  <p class="lede">The global view is a conditional projection. The US view is a forecasting exercise with an observable target. They are estimated and judged separately, and the US series is never scaled up into a global figure.</p>
+
+  <h3 id="m-global">Worldwide information security spending</h3>
+  <p><b>Source.</b> <a href="https://www.gartner.com/en/documents/7408930" id="src-gartner">Gartner, <em>Forecast Analysis: Information Security, Worldwide, 2026</em></a>, published February 5, 2026, puts 2026 information security spending at $244 billion, up 11.6% in constant currency. The page uses that figure as a dated anchor; if the anchor is updated, its source date changes with it.</p>
+  <p><b>Scope.</b> Gartner’s end-user spending on information security products and services worldwide. It is Gartner’s estimate, not an observed total.</p>
+  <p><b>Equation.</b> For year t and a decimal growth rate g, spending in USD billions = 244 × (1 + g)<sup>t − 2026</sup>. Every year is computed from the anchor, not from the year before, and values are rounded only for display. The defaults, 6%, 10% and 14% a year, are editorial choices in nominal US dollars and carry no probabilities.</p>
+  <div class="tbl-wrap"><table class="data mini" id="m-check">
+    <caption>Reference values, USD billions</caption>
+    <thead><tr><th scope="col">Growth</th><th scope="col">2027</th><th scope="col">2031</th><th scope="col">2035</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+
+  <h3 id="m-us">US federal contract obligations</h3>
+  <p><b>Measure.</b> Monthly net US federal prime contract obligations coded product or service code DJ01, <em>IT and telecom: security and compliance support services (labor)</em>. It is a narrow indicator: it leaves out other codes, private purchases and many security products, and some DJ01 labor covers broader compliance work.</p>
+  <p><b>What obligations are.</b> An obligation is the government’s legal commitment to pay. Obligations record both commitments and reversals (deobligations), so a month can be negative. They differ from cash payments, from contract ceilings and from vendor revenue. Both series are in nominal dollars.</p>
+  <p><b>Sources.</b> <a href="https://www.acquisition.gov/psc-manual">Acquisition.gov, Product and Service Codes manual</a> (category DJ); <a href="https://www.usaspending.gov/data-dictionary">USAspending data dictionary</a>; <a href="https://api.usaspending.gov/docs/endpoints">USAspending API</a>, prime contract transactions.</p>
+  <div id="m-us-build"></div>
+
+  <h3 id="m-files">Files</h3>
+  <p>Every release keeps a <a href="data/manifest.json">manifest</a> with its release ID, retrieval time, source URLs, vintage, file hashes, code version, coverage, cutoff, units, checks and exclusions. <a href="data/scenarios.json">scenarios.json</a> holds the anchor and the default rates. Build code: <a href="https://github.com/n9omi/n9omi.github.io/tree/main/econometrics/markets/cyber-build">econometrics/markets/cyber-build</a>; page code: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/econometrics/markets/cybersecurity/cyber.js">cyber.js</a>.</p>
+  <p class="note">Cross-link: <a href="/maps/mapping-power/">Mapping Power</a> asks where New York’s grid investment goes. When does grid investment lead to security procurement? Utility spending would be a separate study: federal contracts can’t answer that on their own.</p>
+</section>
+
+<script src="cyber.js"></script>
+</body>
+</html>

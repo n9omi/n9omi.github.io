@@ -45,6 +45,10 @@ jobs:
         run: python3 law/build.py
         continue-on-error: true
 
+      - name: Mapping Power prices (NYISO day-ahead)
+        run: python3 maps/power-build/build.py prices
+        continue-on-error: true
+
       - name: Radio playlist
         run: python3 radio/fetch_playlists.py
         continue-on-error: true
@@ -53,7 +57,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A commodities/data.json econometrics/data.json labor/data.json law/data.json law/cache.json radio/tracks.json
+          git add -A commodities/data.json econometrics/data.json labor/data.json law/data.json law/cache.json radio/tracks.json maps/mapping-power/data
           if git diff --cached --quiet; then
             echo "No changes."
           else

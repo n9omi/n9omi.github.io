@@ -1,0 +1,16 @@
+{
+  "anchor_year": 2026,
+  "anchor_usd_bn": 244,
+  "source": "Gartner, Forecast Analysis: Information Security, Worldwide, 2026",
+  "source_date": "2026-02-05",
+  "source_date_label": "February 5, 2026",
+  "source_url": "https://www.gartner.com/en/documents/7408930",
+  "source_note": "Gartner reports $244 billion of information security spending in 2026 and 11.6% growth in constant currency. The anchor is a dated estimate, not an observation.",
+  "rates_pct": [6, 10, 14],
+  "rates_note": "Editorial assumptions in nominal US dollars, with no probabilities attached.",
+  "end_year": 2031,
+  "end_year_range": [2027, 2035],
+  "rate_limits_pct": [-20, 40],
+  "rate_step_pct": 0.1,
+  "units": "USD billions, nominal"
+}

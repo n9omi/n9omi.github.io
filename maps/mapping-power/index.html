@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapping Power | Maps | Naomi Luna-Tinga</title>
+<meta name="description" content="Mapping Power: an interactive New York electricity atlas. Compare day-ahead wholesale prices across NYISO's eleven zones hour by hour, see where the state's power plants are, and follow the record for a transmission project.">
+<link rel="stylesheet" href="../assets/maplibre-gl/maplibre-gl.css">
+<link rel="stylesheet" href="power.css">
+</head>
+<body>
+<a class="skip" href="#below">Skip to the table</a>
+<header class="topbar">
+  <p class="brand"><a href="/">Naomi Luna-Tinga</a> <a href="../">Maps</a> <span>Mapping Power</span></p>
+  <nav class="tabs" aria-label="Mapping Power views">
+    <a href="?view=market" data-view="market">Market</a>
+    <a href="?view=grid" data-view="grid">Grid</a>
+    <a href="?view=projects" data-view="projects">Projects</a>
+    <a href="?view=sources" data-view="sources">Sources</a>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="intro">
+    <h1 id="title">Where does power get expensive?</h1>
+    <p class="dek" id="dek">Day-ahead wholesale prices for New York’s eleven market zones, hour by hour. Pick two zones to compare the same delivery hour.</p>
+    <p class="notice" id="notice" hidden></p>
+  </div>
+
+  <div class="ctl-summary" id="ctl-summary">
+    <p id="ctl-sum-text" aria-live="polite"></p>
+    <button type="button" id="ctl-open" aria-expanded="false" aria-controls="controls">Change date or metric</button>
+  </div>
+  <form class="controls" id="controls" onsubmit="return false" aria-label="Date, hour, measure and zones">
+    <div class="ctl ctl-date">
+      <label for="date">Delivery date</label>
+      <input type="date" id="date" required>
+    </div>
+    <div class="ctl ctl-hour">
+      <label for="hour">Hour <span class="muted" id="hour-hint">(arrow keys step)</span></label>
+      <div class="hour-row">
+        <button type="button" class="step-btn" id="prev-hour" aria-label="Previous hour">‹</button>
+        <input type="range" id="hour" min="0" max="23" step="1" value="12" aria-describedby="hour-out">
+        <button type="button" class="step-btn" id="next-hour" aria-label="Next hour">›</button>
+        <output id="hour-out" for="hour" aria-live="polite"></output>
+      </div>
+    </div>
+    <div class="ctl ctl-metric">
+      <label for="metric">Measure</label>
+      <select id="metric">
+        <option value="lbmp">Price ($/MWh)</option>
+        <option value="cong">Congestion (NYISO sign)</option>
+        <option value="loss">Losses (NYISO sign)</option>
+      </select>
+    </div>
+    <div class="ctl ctl-zones">
+      <span class="lab" id="zones-lab">Compare</span>
+      <div class="zones-row" role="group" aria-labelledby="zones-lab">
+        <label class="vh" for="zone-p">Primary zone</label>
+        <select id="zone-p"></select>
+        <button type="button" class="swap" id="swap" aria-label="Swap the two zones">vs</button>
+        <label class="vh" for="zone-c">Comparison zone</label>
+        <select id="zone-c"></select>
+      </div>
+    </div>
+    <div class="ctl ctl-reset">
+      <button type="button" class="reset" id="reset">Reset</button>
+    </div>
+    <p class="status" id="ctl-status" aria-live="polite"></p>
+  </form>
+
+  <div class="workspace" id="workspace">
+    <section class="mapcol" aria-label="Map">
+      <div class="mapbox" id="mapbox">
+        <div id="map" role="region" aria-label="Map of New York State"></div>
+        <div class="inset" id="inset-wrap">
+          <p class="inset-title">New York City, Westchester and Long Island</p>
+          <div id="inset" role="region" aria-label="Inset map of zones H to K"></div>
+        </div>
+        <div class="map-tools">
+          <button type="button" id="legend-toggle" aria-expanded="true" aria-controls="legend">Hide legend</button>
+          <button type="button" id="reset-extent">Reset extent</button>
+        </div>
+        <div class="legend" id="legend"></div>
+        <p class="map-fail" id="map-fail" hidden>The map needs WebGL, which this browser didn’t provide. Every control and value on this page still works through the selectors and tables.</p>
+      </div>
+      <p class="map-note" id="map-note"></p>
+    </section>
+
+    <aside class="inspector" id="inspector" aria-label="Details">
+      <div class="sheet-summary" id="sheet-summary">
+        <p class="pair" id="pair-line" aria-live="polite"></p>
+        <button type="button" class="sheet-toggle" id="sheet-toggle" aria-expanded="false" aria-controls="sheet-body">Expand chart, table and sources</button>
+      </div>
+      <div class="sheet-body" id="sheet-body"></div>
+    </aside>
+  </div>
+
+  <section class="below" id="below" aria-live="off"></section>
+</main>
+
+<script src="../assets/maplibre-gl/maplibre-gl.js"></script>
+<script src="power.js"></script>
+</body>
+</html>

@@ -1,0 +1,344 @@
+{
+ "zones": {
+  "points": 11,
+  "lookup": "power-build/zones.csv (reviewed PTID lookup, kept apart from geometry)",
+  "placement_reference": "https://www.nyiso.com/documents/20142/3037451/1-Power-Systems-Fundamentals.pdf",
+  "rule": "One label point per zone, placed by hand inside the zone as NYISO draws it, near its main load center. Approximate market locations, not boundaries; no zone polygon file was used and no boundaries were traced."
+ },
+ "boundaries": {
+  "source": "U.S. Census Bureau, 2025 cartographic boundary files, 1:500,000 (state and county, same vintage)",
+  "files": [
+   {
+    "url": "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_state_500k.zip",
+    "file": "cb_2025_us_state_500k.zip",
+    "retrieved_utc": "2026-12-15T21:24:00Z",
+    "bytes": 3245373,
+    "sha256": "9cbfe171dad1555e11770c981d8f4db9e687a65c86f5bdae684eeb487e2e9b80"
+   },
+   {
+    "url": "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_county_500k.zip",
+    "file": "cb_2025_us_county_500k.zip",
+    "retrieved_utc": "2026-12-15T21:24:00Z",
+    "bytes": 11758981,
+    "sha256": "aa976c00b181939755d0da757f4c7c2dc0103c3b3b4530fb2a91c2bb62fc777c"
+   }
+  ],
+  "filter": "STATEFP = 36",
+  "crs_in": "EPSG:4269 (NAD83)",
+  "crs_out": "EPSG:4326",
+  "counties": 62,
+  "simplification": "shapely coverage_simplify, tolerance 0.004 degrees, counties simplified together; the state outline is their union",
+  "outline_vs_state_polygon": "0.045% symmetric difference",
+  "license_review": "U.S. Census Bureau cartographic boundary files: U.S. government work, public domain."
+ },
+ "plants": {
+  "source": "EIA-860, final 2025 data (released 2026-09-10)",
+  "file": {
+   "url": "https://www.eia.gov/electricity/data/eia860/xls/eia8602025.zip",
+   "file": "eia8602025.zip",
+   "retrieved_utc": "2026-12-15T21:24:00Z",
+   "bytes": 23622347,
+   "sha256": "2b27929d26cc1da9ad6a530da1cac6718cd8496098ee560c4d47cfffd96d08ba"
+  },
+  "year": 2025,
+  "filter": "State = NY and Status = OP (operating), Operable sheet of 3_1_Generator; plants joined from 2___Plant by Plant Code",
+  "generators": 1653,
+  "generator_rows_before_dedup": 1653,
+  "duplicate_generator_keys_removed": 0,
+  "plants": 1081,
+  "nameplate_mw_total": 43046.8,
+  "filtered_generator_mw_total": 43046.8,
+  "mw_by_fuel_group": {
+   "gas": 24062.5,
+   "hydro": 4480.0,
+   "nuclear": 3398.4,
+   "oil": 3191.1,
+   "solar": 3122.7,
+   "wind": 2868.1,
+   "pumped": 1220.0,
+   "bio": 447.8,
+   "storage": 256.2
+  },
+  "fuel_groups": {
+   "gas": "Natural gas",
+   "oil": "Oil",
+   "nuclear": "Nuclear",
+   "hydro": "Hydro",
+   "pumped": "Pumped storage hydro",
+   "wind": "Wind",
+   "solar": "Solar",
+   "storage": "Battery and other storage",
+   "bio": "Biomass and waste",
+   "other": "Other"
+  },
+  "fuel_rule": "Each generator's group comes from Energy Source 1, except pumped-storage hydro and batteries/flywheels, which come from Technology. A plant lists its groups by MW, largest first.",
+  "county_fips_rule": "Set only when the plant's point falls in exactly one county and that county's name matches EIA's County field.",
+  "county_unmatched": [
+   {
+    "plant_id": "2494",
+    "name": "Gowanus Gas Turbines Generating",
+    "eia_county": "Kings",
+    "spatial_county": null
+   },
+   {
+    "plant_id": "2579",
+    "name": "Inghams",
+    "eia_county": "Fulton",
+    "spatial_county": "Herkimer"
+   },
+   {
+    "plant_id": "2599",
+    "name": "Prospect",
+    "eia_county": "Oneida",
+    "spatial_county": "Herkimer"
+   },
+   {
+    "plant_id": "2609",
+    "name": "Sherman Island",
+    "eia_county": "Saratoga",
+    "spatial_county": "Warren"
+   },
+   {
+    "plant_id": "54865",
+    "name": "Phoenix Hydro Project",
+    "eia_county": "Oswego",
+    "spatial_county": "Onondaga"
+   },
+   {
+    "plant_id": "61012",
+    "name": "Mill Seat Renewable Energy Facility",
+    "eia_county": "Genesee",
+    "spatial_county": "Monroe"
+   },
+   {
+    "plant_id": "61030",
+    "name": "Harford Solar Farm",
+    "eia_county": "Tompkins",
+    "spatial_county": "Cortland"
+   },
+   {
+    "plant_id": "61863",
+    "name": "Duanesburg",
+    "eia_county": "Montgomery",
+    "spatial_county": "Schenectady"
+   },
+   {
+    "plant_id": "61958",
+    "name": "Broadalbin-Perth Solar",
+    "eia_county": "Montgomery",
+    "spatial_county": "Fulton"
+   },
+   {
+    "plant_id": "62158",
+    "name": "Sacket Lake Rd #1 Community Solar Farm",
+    "eia_county": "Sullivan",
+    "spatial_county": "Orange"
+   },
+   {
+    "plant_id": "62159",
+    "name": "Sacket Lake Rd #2 Community Solar Farm",
+    "eia_county": "Sullivan",
+    "spatial_county": "Orange"
+   },
+   {
+    "plant_id": "63108",
+    "name": "Strauss CSG",
+    "eia_county": "Seneca",
+    "spatial_county": "Ontario"
+   },
+   {
+    "plant_id": "63224",
+    "name": "NY 26 Carthage CSG",
+    "eia_county": "Jefferson",
+    "spatial_county": "Lewis"
+   },
+   {
+    "plant_id": "63372",
+    "name": "Catlin Solar 1 LLC",
+    "eia_county": "Schuyler",
+    "spatial_county": "Chemung"
+   },
+   {
+    "plant_id": "64556",
+    "name": "Bright Hill Solar LLC(CSG)",
+    "eia_county": "Livingston",
+    "spatial_county": "Steuben"
+   },
+   {
+    "plant_id": "65122",
+    "name": "NY8 - Branscomb Solar",
+    "eia_county": "Rensselaer",
+    "spatial_county": "Washington"
+   },
+   {
+    "plant_id": "65125",
+    "name": "NY8 - Puckett Solar",
+    "eia_county": "Broome",
+    "spatial_county": "Chenango"
+   },
+   {
+    "plant_id": "65561",
+    "name": "South Fork Wind",
+    "eia_county": "Suffolk",
+    "spatial_county": null
+   },
+   {
+    "plant_id": "65839",
+    "name": "NY8 - Darby Solar",
+    "eia_county": "Rensselaer",
+    "spatial_county": "Washington"
+   },
+   {
+    "plant_id": "66209",
+    "name": "Bantam Solar",
+    "eia_county": "Montgomery",
+    "spatial_county": "Fulton"
+   },
+   {
+    "plant_id": "66215",
+    "name": "Cafferty Hill Solar",
+    "eia_county": "Broome",
+    "spatial_county": "Tioga"
+   },
+   {
+    "plant_id": "66218",
+    "name": "Dubois Solar (Hybrid)",
+    "eia_county": "Ulster",
+    "spatial_county": "Orange"
+   },
+   {
+    "plant_id": "67202",
+    "name": "Avon Solar Farm LLC",
+    "eia_county": "Monroe",
+    "spatial_county": "Livingston"
+   },
+   {
+    "plant_id": "68162",
+    "name": "Coventry Solar Site 2",
+    "eia_county": "Broome",
+    "spatial_county": "Chenango"
+   },
+   {
+    "plant_id": "68163",
+    "name": "Coventry Solar Site 3",
+    "eia_county": "Broome",
+    "spatial_county": "Delaware"
+   },
+   {
+    "plant_id": "69618",
+    "name": "Winema Solar Partners",
+    "eia_county": "Madison",
+    "spatial_county": "Oneida"
+   }
+  ],
+  "shoreline_exceptions": [
+   {
+    "plant_id": "2494",
+    "name": "Gowanus Gas Turbines Generating",
+    "lat": 40.6635,
+    "lon": -74.0051,
+    "eia_county": "Kings",
+    "note": "within about 10 km of the state outline (waterfront or simplified shoreline); kept"
+   },
+   {
+    "plant_id": "65561",
+    "name": "South Fork Wind",
+    "lat": 41.09,
+    "lon": -71.13,
+    "eia_county": "Suffolk",
+    "note": "Offshore wind farm in federal waters about 55 km east of Montauk. EIA reports it as a New York (Suffolk County) plant because it delivers to Long Island at East Hampton; kept at EIA's coordinates, outside the state outline."
+   }
+  ],
+  "zone_assignment": "None. A zone label point cannot place a plant in a market zone, and EIA's RTO location field is free text, not a crosswalk. Plants are not totalled by zone.",
+  "license_review": "U.S. Energy Information Administration data: U.S. government work, public domain; EIA asks to be cited as the source."
+ },
+ "projects": {
+  "records": 1,
+  "verified_filings": 1,
+  "license_review": "Links to public filings and reports; short factual summaries only, no documents reproduced."
+ },
+ "prices": {
+  "source": "NYISO P-2A Day-Ahead Market LBMP - Zonal",
+  "index_url": "https://mis.nyiso.com/public/P-2Alist.htm",
+  "index_sha256": "2830a1907e3a88f08d7c15b3c5c2a15aa22730a30bc415a92f357855a7ba8657",
+  "index_retrieved_utc": "2026-12-15T21:43:44Z",
+  "nyiso_marked_days": {
+   "corrected": [],
+   "updated": []
+  },
+  "months": {
+   "2026-07": {
+    "path": "test/sample-2026-07.json",
+    "days": [
+     "2026-07-15"
+    ],
+    "complete_month": false,
+    "rows": 253,
+    "source": {
+     "url": "about:blank",
+     "file": "sample-2026-07.json",
+     "retrieved_utc": "n/a",
+     "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "external_proxy_rows": 0,
+     "quarantined": []
+    }
+   }
+  },
+  "first_day": "2026-07-15",
+  "latest_complete_day": "2026-07-15",
+  "html_sample_check": {
+   "day": "2026-12-15",
+   "url": "https://mis.nyiso.com/public/htm/damlbmp/20261215damlbmp_zone.htm",
+   "values_compared": 264,
+   "hour_labels": "00:00 EST to 23:00 EST",
+   "result": "match",
+   "sha256": "509397a0b0c3596ba18d450749fdf113e92071f11a923fa863aa913611d9a281"
+  },
+  "license_review": "NYISO's legal notice (nyiso.com/legal-notice) grants no license to site content and bars republishing its images; it says nothing specific about market data. This release republishes numeric prices, which are facts, with attribution and links to the source files, and reproduces no NYISO images or maps. Review before any commercial use.",
+  "rule": "Delivery days up to today (New York time) whose files pass every check. The latest complete calendar month comes from NYISO's corrected monthly archive; the current month is refreshed each weekday.",
+  "default_local_hour": "14:00"
+ },
+ "schema": "mapping-power/1",
+ "version": "2026.12.15.2143",
+ "release_id": "sample",
+ "built_utc": "2026-12-15T21:43:44Z",
+ "build_commit": "3bd8aea",
+ "lines": {
+  "published": false,
+  "reason": "Transmission lines are a conditional layer. The distributor, reuse terms, coverage, voltage units and vintage were not confirmed for this release, so no lines are drawn."
+ },
+ "assets": {
+  "prices/2026-11.json": {
+   "bytes": 568379,
+   "sha256": "f8d0a46133ef9767789f346d6176bd90da5d9b50a05d93302daca04cdd9b8cd2"
+  },
+  "prices/2026-12.json": {
+   "bytes": 284106,
+   "sha256": "cee923c110bb22ea5489d9fc1c7fe0b060341d5a70b669cac436b20fe9ad8ca9"
+  },
+  "projects.json": {
+   "bytes": 3062,
+   "sha256": "817d66574379cbe1f3ef1dfb63b4605dbfb515f0a9a867168593a609cc87c32a"
+  },
+  "ny_counties.geojson": {
+   "bytes": 104566,
+   "sha256": "6da282c9c6c3d28561fb9112753941e8da8bc06eb2ceb20e6a8237fd37670d3e",
+   "features": 62
+  },
+  "ny_state.geojson": {
+   "bytes": 28438,
+   "sha256": "2e2faa9f7535f244d33221c09be747dfebecc2cf6316069000ef709e17b467b9",
+   "features": 1
+  },
+  "plants.geojson": {
+   "bytes": 413594,
+   "sha256": "279619f744ff5115afae916afb1e58a0cd4be5e8620889253fdda258bdb4bb7e",
+   "features": 1081
+  },
+  "zones.geojson": {
+   "bytes": 2862,
+   "sha256": "9a8fe1d8049d7b069d5ee95e7213ba7a10fba05a403b59bf4bfe2205855f9349",
+   "features": 11
+  }
+ }
+}

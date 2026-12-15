@@ -279,6 +279,7 @@ def shell(title, desc, body, current, extra_style="", script=""):
 <nav class="subnav" aria-label="Labor sections">
   <a href="/labor/">US labor market</a>
   <a href="{BASE}" {sub_cur}>{NAME}<span class="tag-ml">research project</span></a>
+  <a href="/labor/nyc/">Who Gets to Work in New York?<span class="tag-ml">research project</span></a>
 </nav>
 <nav class="toc chapters" aria-label="Chapters">
 {nav}

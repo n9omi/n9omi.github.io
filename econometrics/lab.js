@@ -226,6 +226,7 @@
         if (mean.some(function (v) { return v === null || !isFinite(v); })) { row.off = "couldn’t forecast"; return row; }
         row.err = act.map(function (v, i) { return v - mean[i]; });
         row.mean = mean; row.nT = nT; row.label = th.label && m.id !== "garch" ? th.label : m.label;
+        if (spreadModel(m.id)) row.range = mean.map(function (v, i) { return stepRange(m.id, th, v, vr[i], pr.mix ? pr.mix[k + i] : null); });
         row.rmse = Math.sqrt(E.mean(row.err.map(function (e) { return e * e; })));
         row.mae = E.mean(row.err.map(Math.abs));
         row.ls = E.logScore(act, { mean: mean, var: vr }, pr.mix ? pr.mix.slice(k) : null, th);
@@ -271,6 +272,13 @@
     if (smp.filled) notes.push(smp.filled + " missing month" + (smp.filled > 1 ? "s" : "") + " filled by interpolation");
     if (needsX(id) && smp.multi.end < smp.end) notes.push("this model's sample ends " + mLabel(mKey(smp.multi.end)) + ", the latest month every driver has");
     $("status").textContent = (notes.length ? "Note: " + notes.join("; ") + ". " : "") + "Fitted in " + Math.round(performance.now() - t0) + " ms.";
+  }
+
+  // one-month-ahead 95% range for the models that forecast spread: GARCH (normal) and the regime model (two-part mixture)
+  var spreadModel = function (id) { return id === "garch" || id === "ms"; };
+  function stepRange(id, th, mean, v, mix) {
+    if (id === "ms") return [E.mixQuantile(mix, th.mu, th.sig2, 0.025), E.mixQuantile(mix, th.mu, th.sig2, 0.975)];
+    var w = E.Z95 * Math.sqrt(v); return [mean - w, mean + w];
   }
 
   // display scale: log models are drawn in levels
@@ -333,21 +341,29 @@
     };
     var b95 = band("lo95", "hi95"), b80 = band("lo80", "hi80");
     b95.color = b80.color = FC; b95.opacity = 0.13; b80.opacity = 0.22;
-    var fm = vfmt(smp);
+    var fm = vfmt(smp), spread = spreadModel(c.id), bands = [b95, b80], inRange = null;
+    if (spread) {
+      // what these models forecast is the width: show the one-month-ahead 95% range they gave each past month
+      inRange = xs.map(function (m, i) { var j = from + i; return c.pr.mean[j] === null ? null : stepRange(c.id, c.th, c.pr.mean[j], c.pr.var[j], c.pr.mix ? c.pr.mix[j] : null); });
+      bands.unshift({ lo: xs.map(function (m, i) { return [m, inRange[i] && inRange[i][0]]; }), hi: xs.map(function (m, i) { return [m, inRange[i] && inRange[i][1]]; }), color: FIT, opacity: 0.16 });
+    }
     var series = [{ name: "Actual", color: INK, points: act, width: 1.6 }];
-    if (c.id !== "rw") series.push({ name: c.id === "garch" || c.id === "ms" ? "Expected (one step)" : "One-step fit", color: FIT, points: fit, width: 1.3 });
+    if (c.id !== "rw") series.push({ name: spread ? "Expected change" : "One-step fit", color: FIT, points: fit, width: 1.3 });
     series.push({ name: "Forecast", color: FC, points: fcs });
     $("legend").innerHTML = '<li><i style="background:' + INK + '"></i>' + (smp.t === "log" ? "Actual (level)" : "Actual") + "</li>" +
-      (c.id !== "rw" ? '<li><i style="background:' + FIT + '"></i>One-month-ahead fit</li>' : "") +
+      (spread ? '<li><i style="background:' + FIT + '"></i>Expected change, a month ahead</li><li><i class="band" style="background:' + FIT + ';opacity:.35"></i>Its 95% range</li>'
+        : c.id !== "rw" ? '<li><i style="background:' + FIT + '"></i>One-month-ahead fit</li>' : "") +
       '<li><i style="background:' + FC + '"></i>Forecast</li><li><i class="band" style="background:' + FC + ';opacity:.35"></i>80% and 95% ranges</li>';
     pressed($("view"), "view", S.view);
     C.line($("main"), {
       kind: "date", height: 300, label: smp.s.name + ", " + (c.th.label || MODEL[c.id].label) + " fit and forecast",
-      series: series, bands: [b95, b80], marker: { x: xs[xs.length - 1], label: "Forecast →" }, endLabels: false,
+      series: series, bands: bands, marker: { x: xs[xs.length - 1], label: "Forecast →" }, endLabels: false,
       zero: isChange(smp.t), fmt: fm, tickFmt: tickFmt(smp),
       tipExtra: function (x) {
-        var k = fcm.indexOf(x); if (k < 0) return "";
-        return '<span style="color:var(--ink-3)">95%: ' + fm(f(c.fc.lo95[k])) + " to " + fm(f(c.fc.hi95[k])) + "</span>";
+        var k = fcm.indexOf(x), r;
+        if (k >= 0) return '<span style="color:var(--ink-3)">95%: ' + fm(f(c.fc.lo95[k])) + " to " + fm(f(c.fc.hi95[k])) + "</span>";
+        if (inRange && (r = inRange[xs.indexOf(x)])) return '<span style="color:var(--ink-3)">Expected 95% range: ' + fm(r[0]) + " to " + fm(r[1]) + "</span>";
+        return "";
       },
     });
     var notes = [];
@@ -355,6 +371,8 @@
       ", " + mLabel(months[0]) + " to " + mLabel(months[n - 1]) + " (" + n + " months).");
     if (smp.t === "log") notes.push("Modeled in logs, drawn in levels: the forecast line is the median.");
     if (c.id === "reg" && h < +S.h) notes.push("The regression forecasts only as far as its lagged drivers are known.");
+    if (c.id === "garch") notes.push("GARCH holds the expected change at its estimated mean, " + chgFmt(c.th.mu, smp.unit, 2) + " a month, so the blue line is flat by design. What it forecasts is the width of the range: the shaded blue band, which widens after big moves.");
+    if (c.id === "ms") notes.push("The expected change blends the two regime averages by the chance of each, so the blue line only dips when the turbulent regime looks likely. The shaded blue band, the range the model expected, widens in those spells.");
     $("main-note").textContent = notes.join(" ");
   }
 
@@ -489,9 +507,12 @@
     var series = [{ name: "Actual", color: INK, points: ms.map(function (m, i) { return [m, f(cmp.actual[i])]; }), width: 1.6 }];
     if (bench && bench.mean) series.push({ name: bench.label, color: RW, dash: "4 3", points: ms.map(function (m, i) { return [m, f(bench.mean[i])]; }) });
     if (row && row.mean && c.id !== cmp.bench) series.push({ name: row.label, color: FC, points: ms.map(function (m, i) { return [m, i < row.mean.length ? f(row.mean[i]) : null]; }) });
+    var oosBands = [];
+    if (row && row.range) oosBands.push({ lo: ms.map(function (m, i) { return [m, i < row.range.length ? row.range[i][0] : null]; }), hi: ms.map(function (m, i) { return [m, i < row.range.length ? row.range[i][1] : null]; }), color: FC, opacity: 0.16 });
     $("oos-title").textContent = "One-month-ahead forecasts in the test window";
-    $("oos-legend").innerHTML = series.map(function (s) { return '<li><i style="background:' + s.color + '"></i>' + esc(s.name) + "</li>"; }).join("");
-    C.line($("oos"), { kind: "date", height: 220, label: "Test-window forecasts", series: series, endLabels: false, zero: isChange(smp.t), fmt: fm, tickFmt: tickFmt(smp) });
+    $("oos-legend").innerHTML = series.map(function (s) { return '<li><i style="background:' + s.color + '"></i>' + esc(s.name) + "</li>"; }).join("") +
+      (oosBands.length ? '<li><i class="band" style="background:' + FC + ';opacity:.35"></i>' + esc(row.label) + " 95% range</li>" : "");
+    C.line($("oos"), { kind: "date", height: 220, label: "Test-window forecasts", series: series, bands: oosBands, endLabels: false, zero: isChange(smp.t), fmt: fm, tickFmt: tickFmt(smp) });
   }
 
   // ------------------------------------------------------------ plain-language reading

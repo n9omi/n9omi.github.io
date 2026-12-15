@@ -831,7 +831,7 @@
 
   return {
     models: models, ols: ols, acf: acf, ljungBox: ljungBox, jarqueBera: jarqueBera, adf: adf, nwLags: nwLags,
-    dieboldMariano: dieboldMariano, logScore: logScore, nelderMead: nelderMead, mean: mean, variance: variance,
+    dieboldMariano: dieboldMariano, logScore: logScore, nelderMead: nelderMead, mean: mean, variance: variance, mixQuantile: mixQuantile,
     normCdf: normCdf, tCdf: tCdf, chi2Pval: chi2Pval, fPval: fPval, Z80: Z80, Z95: Z95,
   };
 });

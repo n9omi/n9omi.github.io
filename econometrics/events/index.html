@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event studies | Naomi Luna-Tinga</title>
+<meta name="description" content="How share prices of chipmakers, critical-mineral producers and arms makers react when governments change the rules: a re-run and extension of Kaja and Foster's event studies of export controls and war, with every choice adjustable.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .subnav a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .prose { max-width: 720px; }
+  .prose p { margin: 0 0 12px; }
+  ol.findings { max-width: 760px; padding-left: 20px; margin: 8px 0 0; }
+  ol.findings li { margin: 0 0 14px; }
+  ol.findings b { font-weight: 700; }
+  .cite { color: var(--ink-2); }
+
+  table.data.sum td.ev { white-space: normal; min-width: 210px; }
+  table.data.sum button.pick { font: inherit; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+  table.data.sum button.pick:hover { text-decoration: underline; }
+  table.data.sum tr.on td { background: #f3f7fd; }
+  table.data .tagp { color: var(--ink-3); font-size: 12px; margin-left: 6px; }
+  table.data .sig { font-weight: 700; color: var(--ink); }
+  table.data .weak { color: #aaa; }
+  #win td:first-child { white-space: nowrap; }
+
+  .lab { margin: 22px 0 0; border-top: 1px solid var(--ink); }
+  .ctl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 18px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .ctl > .lab-k { color: var(--ink-3); font-size: 13px; }
+  .ctl .filters { margin: 0; }
+  .ctl .row { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; font-size: 15px; }
+  .ctl label { color: var(--ink-2); font-size: 14px; }
+  #event { width: 100%; max-width: 560px; }
+  .ctl select { font: inherit; font-size: 14px; padding: 3px 6px; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: var(--ink); max-width: 100%; }
+  .ctl .what { color: var(--ink-3); font-size: 13px; margin: 4px 0 0; max-width: 760px; }
+  .ctl .what a { color: var(--ink-3); text-decoration: underline; }
+  .ctl .note-c { color: #8a5a00; font-size: 13px; margin: 4px 0 0; max-width: 760px; }
+  @media (max-width: 640px) { .ctl { grid-template-columns: 1fr; gap: 4px; } }
+
+  .status { color: var(--ink-3); font-size: 14px; margin: 18px 0 0; min-height: 1.4em; }
+  .headline { font-size: 21px; line-height: 1.4; margin: 6px 0 4px; max-width: 840px; }
+  .subline { color: var(--ink-2); margin: 0 0 14px; max-width: 840px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 0 0 6px; padding: 0; font-size: 13px; color: var(--ink-2); }
+  .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: 4px; margin-right: 6px; }
+  .legend i.band { height: 10px; vertical-align: -1px; border-radius: 2px; }
+  .note { color: var(--ink-3); font-size: 13px; margin: 6px 0 0; max-width: 840px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px 48px; margin-top: 8px; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  ul.movers { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+  ul.movers li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+  ul.movers li span:first-child { color: var(--ink-2); }
+  h3.small { margin: 28px 0 2px; font-size: 16px; }
+  .read { color: var(--ink-2); font-size: 14px; margin: 0 0 6px; max-width: 840px; }
+  svg.chart .hist { fill: #c9c9c9; }
+  svg.chart .hist.out { fill: #9a9a9a; }
+  svg.chart .actual { stroke: var(--series-2); stroke-width: 2; }
+  svg.chart .actual-l { fill: var(--series-2); font-size: 12px; }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Econometrics</h1>
+<nav class="subnav" aria-label="Econometrics sections">
+  <a href="/econometrics/">Model lab</a>
+  <a href="/econometrics/events/" aria-current="page">Event studies</a>
+</nav>
+<p class="lede">When a government changes the rules for a strategic industry, how quickly do share prices move, and who gains? Fatjon Kaja and Kevin Foster, my advisor at City College, answered that for two kinds of shock: U.S. export controls on chips, and wars. This page re-runs their four events on free data, tests their conclusions on seven more, and lets you change every choice they made.</p>
+<p class="asof" id="asof">Loading data…</p>
+
+<h2>What the two papers found</h2>
+<div class="prose">
+  <p><a href="https://ssrn.com/abstract=7760319">Kaja, Brits and Foster (2026)</a> study 892 listed chip firms around the Commerce Department's October 2022 controls on advanced chips and chipmaking tools, and the October 2023 update. The 2022 rule cut firm values in the days after it, concentrated in toolmakers and device makers; makers of test instruments rose. The 2023 update shows no average effect at all, because gains and losses cancel: Chinese and Hong Kong firms were the one group to rise, as if investors came to see them as winners from a market closed to their foreign rivals. Against other trading days, only the first two days of the 2022 reaction stand out.</p>
+  <p><a href="https://doi.org/10.1080/10242694.2025.2582088">Kaja and Foster (2025)</a> follow the 64 listed firms among the world's 100 largest arms producers through Russia's invasion of Ukraine and Hamas's attack on Israel. The invasion, though widely expected, lifted arms stocks by about 9% within a month, and European firms by more than 20%. The surprise attack moved them by nothing that could be told apart from zero. Their reading: war on its own is not good news for arms makers; what moves them is a war that makes governments rethink how much they spend, as Europe did in 2022.</p>
+</div>
+
+<h2>What holds up</h2>
+<p class="lede">Each row is one event, with the settings each paper used: a market model on the home-market index, estimated over a year before the chip events and six months before the wars. Click a row to open it below.</p>
+<div class="tbl-wrap"><table class="data sum" id="sum"><caption class="vh">Summary of all events</caption><thead></thead><tbody></tbody></table></div>
+<p class="note" id="sum-note">Mean CAR is the average cumulative abnormal return across firms. "Ordinary days" is the share of 531 other trading days, from March 2022 to April 2026, on which the same design gives a mean at least as large either way: a placebo test. Under 5% means the event stands out.</p>
+
+<ol class="findings" id="findings">
+  <li><b>The original results replicate on a different sample.</b> With 118 large chip firms instead of 892, the October 2022 rule gives a mean CAR of −1.5% over days −5 to +5, the same as the paper. Toolmakers fall most (−5.8%); test-instrument makers do not fall. As in the paper, of all the windows only the first two days (−2.7%) beat 95% of ordinary days. The 2023 update again nets to zero, with Chinese and Hong Kong firms up 3.9% while U.S. and European firms fall. Ukraine: European arms makers gained 23% in a month (median 18%), U.S. firms 7%. Hamas: a 2.6% rise over the first two days, larger than on 98% of ordinary days, but over the month a gain no bigger than an ordinary month's.</li>
+  <li><b>Policy, not war, moves arms stocks, and the timing shows it.</b> On the day of the invasion, European arms makers rose 3.4% beyond what their markets predicted. On February 28, the first trading day after Chancellor Scholz announced a €100 billion fund for Germany's armed forces, they rose 11.7%. Europe's rearmament in March 2025 brought the only other re-rating of that size here: 9.3% for the industry over a month, larger than 95% of ordinary days, after a run-up that began two weeks earlier. The two Iran wars did not: Israel's strikes in June 2025 moved nothing, and the U.S.–Israeli war that began in February 2026 gave a 2.8% jump over two days that was gone within the month, except for South Korean makers.</li>
+  <li><b>Export controls move value across borders, in both directions.</b> The papers found U.S. controls hurt U.S. and allied suppliers while Chinese firms gained. China's own controls are the mirror image. When Beijing extended its rare-earth controls to foreign-made goods in October 2025, producers outside China jumped (Arafura, U.S. Antimony, Energy Fuels, Perpetua, Iluka): the 20 mineral firms gained 17% over days −5 to +5, more than on any of the 531 ordinary days. Three weeks later the two governments agreed a truce, China suspended the controls, and the gains reversed: over the month after the announcement, Lynas and MP Materials fell about 40% more than their markets.</li>
+  <li><b>Firms that react on the same day are not independent, and the usual test forgets that.</b> The cross-sectional t-test treats each firm as a separate draw, but a shock that hits every firm at once is one draw. Two checks here allow for that: Brown and Warner's dependence adjustment, and the placebo. Several results the t-test calls significant fail both, among them the 2022 chip rule over days −5 to +5 (p = 0.08 by the t-test, 0.49 adjusted) and Hamas over a month (0.015, then 0.12).</li>
+</ol>
+
+<h2 id="lab-h">Run an event study</h2>
+<p class="lede">Pick an event and the firms to test, then change the model, the estimation window or the window the CAR adds up over. Everything below is computed in your browser from daily prices.</p>
+
+<form class="lab" id="lab" onsubmit="return false" aria-labelledby="lab-h">
+  <div class="ctl">
+    <label class="lab-k" for="event">Event</label>
+    <div>
+      <select id="event"></select>
+      <p class="what" id="event-what"></p>
+      <p class="note-c" id="event-note" hidden></p>
+    </div>
+  </div>
+  <div class="ctl">
+    <span class="lab-k" id="k-u">Firms</span>
+    <div>
+      <div class="filters" id="u" role="toolbar" aria-labelledby="k-u"></div>
+      <p class="what" id="u-what"></p>
+    </div>
+  </div>
+  <div class="ctl">
+    <span class="lab-k" id="k-model">Model</span>
+    <div>
+      <div class="filters" id="model" role="toolbar" aria-labelledby="k-model"></div>
+      <p class="what" id="model-what"></p>
+    </div>
+  </div>
+  <div class="ctl">
+    <span class="lab-k">Windows</span>
+    <div class="row">
+      <label>Estimate over <select id="L"><option value="126">6 months (126 days)</option><option value="250">12 months (250 days)</option></select></label>
+      <label>Add up days <select id="w"></select></label>
+    </div>
+  </div>
+  <div class="ctl">
+    <span class="lab-k" id="k-by">Compare</span>
+    <div class="filters" id="by" role="toolbar" aria-labelledby="k-by"></div>
+  </div>
+</form>
+
+<p class="status" id="status" aria-live="polite"></p>
+
+<section id="out" hidden>
+  <p class="headline" id="headline"></p>
+  <p class="subline" id="subline"></p>
+
+  <ul class="legend" id="legend" aria-hidden="true"></ul>
+  <div class="chart-box" id="main"></div>
+  <p class="note" id="main-note"></p>
+
+  <h3 class="small">Every window</h3>
+  <p class="read">Each window tested four ways: the mean with the usual t-test and with Brown and Warner's adjustment for firms moving together; the mean with the top and bottom 10% of firms dropped (Yuen's test); and the median (Wilcoxon's signed-rank test).</p>
+  <div class="tbl-wrap"><table class="data" id="win"><caption class="vh">CARs over each window</caption><thead></thead><tbody></tbody></table></div>
+
+  <div id="groups-box" hidden>
+    <h3 class="small" id="groups-title"></h3>
+    <div class="tbl-wrap"><table class="data" id="groups"><caption class="vh">CARs by group</caption><thead></thead><tbody></tbody></table></div>
+    <p class="note">Groups with fewer than three firms are left out. Each group's p-value comes from its own t-test.</p>
+  </div>
+
+  <div class="two">
+    <div>
+      <h3 class="small">Against ordinary days</h3>
+      <p class="read" id="pl-read"></p>
+      <div class="chart-box" id="hist"></div>
+    </div>
+    <div>
+      <h3 class="small">Firm by firm</h3>
+      <p class="read" id="firm-read"></p>
+      <div class="chart-box" id="firms"></div>
+      <div class="two" style="gap:0 24px;margin-top:6px">
+        <div><p class="read" style="margin:6px 0 0">Largest gains</p><ul class="movers" id="top"></ul></div>
+        <div><p class="read" style="margin:6px 0 0">Largest losses</p><ul class="movers" id="bottom"></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<details class="methods">
+  <summary>Sources and methods</summary>
+  <h3>The papers</h3>
+  <p>Fatjon Kaja, Pelle Brits and Kevin Foster, <a href="https://ssrn.com/abstract=7760319">"Market Efficiency and Geopolitical Policies: An Event Study of the Semiconductor Industry,"</a> SAFE Working Paper No. 504 and LawFin Working Paper No. 68, November 2026.</p>
+  <p>Fatjon Kaja and Kevin Foster, <a href="https://doi.org/10.1080/10242694.2025.2582088">"The Market Dynamics of Military Conflict: Financial Returns and Strategic Considerations in the Global Arms Industry,"</a> <i>Defence and Peace Economics</i>, published online November 2025; 37, no. 4 (2026): 531–554. Working paper on <a href="https://ssrn.com/abstract=4785389">SSRN</a>.</p>
+  <h3>Data</h3>
+  <p>Daily closing prices from Yahoo Finance, January 2021 to June 2026, adjusted for splits and dividends and in local currency. Each firm is measured against the main index of the market where its shares trade (the S&amp;P 500 for U.S. listings, TAIEX for Taiwan, KOSPI or KOSDAQ for Korea, and so on). A day counts for a firm only if both it and its index traded.</p>
+  <ul>
+    <li><b>Arms</b>: the 64 firms in Kaja and Foster's Appendix Table A, the listed firms among SIPRI's 100 largest arms producers. Elbit is measured on Nasdaq rather than Tel Aviv, where Yahoo's calendar is incomplete. Europe is drawn as the paper drew it, by where shares trade, so it includes London and Istanbul.</li>
+    <li><b>Chips</b>: 122 firms in the paper's three industries (semiconductor machinery, NAICS 333242; devices, 334413; test and measurement, 334515), from the same countries. The paper's 892 firms come from CRSP and LSEG; these are the larger, more liquid ones, and the industry assignments are mine, by main line of business. Qorvo, no longer quoted, is left out.</li>
+    <li><b>Critical minerals</b>: 20 producers of rare earths, magnets, gallium, germanium and antimony, in China, the U.S., Canada, Australia and Belgium. This group is new here.</li>
+  </ul>
+  <h3>Model</h3>
+  <p>For each firm, least squares fits r<sub>t</sub> = a + b·m<sub>t</sub>, its daily return on its index's, over an estimation window of 126 or 250 of its own trading days that ends on day −11, where the event window starts. The abnormal return on each day of the event window is the firm's return minus a + b·m<sub>t</sub>; a CAR adds these up. Day 0 is the firm's first trading day on or after the event date, so an event on a Saturday starts on the Monday, and markets that were already closed when news broke react on day +1. "Market-adjusted" sets a = 0 and b = 1. "Raw returns" sets both to 0. A firm is left out if its shares were halted for long stretches: more than 1.75 calendar days per trading day in the estimation window, or more than 60 calendar days across the 31-day event window.</p>
+  <h3>Tests</h3>
+  <ul>
+    <li><b>Mean</b>: a t-test on the firms' CARs, as in both papers.</li>
+    <li><b>Mean, adjusted</b>: Brown and Warner's (1985) crude dependence adjustment. The average abnormal return across firms is taken for each day of the estimation window; its standard deviation, times the square root of the window's length, is the yardstick for the mean CAR. Because that average already moves with whatever the firms share, the test allows for their moving together on the event date.</li>
+    <li><b>Trimmed mean</b>: the mean with the highest and lowest 10% of CARs dropped, tested with Yuen's (1974) method, as in the chip paper.</li>
+    <li><b>Median</b>: Wilcoxon's signed-rank test, normal approximation with corrections for ties and continuity.</li>
+    <li><b>Placebo</b>: the whole design rerun on every trading day from March 2022 to April 2026 that is more than 45 days from any event here, with the same firms, model and windows. The p-value is the share of those days with a mean CAR at least as far from zero; the gray band on the chart holds the middle 95% of their paths.</li>
+  </ul>
+  <h3>Events</h3>
+  <p>Dates are when the news became public. The October 2023 chip rule is dated October 17, as in the paper. The December 2024 event joins the U.S. rule of December 2 and China's ban on gallium, germanium and antimony exports to the U.S. the next day (<a href="https://cset.georgetown.edu/publication/china-rare-earth-export-ban/">MOFCOM Notice 2024 No. 46</a>). Where other news falls inside the window, the event's description says so. China suspended its October 2025 controls for a year after the October 30 meeting in Busan (<a href="https://www.caixinglobal.com/2025-10-31/energy-insider-china-pauses-rare-earth-lithium-battery-export-controls-102378008.html">Caixin</a>).</p>
+  <h3>Where this differs from the papers</h3>
+  <p>The chip paper's sample is seven times larger and leans toward small firms in Taiwan, China and Korea. In Taiwan and Korea a handful of chipmakers make up much of the index, so a market model on the local index absorbs part of an industry-wide shock: on the October 2022 rule, Taiwan's firms show +5% against TAIEX but −0.7% in raw returns. Switch the model to see it. The arms paper cumulates CARs from a month before each event and converts prices to dollars; this page works in local currency and cumulates from day −10.</p>
+  <h3>Checks</h3>
+  <p>The page's calculations (<a href="https://github.com/n9omi/n9omi.github.io/blob/main/econometrics/events/engine.js">engine.js</a>) were checked against an independent Python version using numpy and scipy (<a href="https://github.com/n9omi/n9omi.github.io/blob/main/econometrics/events/reference.py">reference.py</a>) for every event: firm counts, CARs, paths, bands, group results and placebo distributions agree to 1e−14, and p-values to 1e−7.</p>
+  <p>Data: <a href="/econometrics/events/data.json">data.json</a>, built by <a href="https://github.com/n9omi/n9omi.github.io/blob/main/econometrics/events/build.py">build.py</a>. Page: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/econometrics/events/events.js">events.js</a>. A teaching tool, not investment advice.</p>
+</details>
+
+<script src="/assets/charts.js"></script>
+<script src="/econometrics/events/engine.js"></script>
+<script src="/econometrics/events/events.js"></script>
+</body>
+</html>

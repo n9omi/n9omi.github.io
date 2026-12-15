@@ -797,7 +797,7 @@
       <p>The day-ahead price (LBMP) is what the wholesale market cleared for each zone and hour, the day before delivery. NYISO publishes it with two parts: a marginal cost of losses and a marginal cost of congestion. NYISO subtracts congestion, so LBMP = energy + losses − congestion, and a negative congestion value means congestion raised the price. The map keeps NYISO’s signs and never adds the columns back together.</p>
       <p>The difference between two zones is the primary zone’s value minus the comparison zone’s for the same delivery hour. It can reflect losses as well as congestion, so the map doesn’t pin it on any one line. Daily averages use only the hours where both zones have a value, and say how many of the day’s hours that is.</p>
       <p>Times are the start of each delivery hour in Eastern prevailing time. On the day clocks fall back, the repeated 1 a.m. hour appears twice, first as EDT and then as EST, and both are kept. A wholesale price is not a household bill: retail rates add delivery charges, taxes and supply contracts.</p>
-      <p>The grid explainer draws on Kevin Lang’s <a href="/energy/">Transmission 101</a> talk (slides 74–80) for context; mapped features and project status come from the published records above.</p>
+      <p>The grid explainer draws on the presentation by Kevin M. Lang (Energy Law Attorney), slides 74–80, for context (notes in <a href="/energy/">Transmission 101</a>); mapped features and project status come from the published records above.</p>
       <p>Build code: <a href="https://github.com/n9omi/n9omi.github.io/tree/main/maps/power-build">maps/power-build</a>.</p></div>`;
     $('#map-note').textContent = '';
   }

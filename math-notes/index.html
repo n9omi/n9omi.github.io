@@ -1,13 +1,36 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Math Notes · Naomi Luna-Tinga</title>
+<title>Math Notes | Naomi Luna-Tinga</title>
+<link rel="stylesheet" href="/site.css">
 <style>
-body{max-width:800px;margin:clamp(30px,7vw,100px) auto;padding:0 6vw 5em;color:#202421;font:17px/1.65 "Helvetica Neue",Helvetica,Arial,sans-serif}
-a{color:#116357;text-underline-offset:4px}h1{font-size:2.4em;letter-spacing:-.045em;margin:.75em 0 .3em}header p{max-width:39em;margin:0;font:1.25em/1.55 Georgia,serif}
-nav{display:flex;gap:.45em 1.3em;flex-wrap:wrap;margin:2em 0}section{margin:3em 0 1em}h2{letter-spacing:-.03em;margin:0 0 .5em}details{border-top:1px solid #d4dbd7}details:last-child{border-bottom:1px solid #d4dbd7}summary{display:flex;cursor:pointer;gap:1em;align-items:baseline;padding:.9em 0;line-height:1.4;list-style:none}summary::-webkit-details-marker{display:none}small{font:14px monospace;color:#61716b}summary:after{content:"+";margin-left:auto}details[open]>summary:after{content:"−"}summary:hover,details[open]>summary{color:#116357}details[open]>summary{font-weight:bold}article{max-width:690px;margin:0 auto 2.5em;font:1.12em/1.65 Georgia,serif}article a,section+a,body>a{font:15px Arial,sans-serif}article h2,article h3{font:bold 18px/1.4 Arial,sans-serif;margin:2em 0 .5em}
-.equation,table{display:block;max-width:100%;overflow-x:auto;padding:.65em 0;margin:1em 0;text-align:left}.equation{background:#f6f8f6;box-sizing:border-box;padding:1em;text-align:center}td,th{padding:.3em .55em;border-bottom:1px solid #ddd}article p{overflow-wrap:anywhere} @media(max-width:540px){article{font-size:17px}.equation{font-size:16px;padding:.8em .35em}} 
-math[display=block]{width:max-content;margin:auto} article p{overflow-x:auto} </style></head><body id="top">
-<a href="/">← Naomi Luna-Tinga</a><header><h1>Math Notes</h1>
+/* Type, width, colors and links come from /site.css, as on the other section pages. */
+header p { max-width: 680px; margin: 12px 0 0; color: #555; }
+nav[aria-label="Subjects"] { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 28px 0 0; padding-bottom: 8px; border-bottom: 1px solid #e4e4e4; font-size: 15px; }
+nav[aria-label="Subjects"] + p { margin: 10px 0 0; color: #777; font-size: 14px; }
+h2 { margin: 48px 0 8px; }
+details { border-top: 1px solid #e4e4e4; }
+details:last-child { border-bottom: 1px solid #e4e4e4; }
+summary { display: flex; gap: 14px; align-items: baseline; padding: 10px 0; line-height: 1.45; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary small { min-width: 1.6em; color: #777; font-size: 13px; font-variant-numeric: tabular-nums; }
+summary:after { content: "+"; margin-left: auto; color: #777; }
+details[open] > summary:after { content: "\2212"; }
+summary:hover, details[open] > summary { color: #000; }
+details[open] > summary { font-weight: 700; }
+article { max-width: 720px; margin: 0 0 28px; }
+article p { overflow-wrap: anywhere; overflow-x: auto; }
+article h2, article h3 { font-size: 1em; margin: 24px 0 6px; }
+article > a, section + a { color: #777; font-size: 14px; }
+section + a { display: inline-block; margin-top: 16px; }
+.equation { display: block; max-width: 100%; box-sizing: border-box; overflow-x: auto; margin: 14px 0; padding: 14px; background: #f7f7f7; text-align: center; }
+math[display=block] { width: max-content; margin: auto; }
+table { display: block; max-width: 100%; overflow-x: auto; margin: 14px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+td, th { padding: 6px 10px; border-bottom: 1px solid #e4e4e4; }
+thead th { font-weight: 400; color: #777; border-bottom-color: #000; }
+@media (max-width: 540px) { .equation { font-size: 15px; padding: 12px 6px; } }
+</style></head><body id="top">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+<header><h1>Math Notes</h1>
 <p>I've struggled with Math my entire life, I've never been gifted in it. I've worked hard to catch up. As Leonard Susskind has said “What we're really doing is checking the intuition not the mathematics.” These are my notes from my journey.</p></header>
 <nav aria-label="Subjects"><a href="#calculus">Calculus</a><a href="#probability">Probability Theory</a><a href="#statistics">Statistics</a><a href="#linear">Linear Algebra</a><a href="#differential">Differential Equations</a></nav><p>New to probability? Start with <a href="#lesson-1">What does a moment tell us?</a> On small screens, swipe across longer equations.</p><section id="calculus"><h2>Calculus</h2><details id="lesson-18"><summary><small>01</small>The chain rule in one line</summary><article><p>If a clock runs three times as fast, a process measured by that clock also changes three times as fast. The chain rule keeps track of both rates. For <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msup><mi>e</mi><mrow><mn>3</mn><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">y=e^{3t}</annotation></semantics></math> set <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mn>3</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">u=3t</annotation></semantics></math>. The inside changes at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>u</mi><mi>/</mi><mi>d</mi><mi>t</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">du/dt=3</annotation></semantics></math>. The outside changes at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>y</mi><mi>/</mi><mi>d</mi><mi>u</mi><mo>=</mo><msup><mi>e</mi><mi>u</mi></msup></mrow><annotation encoding="application/x-tex">dy/du=e^u</annotation></semantics></math>. <div class="equation" tabindex="0"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>u</mi></mrow></mfrac><mfrac><mrow><mi>d</mi><mi>u</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msup><mi>e</mi><mi>u</mi></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn><msup><mi>e</mi><mrow><mn>3</mn><mi>t</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{dy}{dt}=\frac{dy}{du}\frac{du}{dt}=e^u(3)=3e^{3t}.</annotation></semantics></math></div> With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>−</mi><mn>2</mn><mi>t</mi></mrow><annotation encoding="application/x-tex">u=-2t</annotation></semantics></math> the same steps give <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>2</mn><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn><mi>t</mi></mrow></msup></mrow><annotation encoding="application/x-tex">-2e^{-2t}</annotation></semantics></math>. That’s the sign to watch for when you integrate an exponential.</p>
 <a href="#lesson-18">Link to this note</a></article></details><details id="lesson-0"><summary><small>02</small>Integration by parts</summary><article><p><strong>Problem.</strong> Evaluate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><mi>x</mi><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn><mi>x</mi></mrow></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\int_0^\infty xe^{-2x}\,dx</annotation></semantics></math>. This is the exact skill behind the Gamma recurrence. Start with a finite upper limit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math> and let it grow at the end.</p>

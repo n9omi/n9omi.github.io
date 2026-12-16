@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Naomi Luna-Tinga · twenty thousand leagues</title>
+<meta name="description" content="Naomi Luna-Tinga's site as a voyage after Jules Verne's Twenty Thousand Leagues Under the Seas (1870): a salon of specimen cases in 3D, then a dive past each section to the sea floor.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#02121c">
+<link rel="stylesheet" href="theme.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "/themes/vendor/three/three.webgpu.min.js",
+    "three/webgpu": "/themes/vendor/three/three.webgpu.min.js",
+    "three/tsl": "/themes/vendor/three/three.tsl.min.js",
+    "three/addons/": "/themes/vendor/three/addons/"
+  }
+}
+</script>
+</head>
+<body class="state-title">
+<a class="skip" href="#log">Skip to the list of exhibits</a>
+<div id="stage" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="name" href="/">Naomi Luna-Tinga</a>
+  <div class="right">
+    <nav class="themes" aria-label="Themes">
+      <span title="The Matrix, coming soon">💊</span>
+      <span title="Blade Runner, coming soon">🦄</span>
+      <span title="The X-Files, coming soon">🛸</span>
+      <span title="In the Mood for Love, coming soon">🥀</span>
+      <a href="/themes/la-jetee/" title="La Jetée">📷</a>
+      <a href="/themes/vingt-mille-lieues/" aria-current="page" title="Twenty Thousand Leagues Under the Seas">🦑</a>
+    </nav>
+    <button type="button" class="ctl" id="sound" aria-pressed="false">Sound off</button>
+    <a href="/" class="ctl">Plain site</a>
+  </div>
+</header>
+
+<!-- title card -->
+<section class="card" id="card" aria-labelledby="card-title">
+  <p class="eyebrow">Twenty thousand leagues under the seas</p>
+  <h1 id="card-title">NAOMI LUNA&#8209;TINGA</h1>
+  <p class="motto"><em>Mobilis in mobili</em></p>
+  <p class="foot">After Jules Verne, 1870 · Data analyst and researcher</p>
+  <button type="button" class="begin" id="begin" disabled>Loading the ship…</button>
+  <p class="note" id="engine-note"></p>
+</section>
+
+<!-- salon controls -->
+<div class="hud salon-hud" id="salon-hud" hidden>
+  <p class="hint" id="salon-hint">Drag to look around. Select a case, or use the list.</p>
+  <div class="hud-row">
+    <button type="button" class="btn" id="list-toggle" aria-expanded="false" aria-controls="log">Exhibits</button>
+    <button type="button" class="btn primary" id="panels">Open the panels</button>
+  </div>
+</div>
+
+<!-- an exhibit, opened -->
+<section class="exhibit" id="exhibit" hidden aria-labelledby="ex-title" tabindex="-1">
+  <p class="ex-kicker" id="ex-kicker"></p>
+  <h2 id="ex-title"></h2>
+  <p class="ex-label" id="ex-label"></p>
+  <p class="ex-line" id="ex-line"></p>
+  <div class="ex-media" id="ex-media"></div>
+  <p class="ex-acts"><a class="btn primary" id="ex-go" href="#"></a> <button type="button" class="btn" id="ex-close">Back to the salon</button></p>
+</section>
+
+<!-- the dive -->
+<div class="hud dive-hud" id="dive-hud" tabindex="-1" aria-label="The dive" hidden>
+  <div class="gauge" id="gauge">
+    <p class="depth" aria-live="off"><span id="depth-n">0</span><small> m</small></p>
+    <ol class="stops" id="stops" aria-label="Depths"></ol>
+    <p class="steps"><button type="button" class="btn" id="step-up" aria-label="Rise to the last sounding">↑</button><button type="button" class="btn" id="step-down" aria-label="Descend to the next sounding">↓</button></p>
+  </div>
+  <div class="log-line" id="log-line" aria-live="polite">
+    <p class="ll-depth" id="ll-depth"></p>
+    <p class="ll-text" id="ll-text"></p>
+    <p class="ll-plain" id="ll-plain" hidden></p>
+    <p class="ll-acts"><a class="btn primary" id="ll-go" href="#" hidden></a></p>
+  </div>
+  <p class="hint dive-hint" id="dive-hint">Scroll, or press ↓, to descend</p>
+  <button type="button" class="btn surface" id="surface">Back to the salon</button>
+</div>
+
+<div class="fallback" id="fallback" hidden>
+  <p>This voyage needs WebGPU or WebGL 2, which this browser didn’t provide. Here is the salon’s catalogue instead.</p>
+</div>
+
+<!-- every exhibit as plain links: for keyboards, screen readers, and browsers without 3D -->
+<nav class="log" id="log" aria-label="Exhibits" tabindex="-1">
+  <h2>The salon’s cases</h2>
+  <ol id="log-list"></ol>
+  <button type="button" class="btn" id="log-close">Close</button>
+</nav>
+
+
+<noscript><p class="noscript">This page is a 3D voyage and needs JavaScript. The <a href="/">plain site</a> has everything.</p></noscript>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

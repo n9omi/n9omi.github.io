@@ -75,7 +75,9 @@
   .bar a:hover { color: var(--ink); }
   .bar .right { display: flex; align-items: center; gap: 22px; }
   .themes { display: flex; gap: 8px; letter-spacing: 0; font-size: 17px; }
-  .themes span, .themes a { opacity: .35; filter: grayscale(1); cursor: default; }
+  .themes span, .themes a { opacity: .35; filter: grayscale(1); cursor: default; text-decoration: none; }
+  .themes a:not([aria-current]) { cursor: pointer; }
+  .themes a:not([aria-current]):hover { opacity: .8; filter: none; }
   .themes [aria-current] { opacity: 1; filter: none; }
   .ctl { color: var(--dim); letter-spacing: .14em; }
   .ctl:hover, .ctl[aria-pressed="true"] { color: var(--ink); }
@@ -149,6 +151,7 @@
       <span title="The X-Files, coming soon">🛸</span>
       <span title="In the Mood for Love, coming soon">🥀</span>
       <a href="/themes/la-jetee/" aria-current="page" title="La Jetée">📷</a>
+      <a href="/themes/vingt-mille-lieues/" title="Twenty thousand leagues under the seas">🦑</a>
     </div>
     <button type="button" class="ctl" id="play" aria-pressed="true">Pause</button>
     <button type="button" class="ctl" id="sound" aria-pressed="false">Sound off</button>

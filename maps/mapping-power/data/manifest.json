@@ -260,8 +260,8 @@
  "prices": {
   "source": "NYISO P-2A Day-Ahead Market LBMP - Zonal",
   "index_url": "https://mis.nyiso.com/public/P-2Alist.htm",
-  "index_sha256": "2830a1907e3a88f08d7c15b3c5c2a15aa22730a30bc415a92f357855a7ba8657",
-  "index_retrieved_utc": "2026-12-15T21:43:44Z",
+  "index_sha256": "5253fd6b9e1b915b5c5fc0bd9ccb451c176498c5013cadfeefb569970878574f",
+  "index_retrieved_utc": "2026-12-16T10:19:28Z",
   "nyiso_marked_days": {
    "corrected": [],
    "updated": []
@@ -270,7 +270,7 @@
    "2026-11": {
     "path": "prices/2026-11.json",
     "bytes": 568379,
-    "sha256": "f8d0a46133ef9767789f346d6176bd90da5d9b50a05d93302daca04cdd9b8cd2",
+    "sha256": "0bf600a835cba51e63e4d7d70dc4b3addcfe4bbff3681c1fc3c84c0630f2b307",
     "complete_month": true,
     "days": [
      "2026-11-01",
@@ -310,7 +310,7 @@
     "source": {
      "url": "https://mis.nyiso.com/public/csv/damlbmp/20261101damlbmp_zone_csv.zip",
      "file": "20261101damlbmp_zone_csv.zip",
-     "retrieved_utc": "2026-12-15T21:43:44Z",
+     "retrieved_utc": "2026-12-16T10:19:28Z",
      "bytes": 103399,
      "sha256": "8e5f54101d117bdff72d2e751402d17b99dfacdbf118ed090d3c0fab4a5527fc",
      "external_proxy_rows": 2884,
@@ -321,8 +321,8 @@
    },
    "2026-12": {
     "path": "prices/2026-12.json",
-    "bytes": 284106,
-    "sha256": "cee923c110bb22ea5489d9fc1c7fe0b060341d5a70b669cac436b20fe9ad8ca9",
+    "bytes": 303003,
+    "sha256": "28b832b53aa09850fbe4120b6fcc20746af837bff56aa91cf68fedeec706316d",
     "complete_month": false,
     "days": [
      "2026-12-01",
@@ -339,42 +339,43 @@
      "2026-12-12",
      "2026-12-13",
      "2026-12-14",
-     "2026-12-15"
+     "2026-12-15",
+     "2026-12-16"
     ],
     "first_day": "2026-12-01",
-    "last_day": "2026-12-15",
-    "rows": 3960,
+    "last_day": "2026-12-16",
+    "rows": 4224,
     "source": {
      "url": "https://mis.nyiso.com/public/csv/damlbmp/20261201damlbmp_zone_csv.zip",
      "file": "20261201damlbmp_zone_csv.zip",
-     "retrieved_utc": "2026-12-15T21:43:44Z",
+     "retrieved_utc": "2026-12-16T10:19:29Z",
      "bytes": 54583,
      "sha256": "0d1302c08986feeb6713dbe951b309d1be84cd4c59b33228ba2faf7dbc3f6278",
-     "external_proxy_rows": 1440,
+     "external_proxy_rows": 1536,
      "quarantined": [],
-     "days": 15,
-     "rows": 3960
+     "days": 16,
+     "rows": 4224
     }
    }
   },
   "first_day": "2026-11-01",
-  "latest_complete_day": "2026-12-15",
+  "latest_complete_day": "2026-12-16",
   "html_sample_check": {
-   "day": "2026-12-15",
-   "url": "https://mis.nyiso.com/public/htm/damlbmp/20261215damlbmp_zone.htm",
+   "day": "2026-12-16",
+   "url": "https://mis.nyiso.com/public/htm/damlbmp/20261216damlbmp_zone.htm",
    "values_compared": 264,
    "hour_labels": "00:00 EST to 23:00 EST",
    "result": "match",
-   "sha256": "509397a0b0c3596ba18d450749fdf113e92071f11a923fa863aa913611d9a281"
+   "sha256": "e13a85f92d7675bb19fb977a55930dd52481069fef1aba5b27865124b9eb6e1e"
   },
   "license_review": "NYISO's legal notice (nyiso.com/legal-notice) grants no license to site content and bars republishing its images; it says nothing specific about market data. This release republishes numeric prices, which are facts, with attribution and links to the source files, and reproduces no NYISO images or maps. Review before any commercial use.",
   "rule": "Delivery days up to today (New York time) whose files pass every check. The latest complete calendar month comes from NYISO's corrected monthly archive; the current month is refreshed each weekday."
  },
  "schema": "mapping-power/1",
- "version": "2026.12.15.2143",
- "release_id": "r20261215T2143Z",
- "built_utc": "2026-12-15T21:43:44Z",
- "build_commit": "3bd8aea",
+ "version": "2026.12.16.1019",
+ "release_id": "r20261216T1019Z",
+ "built_utc": "2026-12-16T10:19:30Z",
+ "build_commit": "723575d",
  "lines": {
   "published": false,
   "reason": "Transmission lines are a conditional layer. The distributor, reuse terms, coverage, voltage units and vintage were not confirmed for this release, so no lines are drawn."
@@ -382,11 +383,11 @@
  "assets": {
   "prices/2026-11.json": {
    "bytes": 568379,
-   "sha256": "f8d0a46133ef9767789f346d6176bd90da5d9b50a05d93302daca04cdd9b8cd2"
+   "sha256": "0bf600a835cba51e63e4d7d70dc4b3addcfe4bbff3681c1fc3c84c0630f2b307"
   },
   "prices/2026-12.json": {
-   "bytes": 284106,
-   "sha256": "cee923c110bb22ea5489d9fc1c7fe0b060341d5a70b669cac436b20fe9ad8ca9"
+   "bytes": 303003,
+   "sha256": "28b832b53aa09850fbe4120b6fcc20746af837bff56aa91cf68fedeec706316d"
   },
   "projects.json": {
    "bytes": 3088,

@@ -27,6 +27,8 @@ HERE = pathlib.Path(__file__).parent
 UA = {"User-Agent": "n9omi.github.io labor dashboard (github.com/n9omi/n9omi.github.io)"}
 CENSUS = "https://www2.census.gov/programs-surveys"
 DFA = "https://www.federalreserve.gov/releases/z1/dataviz/download/zips/dfa.zip"
+# Robert Shiller's monthly S&P 500 data, kept current as CSV by the Datasets project (public domain).
+SP500 = "https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data.csv"
 
 
 def get(url):
@@ -132,9 +134,14 @@ def history():
     ngdp = fred("GDP")             # nominal GDP, billions $, SAAR
     equity = fred("NCBEILQ027S")   # nonfinancial corporate business; corporate equities; liability, millions $
     profits = fred("CPATAX")       # corporate profits after tax with IVA and CCAdj, billions $, SAAR
+    sp_m = {}
+    for r in csv.DictReader(io.StringIO(get(SP500).decode())):
+        if r.get("SP500"):
+            sp_m[r["Date"][:7]] = float(r["SP500"])   # monthly average of daily closes
+    sp = quarterly(sp_m)
 
     start = min(wage)              # the wage series begins January 1964
-    keys = [k for k in sorted(wage) if k >= start and k in cpi and k in gdp and k in equity and k in profits]
+    keys = [k for k in sorted(wage) if k >= start and k in cpi and k in gdp and k in equity and k in profits and k in sp]
     base = keys[-1]
     b = cpi[base]
     real = lambda d, k, scale=1.0: d[k] * b / cpi[k] * scale
@@ -149,6 +156,7 @@ def history():
             "gdppc": [[k, round(gdppc[k], 0)] for k in keys],
             "equity": [[k, round(real(equity, k, 1e-6), 3)] for k in keys],
             "profits": [[k, round(real(profits, k), 1)] for k in keys],
+            "sp500": [[k, round(real(sp, k), 0)] for k in keys],
         },
         # Real GDP growth if GDP were deflated with the CPI like the other lines, for the methods note.
         "gdpCpiMultiple": round((ngdp[base] / cpi[base]) / (ngdp[keys[0]] / cpi[keys[0]]), 2),

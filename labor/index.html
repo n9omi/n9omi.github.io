@@ -15,6 +15,8 @@
   .hbars .val { position: absolute; top: -2px; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13px; white-space: nowrap; }
   .hbars .name small { color: var(--ink-3); margin-left: 4px; }
   .tiles .panel .delta { color: var(--ink-3); font-size: 14px; margin: 0 0 8px; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 0 36px; margin: 20px 0 8px; }
+  .ctl .filters { margin: 0; }
   table.data td.sorted { font-weight: 700; }
   table.data tr.us th, table.data tr.us td { background: #f6f6f6; }
   @media (max-width: 640px) { .hbars li { grid-template-columns: 1fr; gap: 2px; } }
@@ -44,17 +46,21 @@
 </div>
 
 <h2>Wages and prices</h2>
-<p class="lede" id="wage-lede">Growth in average hourly pay against inflation, from a year earlier. When the blue line is above the orange one, paychecks are gaining on prices.</p>
+<p class="lede" id="wage-lede">Growth in average hourly pay against inflation, from a year earlier. When the blue line is above the orange one, paychecks are gaining on prices. <a href="#since-1964">Real wages against GDP and the S&amp;P 500 since 1964</a> are below.</p>
 <div class="chart-box" id="wages"></div>
 
-<h2 id="since-1964">Pay, output and corporate wealth since 1964</h2>
-<p class="lede" id="long-lede">Real hourly pay against GDP and the value of US corporations, from the first month the wage data exist.</p>
-<div class="filters" role="toolbar" aria-label="Chart options">
-  <button type="button" data-corp="equity" aria-pressed="true">Corporate stock value</button>
-  <button type="button" data-corp="profits" aria-pressed="false">Corporate profits</button>
-  <span class="sep" aria-hidden="true">|</span>
-  <button type="button" data-log="1" aria-pressed="true">Ratio scale</button>
-  <button type="button" data-log="0" aria-pressed="false">Linear scale</button>
+<h2 id="since-1964">Real wages vs. GDP and the S&amp;P 500 since 1964</h2>
+<p class="lede" id="long-lede">Real hourly pay against GDP, the S&amp;P 500 and other measures of corporate wealth, from the first month the wage data exist.</p>
+<div class="ctl">
+  <div class="filters" role="toolbar" aria-label="Corporate wealth measure">
+    <button type="button" data-corp="sp500" aria-pressed="true">S&amp;P 500</button>
+    <button type="button" data-corp="equity" aria-pressed="false">All corporate stock</button>
+    <button type="button" data-corp="profits" aria-pressed="false">Corporate profits</button>
+  </div>
+  <div class="filters" role="toolbar" aria-label="Scale">
+    <button type="button" data-log="1" aria-pressed="true">Ratio scale</button>
+    <button type="button" data-log="0" aria-pressed="false">Linear scale</button>
+  </div>
 </div>
 <p class="read" id="long-read" style="color:var(--ink-2);font-size:14px;margin:2px 0 8px">Each line is its own 1964 level times a multiple, after inflation.</p>
 <div class="chart-box" id="long"></div>
@@ -88,9 +94,9 @@
   <h3>Jobs, wages and strikes</h3>
   <p>Bureau of Labor Statistics public data API, refreshed each weekday evening through a scheduled job in this site's repository. Current Population Survey: unemployment rates (LNS14000000, LNS14000003, LNS14000006, LNS14000009, LNU04032183), U-6 (LNS13327709), prime-age employment-population ratio (LNS12300060). Current Employment Statistics: nonfarm payrolls (CES0000000001) and average hourly earnings of private employees (CES0500000003). JOLTS: job openings and quits rates. CPI-U all items, not seasonally adjusted (CUUR0000SA0). Union membership and representation (LUU0204899600, LUU0204899700), annual. Major work stoppages beginning in each month (WSU100).</p>
   <p>The Asian unemployment rate is not seasonally adjusted, which is one reason every line in that chart is a three-month average. October 2025 is missing from the household survey because the federal shutdown stopped collection; BLS's 2025 union figures average the other eleven months.</p>
-  <h3>Pay, output and corporate wealth since 1964</h3>
-  <p>Average hourly earnings of production and nonsupervisory employees, total private (FRED AHETPI, from the BLS Current Employment Statistics), begin in January 1964; that start sets the chart's first year. Production and nonsupervisory workers are about four in five private-sector employees and exclude managers, so this series tracks a typical worker more closely than an average that includes executives. Real GDP (GDPC1) and real GDP per person (A939RX0Q048SBEA) are BEA's. Corporate stock value is the market value of US nonfinancial corporations' equity from the Federal Reserve's Financial Accounts (Z.1, NCBEILQ027S). Corporate profits are BEA's after-tax profits with inventory valuation and capital consumption adjustments (CPATAX). Monthly wages and prices are averaged to quarters.</p>
-  <p id="long-method">Wages, corporate stock and profits are deflated with the CPI-U (CPIAUCSL) into dollars of the latest quarter. Real GDP uses BEA's own price index, which has risen more slowly than the CPI. Before 1983 the CPI overstated inflation in housing costs, so the research series CPI-U-RS would show somewhat more real wage growth.</p>
+  <h3>Real wages vs. GDP and the S&amp;P 500 since 1964</h3>
+  <p>Average hourly earnings of production and nonsupervisory employees, total private (FRED AHETPI, from the BLS Current Employment Statistics), begin in January 1964; that start sets the chart's first year. Production and nonsupervisory workers are about four in five private-sector employees and exclude managers, so this series tracks a typical worker more closely than an average that includes executives. Real GDP (GDPC1) and real GDP per person (A939RX0Q048SBEA) are BEA's. The S&amp;P 500 is the monthly average of daily closes from <a href="https://shillerdata.com/">Robert Shiller's data</a>, as kept current in CSV form by the <a href="https://github.com/datasets/s-and-p-500">Datasets project</a>; it is the index price only, and with dividends reinvested the gain would be several times larger. All corporate stock is the market value of US nonfinancial corporations' equity from the Federal Reserve's Financial Accounts (Z.1, NCBEILQ027S). Corporate profits are BEA's after-tax profits with inventory valuation and capital consumption adjustments (CPATAX). Monthly wages and prices are averaged to quarters.</p>
+  <p id="long-method">Wages, the S&amp;P 500, corporate stock and profits are deflated with the CPI-U (CPIAUCSL) into dollars of the latest quarter. Real GDP uses BEA's own price index, which has risen more slowly than the CPI. Before 1983 the CPI overstated inflation in housing costs, so the research series CPI-U-RS would show somewhat more real wage growth.</p>
   <h3>States</h3>
   <p>Census Bureau American Community Survey 2024 5-year estimates: employment status (B23025), median earnings (B20002), median earnings of full-time, year-round workers by sex (B20017), Gini index (B19083) and ratio of income to poverty (C17002). These include 2020 and 2021, so they run higher on unemployment than the monthly survey does today.</p>
   <h3>AI exposure</h3>
@@ -160,7 +166,7 @@
     var real = w.filter(function (x) { return byP[x[0]] !== undefined; }).map(function (x) { return [x[0], Math.round((x[1] - byP[x[0]]) * 10) / 10]; });
     var lastR = real[real.length - 1];
     tile(box, { title: "Real wage growth", value: (lastR[1] > 0 ? "+" : "") + minus(N(lastR[1], 1)) + "%", unit: "from a year earlier",
-      delta: "Hourly pay growth minus inflation", line: { kind: "date", height: 110, zero: true, series: [{ name: "Real wage growth", points: real }],
+      delta: 'Hourly pay growth minus inflation. <a href="#since-1964">Since 1964, vs. GDP and the S&amp;P 500</a>', line: { kind: "date", height: 110, zero: true, series: [{ name: "Real wage growth", points: real }],
         fmt: function (v) { return (v > 0 ? "+" : "") + minus(N(v, 1)) + "%"; }, tickFmt: function (v) { return minus(v) + "%"; }, label: "Real average hourly earnings growth" } });
 
     var o = s.JTS000000000000000JOR, q = s.JTS000000000000000QUR, lo = o[o.length - 1], lq = q[q.length - 1];
@@ -273,9 +279,11 @@
 
   // Pay, output and corporate wealth since the wage series began
   function renderLong(H) {
-    var s = H.series, box = document.getElementById("long"), st = { corp: "equity", log: true };
+    var s = H.series, box = document.getElementById("long"), st = { corp: "sp500", log: true };
     var CORP = {
-      equity: { name: "Corporate stock", what: "the stock-market value of US nonfinancial corporations", verb: "has",
+      sp500: { name: "S&P 500", what: "the S&P 500, not counting dividends,", verb: "has",
+        level: function (v) { return "at " + N(v, 0); } },
+      equity: { name: "All corporate stock", what: "the stock-market value of all US nonfinancial corporations", verb: "has",
         level: function (v) { return "$" + N(v, 1) + " trillion"; } },
       profits: { name: "Corporate profits", what: "after-tax corporate profits", verb: "have",
         level: function (v) { return "$" + N(v / 1000, 2) + " trillion a year"; } }
@@ -284,7 +292,7 @@
     function byDate(p) { var o = {}; p.forEach(function (x) { o[x[0]] = x[1]; }); return o; }
     function qtr(k) { return "Q" + ((+k.slice(5, 7) + 2) / 3) + " " + k.slice(0, 4); }
     function times(a, b) { var r = b / a; return r < 2 ? "risen " + N((r - 1) * 100, 0) + "%" : "grown " + N(r, r < 10 ? 1 : 0) + "-fold"; }
-    var wage = byDate(s.wage), wageNom = byDate(s.wageNominal), corpLev = { equity: byDate(s.equity), profits: byDate(s.profits) };
+    var wage = byDate(s.wage), wageNom = byDate(s.wageNominal), corpLev = { sp500: byDate(s.sp500), equity: byDate(s.equity), profits: byDate(s.profits) };
     var w = s.wage, first = w[0], last = w[w.length - 1], baseQ = qtr(H.base);
 
     // the pre-1979 peak, and the quarter from which pay has stayed above it
@@ -308,7 +316,7 @@
       var c = CORP[st.corp];
       texts();
       Charts.line(box, {
-        kind: "date", height: 340, endRoom: 118, ticks: 5, label: "Real hourly pay, real GDP, GDP per person and " + c.name.toLowerCase() + ", as multiples of their 1964 levels",
+        kind: "date", height: 340, endRoom: 128, ticks: 5, label: "Real hourly pay, real GDP, GDP per person and " + c.name + ", as multiples of their 1964 levels",
         yLog: st.log, yTicks: st.log ? [0.5, 1, 2, 4, 8, 16, 32] : null,
         series: [
           { name: "Hourly pay", color: C1, points: idx(s.wage) },

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Labor | Naomi Luna-Tinga</title>
-<meta name="description" content="US jobs, wages, who is unemployed, unions and strikes, states, and which jobs AI reaches, from BLS and Census data.">
+<meta name="description" content="US jobs, wages since 1964 against GDP and corporate wealth, who is unemployed, unions and strikes, states, and which jobs AI reaches, from BLS, BEA, Federal Reserve and Census data.">
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/assets/dash.css">
 <style>
@@ -26,6 +26,8 @@
 <h1>Labor</h1>
 <nav class="subnav" aria-label="Labor sections">
   <a href="/labor/" aria-current="page">US labor market</a>
+  <a href="/labor/inequity/">Wealth and income inequity</a>
+  <a href="/labor/poverty/">Poverty</a>
   <a href="/labor/ofw/">After Empire, the Visa<span class="tag-ml">research project</span></a>
   <a href="/labor/nyc/">Who Gets to Work in New York?<span class="tag-ml">research project</span></a>
 </nav>
@@ -44,6 +46,19 @@
 <h2>Wages and prices</h2>
 <p class="lede" id="wage-lede">Growth in average hourly pay against inflation, from a year earlier. When the blue line is above the orange one, paychecks are gaining on prices.</p>
 <div class="chart-box" id="wages"></div>
+
+<h2 id="since-1964">Pay, output and corporate wealth since 1964</h2>
+<p class="lede" id="long-lede">Real hourly pay against GDP and the value of US corporations, from the first month the wage data exist.</p>
+<div class="filters" role="toolbar" aria-label="Chart options">
+  <button type="button" data-corp="equity" aria-pressed="true">Corporate stock value</button>
+  <button type="button" data-corp="profits" aria-pressed="false">Corporate profits</button>
+  <span class="sep" aria-hidden="true">|</span>
+  <button type="button" data-log="1" aria-pressed="true">Ratio scale</button>
+  <button type="button" data-log="0" aria-pressed="false">Linear scale</button>
+</div>
+<p class="read" id="long-read" style="color:var(--ink-2);font-size:14px;margin:2px 0 8px">Each line is its own 1964 level times a multiple, after inflation.</p>
+<div class="chart-box" id="long"></div>
+<p class="note" id="long-note"></p>
 
 <h2>Unions and strikes</h2>
 <p class="lede" id="union-lede">Union membership has slipped for decades even as large strikes came back.</p>
@@ -73,11 +88,14 @@
   <h3>Jobs, wages and strikes</h3>
   <p>Bureau of Labor Statistics public data API, refreshed each weekday evening through a scheduled job in this site's repository. Current Population Survey: unemployment rates (LNS14000000, LNS14000003, LNS14000006, LNS14000009, LNU04032183), U-6 (LNS13327709), prime-age employment-population ratio (LNS12300060). Current Employment Statistics: nonfarm payrolls (CES0000000001) and average hourly earnings of private employees (CES0500000003). JOLTS: job openings and quits rates. CPI-U all items, not seasonally adjusted (CUUR0000SA0). Union membership and representation (LUU0204899600, LUU0204899700), annual. Major work stoppages beginning in each month (WSU100).</p>
   <p>The Asian unemployment rate is not seasonally adjusted, which is one reason every line in that chart is a three-month average. October 2025 is missing from the household survey because the federal shutdown stopped collection; BLS's 2025 union figures average the other eleven months.</p>
+  <h3>Pay, output and corporate wealth since 1964</h3>
+  <p>Average hourly earnings of production and nonsupervisory employees, total private (FRED AHETPI, from the BLS Current Employment Statistics), begin in January 1964; that start sets the chart's first year. Production and nonsupervisory workers are about four in five private-sector employees and exclude managers, so this series tracks a typical worker more closely than an average that includes executives. Real GDP (GDPC1) and real GDP per person (A939RX0Q048SBEA) are BEA's. Corporate stock value is the market value of US nonfinancial corporations' equity from the Federal Reserve's Financial Accounts (Z.1, NCBEILQ027S). Corporate profits are BEA's after-tax profits with inventory valuation and capital consumption adjustments (CPATAX). Monthly wages and prices are averaged to quarters.</p>
+  <p id="long-method">Wages, corporate stock and profits are deflated with the CPI-U (CPIAUCSL) into dollars of the latest quarter. Real GDP uses BEA's own price index, which has risen more slowly than the CPI. Before 1983 the CPI overstated inflation in housing costs, so the research series CPI-U-RS would show somewhat more real wage growth.</p>
   <h3>States</h3>
   <p>Census Bureau American Community Survey 2024 5-year estimates: employment status (B23025), median earnings (B20002), median earnings of full-time, year-round workers by sex (B20017), Gini index (B19083) and ratio of income to poverty (C17002). These include 2020 and 2021, so they run higher on unemployment than the monthly survey does today.</p>
   <h3>AI exposure</h3>
   <p>Eloundou, Manning, Mishkin and Rock, "GPTs are GPTs: Labor market impact potential of LLMs" (<i>Science</i>, 2024), occupation scores from <a href="https://github.com/openai/GPTs-are-GPTs">their data</a>. Exposure here is their β measure as rated by GPT-4: the share of an occupation's tasks where a large language model could cut the time needed by at least half, counting tasks that need extra software built on top at half weight. It measures what the technology could touch, not jobs lost. O*NET occupations are averaged to SOC codes and weighted by May 2021 OEWS employment, which the paper's data includes.</p>
-  <p>Data: <a href="/labor/data.json">data.json</a>, <a href="/labor/acs_states.json">acs_states.json</a>, <a href="/labor/ai_exposure.json">ai_exposure.json</a>. Code: <a href="https://github.com/n9omi/n9omi.github.io/tree/main/labor">labor/</a>.</p>
+  <p>Data: <a href="/labor/data.json">data.json</a>, <a href="/labor/history.json">history.json</a>, <a href="/labor/acs_states.json">acs_states.json</a>, <a href="/labor/ai_exposure.json">ai_exposure.json</a>. Code: <a href="https://github.com/n9omi/n9omi.github.io/tree/main/labor">labor/</a>.</p>
 </details>
 
 <script src="/assets/charts.js"></script>
@@ -252,6 +270,77 @@
       label: "Occupations by median wage and AI exposure"
     });
   }
+
+  // Pay, output and corporate wealth since the wage series began
+  function renderLong(H) {
+    var s = H.series, box = document.getElementById("long"), st = { corp: "equity", log: true };
+    var CORP = {
+      equity: { name: "Corporate stock", what: "the stock-market value of US nonfinancial corporations", verb: "has",
+        level: function (v) { return "$" + N(v, 1) + " trillion"; } },
+      profits: { name: "Corporate profits", what: "after-tax corporate profits", verb: "have",
+        level: function (v) { return "$" + N(v / 1000, 2) + " trillion a year"; } }
+    };
+    function idx(p) { var b = p[0][1]; return p.map(function (x) { return [x[0], Math.round(x[1] / b * 1000) / 1000]; }); }
+    function byDate(p) { var o = {}; p.forEach(function (x) { o[x[0]] = x[1]; }); return o; }
+    function qtr(k) { return "Q" + ((+k.slice(5, 7) + 2) / 3) + " " + k.slice(0, 4); }
+    function times(a, b) { var r = b / a; return r < 2 ? "risen " + N((r - 1) * 100, 0) + "%" : "grown " + N(r, r < 10 ? 1 : 0) + "-fold"; }
+    var wage = byDate(s.wage), wageNom = byDate(s.wageNominal), corpLev = { equity: byDate(s.equity), profits: byDate(s.profits) };
+    var w = s.wage, first = w[0], last = w[w.length - 1], baseQ = qtr(H.base);
+
+    // the pre-1979 peak, and the quarter from which pay has stayed above it
+    var early = w.filter(function (p) { return p[0] < "1979"; });
+    var peak = early.reduce(function (a, p) { return p[1] > a[1] ? p : a; });
+    var lastBelow = -1;
+    w.forEach(function (p, i) { if (p[0] > peak[0] && p[1] <= peak[1]) lastBelow = i; });
+    var above = w[lastBelow + 1];
+
+    function texts() {
+      var c = CORP[st.corp], cp = s[st.corp];
+      document.getElementById("long-lede").textContent = "The BLS has collected average hourly pay for production and nonsupervisory workers, about four in five private-sector employees, since " +
+        ["January","February","March","April","May","June","July","August","September","October","November","December"][+H.firstMonth.slice(5, 7) - 1] + " " + H.firstMonth.slice(0, 4) + ", the longest record of hourly pay the BLS has for the whole private sector. After inflation their pay has " + times(first[1], last[1]) +
+        " since then, to $" + N(last[1], 2) + " an hour. Over the same years real GDP has " + times(s.gdp[0][1], s.gdp[s.gdp.length - 1][1]) +
+        ", GDP per person has " + times(s.gdppc[0][1], s.gdppc[s.gdppc.length - 1][1]) + ", and " + c.what + " " + c.verb + " " + times(cp[0][1], cp[cp.length - 1][1]) + ".";
+      document.getElementById("long-note").textContent = "Real hourly pay peaked at $" + N(peak[1], 2) + " in " + qtr(peak[0]) + " (in " + baseQ + " dollars) and has stayed above that level only since " +
+        qtr(above[0]) + ". The jump in 2020 is mostly a change in who was working: low-paid workers lost jobs first, which raised the average.";
+    }
+
+    function draw() {
+      var c = CORP[st.corp];
+      texts();
+      Charts.line(box, {
+        kind: "date", height: 340, endRoom: 118, ticks: 5, label: "Real hourly pay, real GDP, GDP per person and " + c.name.toLowerCase() + ", as multiples of their 1964 levels",
+        yLog: st.log, yTicks: st.log ? [0.5, 1, 2, 4, 8, 16, 32] : null,
+        series: [
+          { name: "Hourly pay", color: C1, points: idx(s.wage) },
+          { name: "GDP", color: C2, points: idx(s.gdp) },
+          { name: "GDP per person", color: C3, points: idx(s.gdppc) },
+          { name: c.name, color: C4, points: idx(s[st.corp]) }
+        ],
+        fmt: function (v) { return N(v, 2) + "×"; }, tickFmt: function (v) { return v === 0 ? "0" : N(v, v < 1 ? 1 : 0) + "×"; },
+        xFmt: function (x) { return x.slice(0, 4); }, tipX: qtr,
+        tipExtra: function (x) {
+          return '<span class="tip-x">Pay $' + N(wage[x], 2) + " an hour in " + baseQ + " dollars ($" + N(wageNom[x], 2) + " then)<br>" +
+            c.name + " " + c.level(corpLev[st.corp][x]) + " in " + baseQ + " dollars</span>";
+        }
+      });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-corp], [data-log]"), function (b) {
+      b.addEventListener("click", function () {
+        if (b.dataset.corp) st.corp = b.dataset.corp; else st.log = b.dataset.log === "1";
+        Array.prototype.forEach.call(document.querySelectorAll("[data-corp]"), function (x) { x.setAttribute("aria-pressed", String(x.dataset.corp === st.corp)); });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-log]"), function (x) { x.setAttribute("aria-pressed", String((x.dataset.log === "1") === st.log)); });
+        draw();
+      });
+    });
+    draw();
+    document.getElementById("long-method").textContent += " Deflated with the CPI like the other lines, GDP would be " + N(H.gdpCpiMultiple, 1) +
+      " times its 1964 size instead of " + N(H.gdpMultiple, 1) + ".";
+  }
+  fetch("/labor/history.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("history.json"); return r.json(); })
+    .then(renderLong).catch(function (e) {
+      document.getElementById("long-lede").textContent = "This chart's data didn’t load. Reload the page, or open history.json under Sources and methods.";
+      console.error(e);
+    });
 
   Promise.all(["/labor/data.json", "/labor/acs_states.json", "/labor/ai_exposure.json"].map(function (u) {
     return fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); });

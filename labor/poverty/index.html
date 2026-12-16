@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poverty | Labor | Naomi Luna-Tinga</title>
+<meta name="description" content="US poverty since 1959, when the official measure begins: by age, by race and ethnicity, what a full-time minimum-wage job pays against the poverty line, and official against supplemental poverty by state.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .tiles .panel .delta { color: var(--ink-3); font-size: 14px; margin: 2px 0 0; }
+  .tiles .panel .big { font-variant-numeric: normal; }
+  table.data td.sorted { font-weight: 700; }
+  table.data tr.us th, table.data tr.us td { background: #f6f6f6; }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a> / <a href="/labor/">Labor</a></p>
+
+<h1>Labor</h1>
+<nav class="subnav" aria-label="Labor sections">
+  <a href="/labor/">US labor market</a>
+  <a href="/labor/inequity/">Wealth and income inequity</a>
+  <a href="/labor/poverty/" aria-current="page">Poverty</a>
+  <a href="/labor/ofw/">After Empire, the Visa<span class="tag-ml">research project</span></a>
+  <a href="/labor/nyc/">Who Gets to Work in New York?<span class="tag-ml">research project</span></a>
+</nav>
+<p class="lede">How many Americans are poor, who they are, and whether a full-time job at the minimum wage lifts a family above the line, back to 1959, the first year the official measure covers.</p>
+<p class="asof" id="asof">Loading…</p>
+
+<div class="grid four tiles" id="tiles"></div>
+
+<h2 id="since-1959">Poverty since 1959</h2>
+<p class="lede" id="rate-lede">Share of people below the official poverty line.</p>
+<div class="chart-box" id="rate"></div>
+
+<h2 id="age">By age</h2>
+<p class="lede" id="age-lede"></p>
+<div class="chart-box" id="age-chart"></div>
+
+<h2 id="race">By race and Hispanic origin</h2>
+<p class="lede" id="race-lede"></p>
+<div class="chart-box" id="race-chart"></div>
+
+<h2 id="minimum-wage">Does a full-time minimum-wage job clear the poverty line?</h2>
+<p class="lede" id="mw-lede"></p>
+<div class="chart-box" id="mw"></div>
+
+<h2 id="states">States: official and supplemental poverty</h2>
+<p class="lede" id="states-lede">The supplemental measure counts taxes, tax credits and noncash benefits such as SNAP and housing aid, subtracts work and medical costs, and sets the line by local housing costs. Click a column to sort.</p>
+<div class="tbl-wrap">
+  <table class="data" id="states-table">
+    <caption class="vh">Official and supplemental poverty rates by state</caption>
+    <thead></thead><tbody></tbody>
+  </table>
+</div>
+
+<details class="methods">
+  <summary>Sources and methods</summary>
+  <h3>Official poverty</h3>
+  <p>Census Bureau, Current Population Survey Annual Social and Economic Supplement, <a href="https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-poverty-people.html">historical poverty tables</a> 2 (by race and Hispanic origin), 3 (by age) and 1 (weighted average poverty thresholds). The official measure compares a family's pre-tax cash income with a threshold set in the 1960s at three times the cost of a minimal food diet, adjusted since only for inflation and family size. Published rates begin with 1959; Census has no figures for 1960 to 1965 for adults by age or for Black Americans, so those lines have a gap.</p>
+  <p>Race categories changed in 2002, when the survey began letting people report more than one race. From 2002 the lines show people who reported one race only (Black alone, Asian alone, White alone and not Hispanic); before 2002 they use the older categories (Black; Asian and Pacific Islander; White, not Hispanic). Hispanic people may be of any race. Where Census lists a year twice because the survey changed (2013 and 2017), the row consistent with later years is used.</p>
+  <h3>Minimum wage</h3>
+  <p>The federal minimum wage (FRED FEDMINNFRWG, from the Department of Labor) averaged over each year and multiplied by 2,080 hours, a full-time, year-round schedule, divided by the weighted average poverty threshold for a family of three. Many states and cities set higher minimums; this is the federal floor. Earnings here are before taxes and tax credits, as in the official measure.</p>
+  <h3>States</h3>
+  <p>Census Bureau, <a href="https://www.census.gov/topics/income-poverty/supplemental-poverty-measure.html">Supplemental Poverty Measure</a>, state official and supplemental rates estimated from American Community Survey microdata. These are a different survey from the national figures above, so the US rates do not match.</p>
+  <p>Data: <a href="/labor/poverty/data.json">data.json</a>. Code: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/labor/long_build.py">labor/long_build.py</a>, refreshed each weekday with the other Labor data.</p>
+</details>
+
+<script src="/assets/charts.js"></script>
+<script>
+(function () {
+  "use strict";
+  var N = Charts.fmtNum, C1 = "var(--series-1)", C2 = "var(--series-2)", C3 = "var(--series-3)", C4 = "var(--series-4)";
+  var pct1 = function (v) { return N(v, 1) + "%"; }, pct0 = function (v) { return N(v, 0) + "%"; };
+  function lastOf(p) { return p[p.length - 1]; }
+  function map(p) { var o = {}; p.forEach(function (x) { o[x[0]] = x[1]; }); return o; }
+  // put a series on the full list of years, with gaps where Census has no figure
+  function onYears(years, p) { var o = map(p); return years.map(function (y) { return [y, o[y] === undefined ? null : o[y]]; }); }
+  function at(p, y) { return map(p)[y]; }
+  var D, years, sortBy = { k: "spm", dir: -1 };
+
+  function tiles() {
+    var r = D.rate, last = lastOf(r), n = lastOf(D.number), u = lastOf(D.age.u18), o = D.age.a65, mw = mwShare(), mwl = lastOf(mw);
+    var items = [
+      { t: "Poverty rate", v: N(last[1], 1) + "%", d: N(n[1] / 1000, 1) + " million people in " + last[0] + ". It was " + N(r[0][1], 1) + "% in " + r[0][0] + "." },
+      { t: "Children under 18", v: N(u[1], 1) + "%", d: "The poorest age group since " + firstChildrenTop() + "." },
+      { t: "Ages 65 and over", v: N(lastOf(o)[1], 1) + "%", d: "Down from " + N(o[0][1], 1) + "% in " + o[0][0] + "." },
+      { t: "Full-time minimum wage", v: N(mwl[1], 0) + "%", d: "Of the poverty line for a family of three, " + mwl[0] + ", at $" + N(D.minWageNow, 2) + " an hour." }
+    ];
+    document.getElementById("tiles").innerHTML = items.map(function (x) {
+      return '<div class="panel"><h3>' + x.t + '</h3><p class="big">' + x.v + '</p><p class="delta">' + x.d + "</p></div>";
+    }).join("");
+  }
+  // the year children's poverty rate passed older Americans' for good
+  function firstChildrenTop() {
+    var u = map(D.age.u18), o = D.age.a65, since = null;
+    o.forEach(function (p) { if (u[p[0]] !== undefined) { if (u[p[0]] > p[1]) { if (since === null) since = p[0]; } else since = null; } });
+    return since;
+  }
+
+  function rate() {
+    var r = D.rate, num = map(D.number), low = r.reduce(function (a, x) { return x[1] < a[1] ? x : a; }), last = lastOf(r);
+    document.getElementById("rate-lede").textContent = "Share of people below the official poverty line. It fell by half from " + N(r[0][1], 1) + "% in " + r[0][0] +
+      " to " + N(at(r, "1973"), 1) + "% in 1973. Since then it has moved between about " + N(low[1], 0) + "% and 15%, rising in recessions. In " + last[0] + " it was " +
+      N(last[1], 1) + "%" + (low[0] === last[0] ? ", the lowest on record." : ", against a low of " + N(low[1], 1) + "% in " + low[0] + ".");
+    Charts.line(document.getElementById("rate"), { kind: "cat", height: 240, zero: true, label: "Official poverty rate, 1959 onward",
+      series: [{ name: "Poverty rate", color: C1, points: r }], fmt: pct1, tickFmt: pct0,
+      tipExtra: function (y) { return N(num[y] / 1000, 1) + " million people"; } });
+  }
+
+  function age() {
+    var a = D.age, u = a.u18, o = a.a65, m = a.a18;
+    document.getElementById("age-lede").textContent = "In " + o[0][0] + ", " + N(o[0][1], 1) + "% of Americans 65 and over were poor, the highest of any age group; in " + lastOf(o)[0] +
+      ", " + N(lastOf(o)[1], 1) + "%, close to working-age adults' " + N(lastOf(m)[1], 1) + "%. Children have had the highest rate since " + firstChildrenTop() + ": " + N(lastOf(u)[1], 1) + "% in " + lastOf(u)[0] + ".";
+    Charts.line(document.getElementById("age-chart"), { kind: "cat", height: 260, endRoom: 100, zero: true, label: "Poverty rate by age, 1959 onward",
+      series: [{ name: "Under 18", color: C1, points: onYears(years, u) }, { name: "18 to 64", color: C2, points: onYears(years, m) }, { name: "65 and over", color: C3, points: onYears(years, o) }],
+      fmt: pct1, tickFmt: pct0 });
+  }
+
+  function race() {
+    var R = D.race, b = R.black, h = R.hispanic, as = R.asian, w = R.whiteNH;
+    document.getElementById("race-lede").textContent = "In " + b[0][0] + ", " + N(b[0][1], 1) + "% of Black Americans were poor. In " + lastOf(b)[0] + " the rate was " + N(lastOf(b)[1], 1) +
+      "% for Black Americans, " + N(lastOf(h)[1], 1) + "% for Hispanic Americans, " + N(lastOf(as)[1], 1) + "% for Asian Americans and " + N(lastOf(w)[1], 1) + "% for non-Hispanic white Americans.";
+    Charts.line(document.getElementById("race-chart"), { kind: "cat", height: 280, endRoom: 128, zero: true, label: "Poverty rate by race and Hispanic origin",
+      marker: { x: "2002", label: "Race categories change" },
+      series: [{ name: "Black", color: C1, points: onYears(years, b) }, { name: "Hispanic", color: C2, points: onYears(years, h) },
+        { name: "Asian", color: C3, points: onYears(years, as) }, { name: "White, not Hispanic", color: C4, points: onYears(years, w) }],
+      fmt: pct1, tickFmt: pct0 });
+  }
+
+  function mwShare() {
+    var t = map(D.threshold3);
+    return D.minWageFT.filter(function (p) { return t[p[0]]; }).map(function (p) { return [p[0], Math.round(p[1] / t[p[0]] * 1000) / 10]; });
+  }
+  function minimum() {
+    var s = mwShare(), pk = s.reduce(function (a, x) { return x[1] > a[1] ? x : a; }), last = lastOf(s), ft = map(D.minWageFT), t = map(D.threshold3);
+    var lastAbove = s.filter(function (p) { return p[1] >= 100; }).pop();
+    document.getElementById("mw-lede").textContent = "A year of full-time work at the federal minimum wage, as a share of the poverty line for a family of three. It peaked at " + N(pk[1], 0) + "% in " + pk[0] +
+      (lastAbove ? " and last cleared the line in " + lastAbove[0] : "") + ". In " + last[0] + " it paid $" + N(ft[last[0]], 0) + " against a line of $" + N(t[last[0]], 0) + ". The federal minimum has been $" +
+      N(D.minWageNow, 2) + " since July 2009.";
+    Charts.line(document.getElementById("mw"), { kind: "cat", height: 240, zero: true, label: "Full-time federal minimum wage earnings as a share of the poverty line for a family of three",
+      ref: { y: 100, label: "Poverty line, family of three", align: "end" },
+      series: [{ name: "Full-time minimum wage", color: C1, points: s }], fmt: pct0, tickFmt: pct0,
+      tipExtra: function (y) { return "$" + N(ft[y], 0) + " a year; line $" + N(t[y], 0); } });
+  }
+
+  var COLS = [
+    { k: "name", label: "State" },
+    { k: "opm", label: "Official", f: pct1 },
+    { k: "spm", label: "Supplemental", f: pct1 },
+    { k: "diff", label: "Difference", f: function (v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + N(Math.abs(v), 1); } }
+  ];
+  function states() {
+    var all = D.states.rows.map(function (r) { return { name: r.name, opm: r.opm, spm: r.spm, diff: Math.round((r.spm - r.opm) * 10) / 10 }; });
+    var us = all.filter(function (r) { return r.name === "United States"; })[0], rows = all.filter(function (r) { return r !== us; });
+    var ny = rows.filter(function (r) { return r.name === "New York"; })[0];
+    var hi = rows.slice().sort(function (a, b) { return b.spm - a.spm; })[0];
+    document.getElementById("states-lede").textContent = "The supplemental measure counts taxes, tax credits and noncash benefits such as SNAP and housing aid, subtracts work and medical costs, and sets the line by local housing costs. In " +
+      D.states.year + " it put " + N(us.spm, 1) + "% of Americans in poverty against " + N(us.opm, 1) + "% on the official measure; " + hi.name + " was highest at " + N(hi.spm, 1) + "%" +
+      (ny ? ", and New York's rate rose from " + N(ny.opm, 1) + "% to " + N(ny.spm, 1) + "%" : "") + ". Click a column to sort.";
+    var t = document.getElementById("states-table");
+    t.tHead.innerHTML = "<tr>" + COLS.map(function (c) {
+      var on = c.k === sortBy.k;
+      return '<th scope="col"' + (on ? ' aria-sort="' + (sortBy.dir > 0 ? "ascending" : "descending") + '"' : "") + '><button type="button" data-k="' + c.k + '">' + c.label + (on ? (sortBy.dir > 0 ? " ↑" : " ↓") : "") + "</button></th>";
+    }).join("") + "</tr>";
+    rows.sort(function (a, b) { var x = a[sortBy.k], y = b[sortBy.k]; return (typeof x === "string" ? x.localeCompare(y) : x - y) * sortBy.dir; });
+    function tr(r, cls) {
+      return '<tr class="' + (cls || "") + '">' + COLS.map(function (c, i) {
+        if (i === 0) return '<th scope="row" style="font-weight:400">' + r.name + "</th>";
+        return '<td class="' + (c.k === sortBy.k ? "sorted" : "") + '">' + c.f(r[c.k]) + "</td>";
+      }).join("") + "</tr>";
+    }
+    t.tBodies[0].innerHTML = tr(us, "us") + rows.map(function (r) { return tr(r); }).join("");
+    Array.prototype.forEach.call(t.tHead.querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () {
+        var k = b.dataset.k;
+        if (sortBy.k === k) sortBy.dir = -sortBy.dir; else { sortBy.k = k; sortBy.dir = k === "name" ? 1 : -1; }
+        states();
+        t.querySelector('[data-k="' + k + '"]').focus();
+      });
+    });
+  }
+
+  fetch("/labor/poverty/data.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("data.json"); return r.json(); }).then(function (d) {
+    D = d; years = D.rate.map(function (p) { return p[0]; });
+    document.getElementById("asof").textContent = "Census data through " + lastOf(D.rate)[0] + ", published in " + (+lastOf(D.rate)[0] + 1) + "; state estimates for " + D.states.year + ".";
+    tiles(); rate(); age(); race(); minimum(); states();
+  }).catch(function (e) {
+    document.getElementById("asof").textContent = "The data didn’t load. Reload the page, or open data.json under Sources and methods.";
+    console.error(e);
+  });
+})();
+</script>
+</body>
+</html>

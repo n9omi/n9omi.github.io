@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wealth and income inequity | Labor | Naomi Luna-Tinga</title>
+<meta name="description" content="Who owns US wealth and who gets the income: wealth shares since 1989, the racial wealth gap, income inequality since 1947, and workers' share of national income against corporate profits.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .tiles .panel .delta { color: var(--ink-3); font-size: 14px; margin: 2px 0 0; }
+  .tiles .panel .big { font-variant-numeric: normal; }
+  .hbars { list-style: none; margin: 12px 0 0; padding: 0; max-width: 760px; }
+  .hbars li { display: grid; grid-template-columns: minmax(130px, 220px) 1fr; gap: 12px; align-items: center; padding: 3px 0; font-size: 14px; }
+  .hbars .track { position: relative; height: 16px; }
+  .hbars .fill { position: absolute; left: 0; top: 2px; bottom: 2px; background: var(--series-1); border-radius: 0 4px 4px 0; }
+  .hbars .val { position: absolute; top: -2px; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13px; white-space: nowrap; }
+  .pairs { list-style: none; margin: 8px 0 0; padding: 0; }
+  .pairs li { display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center; padding: 5px 0; font-size: 14px; }
+  .pairs .rows { display: grid; gap: 2px; }
+  .pairs .track { position: relative; height: 12px; }
+  .pairs .fill { position: absolute; left: 0; top: 1px; bottom: 1px; border-radius: 0 4px 4px 0; }
+  .pairs .fill.hh { background: #b8b8b8; }
+  .pairs .fill.nw { background: var(--series-1); }
+  .pairs .val { position: absolute; top: -3px; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); margin: 4px 0 0; }
+  .legend .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  @media (max-width: 640px) { .hbars li { grid-template-columns: 1fr; gap: 2px; } .pairs li { grid-template-columns: 90px 1fr; } }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a> / <a href="/labor/">Labor</a></p>
+
+<h1>Labor</h1>
+<nav class="subnav" aria-label="Labor sections">
+  <a href="/labor/">US labor market</a>
+  <a href="/labor/inequity/" aria-current="page">Wealth and income inequity</a>
+  <a href="/labor/poverty/">Poverty</a>
+  <a href="/labor/ofw/">After Empire, the Visa<span class="tag-ml">research project</span></a>
+  <a href="/labor/nyc/">Who Gets to Work in New York?<span class="tag-ml">research project</span></a>
+</nav>
+<p class="lede">Who owns the wealth, who gets the income, and how the split between workers and owners has moved, each from the first year the data exist.</p>
+<p class="asof" id="asof">Loading…</p>
+
+<div class="grid four tiles" id="tiles"></div>
+
+<h2 id="wealth">Who owns the wealth</h2>
+<p class="lede" id="wealth-lede">Shares of all household net worth, from the Federal Reserve's Distributional Financial Accounts, which start in mid-1989.</p>
+<div class="chart-box" id="wealth-chart"></div>
+
+<h2 id="race">Wealth by race and ethnicity</h2>
+<p class="lede" id="race-lede"></p>
+<div class="grid two">
+  <div class="panel">
+    <h3>Share of households and share of wealth</h3>
+    <p class="read" id="pairs-read"></p>
+    <p class="legend"><span><span class="key" style="background:#b8b8b8"></span>Share of households</span><span><span class="key" style="background:var(--series-1)"></span>Share of net worth</span></p>
+    <ul class="pairs" id="pairs" aria-label="Share of households and share of net worth by race and ethnicity"></ul>
+  </div>
+  <div class="panel">
+    <h3>Wealth per household, for every $100 white households hold</h3>
+    <p class="read" id="gap-read"></p>
+    <div class="chart-box" id="gap"></div>
+  </div>
+</div>
+
+<h2 id="income">Who gets the income</h2>
+<p class="lede">Census Bureau household and family income before taxes, counting cash benefits such as Social Security but not tax credits or noncash help such as SNAP.</p>
+<div class="grid two">
+  <div class="panel">
+    <h3>Gini index of income</h3>
+    <p class="read" id="gini-read">0 means everyone has the same income; 1 means one household has all of it.</p>
+    <div class="chart-box" id="gini"></div>
+  </div>
+  <div class="panel">
+    <h3>Share of all household income</h3>
+    <p class="read" id="shares-read"></p>
+    <div class="chart-box" id="shares"></div>
+  </div>
+</div>
+<h3 style="margin-top:40px">Real income growth at each point in the distribution</h3>
+<p class="read" id="pct-read" style="color:var(--ink-2);font-size:14px;margin:2px 0 8px"></p>
+<ul class="hbars" id="pct" aria-label="Real household income growth by percentile"></ul>
+
+<h2 id="split">Workers' pay against corporate profits</h2>
+<p class="lede" id="split-lede">Each as a share of gross domestic income, the total income earned in producing GDP, since 1947.</p>
+<div class="chart-box" id="split-chart"></div>
+
+<details class="methods">
+  <summary>Sources and methods</summary>
+  <h3>Wealth</h3>
+  <p>Federal Reserve Board, <a href="https://www.federalreserve.gov/releases/z1/dataviz/dfa/">Distributional Financial Accounts</a>. They spread the Financial Accounts' quarterly total of household net worth across groups of households using the triennial Survey of Consumer Finances, starting in the third quarter of 1989. Net worth is assets, including homes, pensions, stocks and businesses, minus debts. Groups are by wealth percentile: the top 1% combines the DFA's top 0.1% and next 0.9%. Race and ethnicity follow the Survey of Consumer Finances: White and Black households are non-Hispanic, and Other covers everyone else, including Asian American households. Wealth per household divides each group's net worth by its household count, so it is an average, pulled up by the richest households in each group; medians from the survey are lower and the gaps between them larger.</p>
+  <h3>Income</h3>
+  <p>Census Bureau, Current Population Survey Annual Social and Economic Supplement, <a href="https://www.census.gov/data/tables/time-series/demo/income-poverty/historical-income-households.html">historical income tables</a>: H-1 (income at the 20th, 40th, 60th, 80th and 95th percentiles, in constant dollars adjusted with the C-CPI-U from 2000 and the R-CPI-U-RS before), H-2 (shares of aggregate income) and H-4 (household Gini index, from 1967). The family Gini index, which begins in 1947, is Census table F-4 by way of FRED (GINIALLRF). Where Census lists a year twice because the survey changed (2013 and 2017), the row consistent with later years is used. In 1993 the survey began recording much higher top incomes, which accounts for part of that year's jump in inequality.</p>
+  <h3>Workers' pay and profits</h3>
+  <p>Bureau of Economic Analysis national accounts by way of FRED: compensation of employees, which includes benefits and employer payroll taxes (COE), and corporate profits after tax with inventory valuation and capital consumption adjustments (CPATAX), each divided by gross domestic income (GDI). Self-employment income, rent, interest, corporate income taxes, production taxes and depreciation make up the rest.</p>
+  <p>Data: <a href="/labor/inequity/data.json">data.json</a>. Code: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/labor/long_build.py">labor/long_build.py</a>, refreshed each weekday with the other Labor data.</p>
+</details>
+
+<script src="/assets/charts.js"></script>
+<script>
+(function () {
+  "use strict";
+  var N = Charts.fmtNum, C1 = "var(--series-1)", C2 = "var(--series-2)", C3 = "var(--series-3)", C4 = "var(--series-4)";
+  var pct1 = function (v) { return N(v, 1) + "%"; }, pct0 = function (v) { return N(v, 0) + "%"; };
+  function qtr(k) { return "Q" + ((+k.slice(5, 7) + 2) / 3) + " " + k.slice(0, 4); }
+  function lastOf(p) { return p[p.length - 1]; }
+  function peakOf(p) { return p.reduce(function (a, x) { return x[1] > a[1] ? x : a; }); }
+  function sum(a, b) { var o = {}; b.forEach(function (x) { o[x[0]] = x[1]; }); return a.map(function (x) { return [x[0], Math.round((x[1] + o[x[0]]) * 10) / 10]; }); }
+
+  function tiles(D) {
+    var w = D.wealth.shares, top = lastOf(w.top1), bot = lastOf(w.bottom50), inc = D.incomeShares, lab = D.nationalIncome.labor;
+    var t5 = lastOf(inc.q5), labPk = peakOf(lab), labNow = lastOf(lab);
+    var items = [
+      { t: "Top 1%’s share of wealth", v: N(top[1], 1) + "%", d: "Up from " + N(w.top1[0][1], 1) + "% in " + w.top1[0][0].slice(0, 4) + ". " + qtr(top[0]) + "." },
+      { t: "Bottom half’s share of wealth", v: N(bot[1], 1) + "%", d: "Down from " + N(w.bottom50[0][1], 1) + "% in " + w.bottom50[0][0].slice(0, 4) + ". " + qtr(bot[0]) + "." },
+      { t: "Top fifth’s share of income", v: N(t5[1], 1) + "%", d: "Of all household income in " + t5[0] + ", up from " + N(inc.q5[0][1], 1) + "% in " + inc.q5[0][0] + "." },
+      { t: "Workers’ share of income", v: N(labNow[1], 1) + "%", d: "Pay and benefits as a share of national income, " + qtr(labNow[0]) + ". The peak was " + N(labPk[1], 1) + "% in " + labPk[0].slice(0, 4) + "." }
+    ];
+    document.getElementById("tiles").innerHTML = items.map(function (o) {
+      return '<div class="panel"><h3>' + o.t + '</h3><p class="big">' + o.v + '</p><p class="delta">' + o.d + "</p></div>";
+    }).join("");
+  }
+
+  function wealth(D) {
+    var w = D.wealth.shares, tr = D.wealth.trillions;
+    var ratio = (tr.top1 / tr.bottom50);
+    document.getElementById("wealth-lede").textContent = "Shares of all household net worth, from the Federal Reserve's Distributional Financial Accounts, which start in mid-" + w.top1[0][0].slice(0, 4) +
+      ". In " + qtr(D.wealth.last) + " the top 1% of households held $" + N(tr.top1, 1) + " trillion, " + N(ratio, 0) + " times the $" + N(tr.bottom50, 1) + " trillion held by the bottom half.";
+    Charts.line(document.getElementById("wealth-chart"), { kind: "date", height: 280, endRoom: 120, label: "Share of household net worth by wealth group",
+      series: [
+        { name: "Top 1%", color: C1, points: w.top1 },
+        { name: "Next 9%", color: C2, points: w.next9 },
+        { name: "Next 40%", color: C3, points: w.next40 },
+        { name: "Bottom 50%", color: C4, points: w.bottom50 }
+      ], zero: true, fmt: pct1, tickFmt: pct0, xFmt: function (x) { return x.slice(0, 4); }, tipX: qtr });
+  }
+
+  var RACE = [["White", "White"], ["Black", "Black"], ["Hispanic", "Hispanic"], ["Other", "Other races"]];
+  function race(D) {
+    var L = D.race.latest, max = 0;
+    RACE.forEach(function (r) { max = Math.max(max, L[r[0]].wealth, L[r[0]].households); });
+    document.getElementById("pairs").innerHTML = RACE.map(function (r) {
+      var o = L[r[0]], hw = o.households / max * 78, nw = o.wealth / max * 78;
+      return "<li><span>" + r[1] + '</span><span class="rows">' +
+        '<span class="track"><span class="fill hh" style="width:' + hw + '%"></span><span class="val" style="left:calc(' + hw + '% + 6px)">' + N(o.households, 1) + "% of households</span></span>" +
+        '<span class="track"><span class="fill nw" style="width:' + nw + '%"></span><span class="val" style="left:calc(' + nw + '% + 6px)">' + N(o.wealth, 1) + "% of wealth</span></span></span></li>";
+    }).join("");
+    document.getElementById("pairs-read").textContent = qtr(D.race.last) + ".";
+    var per = D.race.perHH, wmap = {};
+    per.White.forEach(function (p) { wmap[p[0]] = p[1]; });
+    function rel(p) { return p.map(function (x) { return [x[0], Math.round(x[1] / wmap[x[0]] * 1000) / 10]; }); }
+    var b = rel(per.Black), h = rel(per.Hispanic), lb = lastOf(b), lh = lastOf(h);
+    document.getElementById("race-lede").textContent = "White households are " + N(L.White.households, 0) + "% of households and hold " + N(L.White.wealth, 0) + "% of household wealth. Black households hold $" +
+      N(lb[1], 0) + " for every $100 a white household holds, on average, and Hispanic households $" + N(lh[1], 0) + ".";
+    document.getElementById("gap-read").textContent = "Average net worth per household. " + b[0][0].slice(0, 4) + ": Black $" + N(b[0][1], 0) + ", Hispanic $" + N(h[0][1], 0) + ".";
+    Charts.line(document.getElementById("gap"), { kind: "date", height: 220, label: "Average wealth per Black and Hispanic household for every $100 per white household",
+      series: [{ name: "Black", color: C1, points: b }, { name: "Hispanic", color: C2, points: h }], zero: true,
+      fmt: function (v) { return "$" + N(v, 0); }, tickFmt: function (v) { return "$" + v; }, xFmt: function (x) { return x.slice(0, 4); }, tipX: qtr });
+  }
+
+  function income(D) {
+    var g = D.gini, f = g.families, hh = g.households, years = f.map(function (p) { return p[0]; }), hmap = {};
+    hh.forEach(function (p) { hmap[p[0]] = p[1]; });
+    var hpts = years.map(function (y) { return [y, hmap[y] === undefined ? null : hmap[y]]; });
+    hh.forEach(function (p) { if (years.indexOf(p[0]) < 0) hpts.push(p); });
+    var lf = lastOf(f), lh = lastOf(hh), minF = f.reduce(function (a, x) { return x[1] < a[1] ? x : a; });
+    document.getElementById("gini-read").textContent = "0 means every household has the same income; 1 means one has all of it. Family income was most equal in " + minF[0] + " (" + N(minF[1], 3) + "); in " + lf[0] + " it was " + N(lf[1], 3) + ".";
+    Charts.line(document.getElementById("gini"), { kind: "cat", height: 220, endRoom: 92, label: "Gini index of family and household income",
+      series: [{ name: "Families", color: C1, points: f }, { name: "Households", color: C2, points: hpts }],
+      fmt: function (v) { return N(v, 3); }, tickFmt: function (v) { return N(v, 2); } });
+
+    var s = D.incomeShares, bot = sum(s.q1, s.q2), top = s.q5;
+    document.getElementById("shares-read").textContent = "The top fifth of households took " + N(lastOf(top)[1], 1) + "% in " + lastOf(top)[0] + ", against " + N(top[0][1], 1) + "% in " + top[0][0] +
+      ". The bottom two-fifths' share fell from " + N(bot[0][1], 1) + "% to " + N(lastOf(bot)[1], 1) + "%.";
+    Charts.line(document.getElementById("shares"), { kind: "cat", height: 220, endRoom: 108, zero: true, label: "Share of aggregate household income, top fifth and bottom two-fifths",
+      series: [{ name: "Top fifth", color: C1, points: top }, { name: "Bottom 40%", color: C2, points: bot }], fmt: pct1, tickFmt: pct0 });
+
+    var P = D.percentiles, rows = [["p95", "95th percentile"], ["p80", "80th"], ["p60", "60th"], ["p40", "40th"], ["p20", "20th"]].map(function (r) {
+      var p = P[r[0]], a = p[0], z = lastOf(p);
+      return { name: r[1], from: a, to: z, g: (z[1] / a[1] - 1) * 100 };
+    });
+    var maxG = Math.max.apply(null, rows.map(function (r) { return r.g; }));
+    document.getElementById("pct-read").textContent = "Household income at each percentile, " + rows[0].from[0] + " to " + rows[0].to[0] + ", in " + P.dollarYear +
+      " dollars. A household at the 95th percentile has $" + N(rows[0].to[1], 0) + "; one at the 20th has $" + N(rows[4].to[1], 0) + ".";
+    document.getElementById("pct").innerHTML = rows.map(function (r) {
+      var w = r.g / maxG * 70;
+      return '<li><span class="name">' + r.name + '</span><span class="track"><span class="fill" style="width:' + w + '%"></span><span class="val" style="left:calc(' + w + '% + 6px)">+' +
+        N(r.g, 0) + "%, $" + N(r.from[1] / 1000, 0) + "k to $" + N(r.to[1] / 1000, 0) + "k</span></span></li>";
+    }).join("");
+  }
+
+  function split(D) {
+    var n = D.nationalIncome, lab = n.labor, pr = n.profits, lp = peakOf(lab), pp = peakOf(pr), ll = lastOf(lab), lpr = lastOf(pr);
+    var record = pp[0] === lpr[0] ? ", the highest since the data begin in " + pr[0][0].slice(0, 4) : " (the peak was " + N(pp[1], 1) + "% in " + qtr(pp[0]) + ")";
+    document.getElementById("split-lede").textContent = "Each as a share of gross domestic income, the total income earned producing GDP, since " + lab[0][0].slice(0, 4) +
+      ". Workers' pay and benefits peaked at " + N(lp[1], 1) + "% in " + qtr(lp[0]) + " and were " + N(ll[1], 1) + "% in " + qtr(ll[0]) +
+      ". Corporate profits after tax were " + N(lpr[1], 1) + "%" + record + ".";
+    Charts.line(document.getElementById("split-chart"), { kind: "date", height: 280, endRoom: 128, zero: true, label: "Compensation of employees and corporate profits after tax, share of gross domestic income",
+      series: [{ name: "Workers’ pay", color: C1, points: lab }, { name: "Corporate profits", color: C4, points: pr }],
+      fmt: pct1, tickFmt: pct0, xFmt: function (x) { return x.slice(0, 4); }, tipX: qtr });
+  }
+
+  fetch("/labor/inequity/data.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("data.json"); return r.json(); }).then(function (D) {
+    document.getElementById("asof").textContent = "Wealth through " + qtr(D.wealth.last) + "; income through " + lastOf(D.incomeShares.q5)[0] + "; national income through " + qtr(lastOf(D.nationalIncome.labor)[0]) + ".";
+    tiles(D); wealth(D); race(D); income(D); split(D);
+  }).catch(function (e) {
+    document.getElementById("asof").textContent = "The data didn’t load. Reload the page, or open data.json under Sources and methods.";
+    console.error(e);
+  });
+})();
+</script>
+</body>
+</html>

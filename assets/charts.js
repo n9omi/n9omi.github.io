@@ -41,21 +41,28 @@
      height, zero (include 0), label (accessible name), xFmt.
      Optional: bands [{lo: [[x, y]], hi: [[x, y]], color, opacity}] shaded behind the lines,
      marker {x, label} a dashed vertical line, tipExtra(x) more HTML for the tooltip,
-     yDomain [lo, hi] to pin the scale. */
+     yDomain [lo, hi] to pin the scale, yLog (ratio scale, positive values only)
+     with yTicks [values] for its gridlines, ref {y, label} a solid horizontal
+     reference line, endRoom (px) for longer end labels. */
   function line(container, opts) {
     function draw() {
       container.textContent = "";
       var W = Math.max(240, container.clientWidth), H = opts.height || 170;
       var multi = opts.series.length > 1 && opts.endLabels !== false;
-      var m = { t: 10, r: multi ? 92 : 14, b: 24, l: 46 };
+      var m = { t: 10, r: multi ? (opts.endRoom || 92) : 14, b: 24, l: 46 };
       var all = [];
       opts.series.forEach(function (s) { s.points.forEach(function (p) { if (p[1] !== null) all.push(p[1]); }); });
       (opts.bands || []).forEach(function (b) { b.lo.concat(b.hi).forEach(function (p) { if (p[1] !== null && isFinite(p[1])) all.push(p[1]); }); });
       var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
       if (opts.yDomain) { lo = opts.yDomain[0]; hi = opts.yDomain[1]; }
       if (opts.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
-      var ticks = niceTicks(lo, hi, opts.ticks || 4);
-      lo = ticks[0]; hi = ticks[ticks.length - 1];
+      if (opts.ref) { lo = Math.min(lo, opts.ref.y); hi = Math.max(hi, opts.ref.y); }
+      var ticks = opts.yTicks ? opts.yTicks.filter(function (t, i, a) {
+        // keep the ticks that bracket the data, plus everything between
+        return (a[i + 1] === undefined || a[i + 1] > lo) && (a[i - 1] === undefined || a[i - 1] < hi);
+      }) : niceTicks(lo, hi, opts.ticks || 4);
+      lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+      var ly = opts.yLog ? Math.log : function (v) { return v; };
 
       // x positions: dates on a time scale, categories evenly spaced
       var xs = opts.series[0].points.map(function (p) { return p[0]; });
@@ -65,7 +72,7 @@
         s.points.forEach(function (p) { var v = xval(p[0]); if (v < x0) x0 = v; if (v > x1) x1 = v; });
       });
       var X = function (x) { return m.l + (x1 === x0 ? 0 : (xval(x) - x0) / (x1 - x0)) * (W - m.l - m.r); };
-      var Y = function (y) { return m.t + (1 - (y - lo) / (hi - lo)) * (H - m.t - m.b); };
+      var Y = function (y) { return m.t + (1 - (ly(y) - ly(lo)) / (ly(hi) - ly(lo))) * (H - m.t - m.b); };
 
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img",
         "aria-label": opts.label || "", class: "chart" }, container);
@@ -76,6 +83,13 @@
         var lab = el("text", { x: m.l - 6, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, svg);
         lab.textContent = (opts.tickFmt || fmt)(t);
       });
+      if (opts.ref) {
+        el("line", { x1: m.l, x2: W - m.r, y1: Y(opts.ref.y), y2: Y(opts.ref.y), class: "zero" }, svg);
+        if (opts.ref.label) {
+          var right = opts.ref.align === "end";
+          el("text", { x: right ? W - m.r - 4 : m.l + 4, y: Y(opts.ref.y) - 5, "text-anchor": right ? "end" : "start", class: "tick" }, svg).textContent = opts.ref.label;
+        }
+      }
       // x labels: first, middle, last
       var xl = opts.kind === "cat" ? xs : [xs[0], xs[Math.floor((xs.length - 1) / 2)], xs[xs.length - 1]];
       if (opts.kind === "cat") {
@@ -114,6 +128,12 @@
           pen = true;
         });
         var ln = el("path", { d: d, class: "line", stroke: s.color || "var(--series-1)" }, svg);
+        // a value with a gap on both sides draws no line, so mark it with a dot
+        s.points.forEach(function (p, i) {
+          var prev = s.points[i - 1], next = s.points[i + 1];
+          if (p[1] !== null && !opts.dots && (!prev || prev[1] === null) && (!next || next[1] === null) && s.points.length > 1)
+            el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 3, fill: s.color || "var(--series-1)" }, svg);
+        });
         if (s.dash) ln.setAttribute("stroke-dasharray", s.dash);
         if (s.width) ln.setAttribute("stroke-width", s.width);
         if (opts.dots) s.points.forEach(function (p) {

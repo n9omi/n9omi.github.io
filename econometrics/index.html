@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Econometrics | Naomi Luna-Tinga</title>
-<meta name="description" content="A model lab: pick an open data series from the EIA, IMF, BLS, Federal Reserve or the Geopolitical Risk Index, then fit random walk, AR, ARIMA, exponential smoothing, regression, VAR, GARCH and Markov-switching models and compare their forecasts.">
+<meta name="description" content="A model lab: pick an open data series from the EIA, IMF, BLS, Federal Reserve or the Geopolitical Risk Index, then fit random walk, AR, ARIMA, exponential smoothing, regression, VAR, GARCH, Markov-switching and difference-in-differences models.">
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/assets/dash.css">
 <style>
@@ -16,16 +16,21 @@
   h2.title { margin-top: 0; }
 
   .lab { margin: 22px 0 0; border-top: 1px solid var(--ink); }
-  .ctl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 18px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .ctl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 18px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--rule); }
   .ctl > .lab-k { color: var(--ink-3); font-size: 13px; }
   .ctl .filters { margin: 0; }
   .ctl .row { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; font-size: 15px; }
   .ctl label { color: var(--ink-2); font-size: 14px; }
-  .ctl select { font: inherit; font-size: 14px; padding: 3px 6px; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: var(--ink); max-width: 100%; }
+  .ctl select, .ctl input[type="month"] { font: inherit; font-size: 14px; padding: 3px 6px; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: var(--ink); max-width: 100%; }
   .ctl input[type="checkbox"] { margin: 0 4px 0 0; vertical-align: -1px; }
   .ctl .what { color: var(--ink-3); font-size: 13px; margin: 2px 0 0; max-width: 720px; }
   .filters button[disabled] { color: #bbb; cursor: not-allowed; }
-  @media (max-width: 640px) { .ctl { grid-template-columns: 1fr; gap: 4px; } }
+  [hidden] { display: none !important; }
+  #opts > label { display: inline-flex; gap: 5px; align-items: baseline; max-width: 100%; min-width: 0; }
+  #opts select { min-width: 0; max-width: 100%; }
+  .ctl label.ex { display: flex; gap: 6px; align-items: baseline; flex: 1 1 100%; min-width: 0; }
+  .ctl label.ex select { flex: 1; min-width: 0; }
+  @media (max-width: 640px) { .ctl { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
 
   .status { color: var(--ink-3); font-size: 14px; margin: 18px 0 0; min-height: 1.4em; }
   .headline { font-size: 21px; line-height: 1.4; margin: 6px 0 4px; max-width: 820px; }
@@ -38,7 +43,7 @@
   .note { color: var(--ink-3); font-size: 13px; margin: 6px 0 0; max-width: 820px; }
 
   .two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 36px 48px; margin-top: 8px; }
-  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
   table.data.est td, table.data.est th { white-space: nowrap; }
   table.data.est th:first-child { white-space: normal; }
   dl.stats { display: grid; grid-template-columns: 1fr auto; gap: 0; margin: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -74,7 +79,7 @@
   <a href="/econometrics/events/">Event studies</a>
   <a href="/econometrics/markets/">Market forecasts</a>
 </nav>
-<p class="lede">Pick a series from an open data source, choose how to transform it, and fit the models applied economists use most. Every choice changes the output below: the fit, the forecast, the diagnostics, and how each model would have done on the most recent months it never saw.</p>
+<p class="lede">Pick a series from an open data source, choose how to transform it, and fit the models applied economists use most. Every choice changes the output below: the fit, the forecast, the diagnostics, and how each model would have done on the most recent months it never saw. Difference-in-differences asks a different question: not what comes next, but what an event did.</p>
 <p class="asof" id="asof">Loading data…</p>
 
 <form class="lab" id="lab" onsubmit="return false" aria-label="Model lab settings">
@@ -93,7 +98,7 @@
     <span class="lab-k" id="k-tf">Transform</span>
     <div class="filters" id="tf" role="toolbar" aria-labelledby="k-tf"></div>
   </div>
-  <div class="ctl">
+  <div class="ctl" id="sample-row">
     <span class="lab-k">Sample</span>
     <div class="row">
       <label>From <select id="from"></select></label>
@@ -159,6 +164,7 @@
     </div>
   </div>
 
+  <div id="cmp-block">
   <h2>How the models compare</h2>
   <p class="lede" id="cmp-lede"></p>
   <div class="tbl-wrap"><table class="data cmp" id="cmp"><caption class="vh">Out-of-sample comparison</caption><thead></thead><tbody></tbody></table></div>
@@ -166,6 +172,7 @@
   <h3 id="oos-title" style="margin:28px 0 2px;font-size:16px"></h3>
   <ul class="legend" id="oos-legend" aria-hidden="true"></ul>
   <div class="chart-box" id="oos"></div>
+  </div>
 </section>
 
 <details class="methods">
@@ -185,12 +192,13 @@
     <li><b>VAR(p)</b>: the target and its drivers each regressed on p lags of all of them. Granger tests ask whether a driver's lags improve the target's equation. Impulse responses use a Cholesky ordering with the drivers first and the target last.</li>
     <li><b>GARCH(1,1)</b>: a constant mean with variance σ²<sub>t</sub> = ω + α ε²<sub>t−1</sub> + β σ²<sub>t−1</sub>, by maximum likelihood with normal errors.</li>
     <li><b>Markov switching</b>: two regimes with their own mean (and, by default, variance) and a fixed chance of staying in each, by maximum likelihood with Hamilton's filter. The more volatile regime is labelled regime 2. Regime probabilities use Kim's smoother.</li>
+    <li><b>Difference-in-differences</b>: the gap between the chosen series and a comparison series, regressed on a constant and an indicator for the months from the event on (and, if you let the gap trend, on months from the event), with Newey–West standard errors and p-values from the t distribution. The coefficient on the indicator is the change in the average gap, the 2×2 difference-in-differences; with two series it equals a two-way fixed-effects regression with series and month effects. The pre-event drift is the slope of the gap on time over the months before the event. The placebo moves the event to halfway through those months and re-estimates on them alone. The band in the month-by-month chart is ±1.96 standard deviations of the gap's pre-event deviations. Series in different units are compared in log levels. It estimates an effect and does not forecast, so it is not in the forecast comparison.</li>
   </ul>
   <p>GARCH and Markov switching describe changes, not levels, so they need a change transform.</p>
   <h3>Out-of-sample test</h3>
   <p>Each model is estimated once on everything before the test window, then makes a one-month-ahead forecast for each test month with its parameters held fixed, using only data up to the month before. RMSE is the root mean squared forecast error. Models of levels are scored against a random walk; models of changes against the historical mean, because repeating last month's change is a weak yardstick. The Diebold–Mariano test (with the Harvey–Leybourne–Newbold correction) asks whether the gap in squared errors against that benchmark is bigger than chance. The log score is the average log predictive density: it rewards a model for getting the spread right, not just the centre, which is where GARCH and regime models earn their keep.</p>
   <h3>Checks</h3>
-  <p>The estimators were checked against Python's statsmodels and arch on these same series. Least squares, AR, VAR, impulse responses, Granger tests, exponential smoothing, the ADF test, Ljung–Box, Jarque–Bera and the Markov-switching model match to four decimal places or better. GARCH matches arch's likelihood and estimates. ARIMA uses conditional sum of squares where statsmodels uses exact maximum likelihood, so their estimates differ a little; with no MA terms the two agree.</p>
+  <p>The estimators were checked against Python's statsmodels and arch on these same series. Least squares, AR, VAR, impulse responses, Granger tests, exponential smoothing, the ADF test, Ljung–Box, Jarque–Bera and the Markov-switching model match to four decimal places or better. GARCH matches arch's likelihood and estimates. The difference-in-differences estimates and Newey–West standard errors match statsmodels' OLS with HAC covariance. ARIMA uses conditional sum of squares where statsmodels uses exact maximum likelihood, so their estimates differ a little; with no MA terms the two agree.</p>
   <p>Data: <a href="/econometrics/data.json">data.json</a>. Code: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/assets/econ.js">econ.js</a> (models), <a href="https://github.com/n9omi/n9omi.github.io/blob/main/econometrics/lab.js">lab.js</a> (this page), <a href="https://github.com/n9omi/n9omi.github.io/blob/main/econometrics/build.py">build.py</a> (data). A teaching tool, not investment advice.</p>
 </details>
 

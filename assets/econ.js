@@ -810,6 +810,59 @@
     return (lo + hi) / 2;
   }
 
+  // ------------------------------------------------------------ difference-in-differences
+  /* Two-series difference-in-differences around one event. yT (the series the event should
+     affect) and yC (a comparison it should not) are aligned arrays, nulls allowed; e is the index
+     of the first treated month; pre and post are the months used on each side. The gap
+     g_t = yT_t − yC_t is regressed on a constant and Post_t (plus months-from-event if
+     opt.trend), with Newey–West standard errors. With two series the coefficient on Post is
+     the 2×2 DiD and equals the two-way fixed-effects estimate (series and month effects). */
+  function tQuantile(p, df) {
+    var lo = -50, hi = 50;
+    for (var i = 0; i < 100; i++) { var mid = (lo + hi) / 2; if (tCdf(mid, df) < p) lo = mid; else hi = mid; }
+    return (lo + hi) / 2;
+  }
+  function did(yT, yC, e, pre, post, opt) {
+    opt = opt || {};
+    var rows = [];
+    for (var t = e - pre; t < e + post; t++) {
+      if (t < 0 || t >= yT.length || t >= yC.length) continue;
+      if (yT[t] === null || yC[t] === null || !isFinite(yT[t]) || !isFinite(yC[t])) continue;
+      rows.push({ i: t, k: t - e, g: yT[t] - yC[t], post: t >= e ? 1 : 0, yT: yT[t], yC: yC[t] });
+    }
+    var preRows = rows.filter(function (r) { return !r.post; }), postRows = rows.filter(function (r) { return r.post; });
+    if (preRows.length < 12 || postRows.length < 3) throw new Error("needs at least 12 months before the event and 3 after");
+    var tr = !!opt.trend, di = tr ? 2 : 1, design = function (r, p) { return tr ? [1, r.k, p] : [1, p]; };
+    var g = rows.map(function (r) { return r.g; }), L = nwLags(rows.length);
+    var r = ols(g, rows.map(function (x) { return design(x, x.post); }), { hac: L }), df = r.n - r.k;
+    var params = [param(tr ? "Gap at the event, before any effect" : "Gap before the event (average)", r.beta[0], r.se[0], df)];
+    if (tr) params.push(param("Gap trend, per month", r.beta[1], r.se[1], df));
+    params.push(param("Effect (difference-in-differences)", r.beta[di], r.se[di], df));
+    var tq = tQuantile(0.975, df);
+    // what the gap would have been without the event: the pre-event average, or the fitted trend line
+    var cf = rows.map(function (x) { return r.beta[0] + (tr ? r.beta[1] * x.k : 0); });
+    var dev = rows.map(function (x, j) { return x.g - cf[j]; });
+    var preDev = dev.slice(0, preRows.length), preSd = Math.sqrt(mean(preDev.map(function (v) { return v * v; })));
+    // parallel trends: did the gap already drift before the event?
+    var pt = ols(preRows.map(function (x) { return x.g; }), preRows.map(function (x) { return [1, x.k]; }), { hac: nwLags(preRows.length) });
+    // placebo: pretend the event came halfway through the months before it
+    var half = Math.floor(preRows.length / 2);
+    var pl = ols(preRows.map(function (x) { return x.g; }), preRows.map(function (x, j) { return design(x, j >= half ? 1 : 0); }), { hac: nwLags(preRows.length) });
+    var avg = function (a, f) { return mean(a.map(f)); };
+    return {
+      rows: rows, nPre: preRows.length, nPost: postRows.length, trend: tr, hacLags: L,
+      est: r.beta[di], se: r.se[di], t: r.t[di], p: r.p[di], df: df, lo: r.beta[di] - tq * r.se[di], hi: r.beta[di] + tq * r.se[di],
+      params: params, cf: cf, dev: dev, preSd: preSd, resid: r.resid, r2: r.r2, ll: r.ll, k: r.k, nobs: r.n, s2: r.ssr / r.n,
+      pretrend: { slope: pt.beta[1], se: pt.se[1], p: pt.p[1] },
+      placebo: { est: pl.beta[di], se: pl.se[di], p: pl.p[di], k: preRows[half].k, i: preRows[half].i },
+      means: {
+        preT: avg(preRows, function (x) { return x.yT; }), preC: avg(preRows, function (x) { return x.yC; }),
+        postT: avg(postRows, function (x) { return x.yT; }), postC: avg(postRows, function (x) { return x.yC; }),
+        preGap: avg(preRows, function (x) { return x.g; }), postGap: avg(postRows, function (x) { return x.g; }),
+      },
+    };
+  }
+
   // ------------------------------------------------------------ evaluation
   /* Diebold–Mariano test on squared errors (one step ahead), with the Harvey–Leybourne–Newbold
      small-sample correction. Negative statistic: model a is more accurate than b. */
@@ -830,7 +883,7 @@
   }
 
   return {
-    models: models, ols: ols, acf: acf, ljungBox: ljungBox, jarqueBera: jarqueBera, adf: adf, nwLags: nwLags,
+    models: models, did: did, ols: ols, acf: acf, ljungBox: ljungBox, jarqueBera: jarqueBera, adf: adf, nwLags: nwLags,
     dieboldMariano: dieboldMariano, logScore: logScore, nelderMead: nelderMead, mean: mean, variance: variance, mixQuantile: mixQuantile,
     normCdf: normCdf, tCdf: tCdf, chi2Pval: chi2Pval, fPval: fPval, Z80: Z80, Z95: Z95,
   };

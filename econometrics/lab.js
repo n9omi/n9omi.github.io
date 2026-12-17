@@ -18,9 +18,17 @@
     { id: "var", label: "VAR", what: "Vector autoregression: the target and its drivers forecast each other." },
     { id: "garch", label: "GARCH", what: "Volatility that clusters: big moves make the next month's range wider.", ret: true },
     { id: "ms", label: "Markov switching", what: "Two regimes, calm and turbulent, each with its own mean and volatility.", ret: true },
+    { id: "did", label: "Diff-in-diff", what: "Difference-in-differences: how far a series moved after an event, measured against a comparison series the event should not have touched.", did: true },
+  ];
+  // worked examples for the difference-in-differences model
+  var DID_EX = [
+    { id: "export-ban", label: "US crude export ban lifted, Dec 2015: WTI vs. Brent", s: "wti", cmp: "brent", ev: "2015-12", t: "log", win: 24, gt: 0 },
+    { id: "ukraine-diesel", label: "Russia invades Ukraine, Feb 2022: diesel vs. gasoline", s: "diesel", cmp: "gasoline", ev: "2022-02", t: "log", win: 24, gt: 0 },
+    { id: "ukraine-nickel", label: "Russia invades Ukraine, Feb 2022: nickel vs. copper", s: "nickel", cmp: "copper", ev: "2022-02", t: "log", win: 24, gt: 0 },
+    { id: "cocoa", label: "West African cocoa harvest fails, Oct 2023: cocoa vs. coffee (trends not parallel)", s: "cocoa", cmp: "coffee", ev: "2023-10", t: "log", win: 24, gt: 0 },
   ];
   var MODEL = {}; MODELS.forEach(function (m) { MODEL[m.id] = m; });
-  var DEFAULT = { s: "wti", t: "log", from: 2000, m: "arima", p: 1, d: 1, q: 1, c: 1, ar: "aic", tr: 1, x: ["gpr", "indpro"], L: 1, own: 1, vp: "aic", sv: 1, h: 12, w: 36, view: "10y" };
+  var DEFAULT = { s: "wti", t: "log", from: 2000, m: "arima", p: 1, d: 1, q: 1, c: 1, ar: "aic", tr: 1, x: ["gpr", "indpro"], L: 1, own: 1, vp: "aic", sv: 1, h: 12, w: 36, view: "10y", cmp: "brent", ev: "2015-12", win: 24, gt: 0 };
   var S = JSON.parse(JSON.stringify(DEFAULT));
   var D = null, BY = {};
   var INK = "#222", FIT = "var(--series-1)", FC = "var(--series-2)", RW = "#9a9a9a";
@@ -135,6 +143,7 @@
     for (var y = first; y <= lastY; y++) html += '<option value="' + y + '"' + (y === +S.from ? " selected" : "") + ">" + y + "</option>";
     $("from").innerHTML = html;
     $("h").value = String(S.h); $("w").value = String(S.w);
+    $("sample-row").hidden = S.m === "did";
     $("model").innerHTML = MODELS.map(function (m) {
       var off = m.ret && !isChange(t);
       return '<button type="button" data-model="' + m.id + '"' + (off ? ' title="Needs a change transform"' : "") + ">" + m.label + "</button>";
@@ -173,6 +182,7 @@
       if (m === "reg") h += sel("L", "Drivers from", [[1, "1 month earlier"], [2, "2 months earlier"], [3, "3 months earlier"]], S.L) + chk("own", "Own last value", S.own);
       else { var v = [["aic", "by AIC"]]; for (i = 1; i <= 6; i++) v.push([i, i]); h += sel("vp", "Lags", v, S.vp); }
     } else if (m === "ms") h = chk("sv", "Each regime has its own volatility", S.sv);
+    else if (m === "did") h = didOpts();
     $("opts").innerHTML = h || '<span class="what">None for this model.</span>';
   }
 
@@ -210,7 +220,7 @@
     var y = smp.y, n = y.length, nTest = Math.min(+S.w, n - 60);
     if (nTest < 12) return { rows: [], nTest: 0 };
     var testStart = n - nTest, actual = y.slice(testStart);
-    var rows = MODELS.map(function (m) {
+    var rows = MODELS.filter(function (m) { return !m.did; }).map(function (m) {
       var row = { id: m.id, label: m.label };
       if (needsX(m.id) && !smp.multi) { row.off = "pick a driver"; return row; }
       if (m.ret && !isChange(smp.t)) { row.off = "needs a change transform"; return row; }
@@ -253,6 +263,8 @@
   }
 
   function compute() {
+    if (S.m === "did") return computeDid();
+    $("cmp-block").hidden = false; $("view").hidden = false;
     var smp = buildSample(), id = S.m, t0 = performance.now();
     // GARCH and regime models need changes: switch the transform rather than refuse
     if (MODEL[id].ret && !isChange(smp.t)) { S.t = "chg"; S.d = 0; writeHash(); renderControls(); smp = buildSample(); }
@@ -664,6 +676,204 @@
     $("interp").innerHTML = items.map(function (it) { return "<dt>" + it[0] + "</dt><dd>" + it[1] + "</dd>"; }).join("");
   }
 
+  // ------------------------------------------------------------ difference-in-differences
+  function didOpts() {
+    var s = BY[S.s], cur = S.cmp;
+    var ex = '<label class="ex">Example <select data-ex="1"><option value="">Pick one…</option>' + DID_EX.map(function (x) {
+      var on = x.s === S.s && x.cmp === S.cmp && x.ev === S.ev;
+      return '<option value="' + x.id + '"' + (on ? " selected" : "") + ">" + esc(x.label) + "</option>";
+    }).join("") + "</select></label>";
+    var cmp = '<label>Compared with <select data-opt="cmp">';
+    D.sources.forEach(function (src) {
+      var list = D.series.filter(function (x) { return x.src === src.id && x.id !== S.s && x.kind === s.kind; });
+      if (!list.length) return;
+      cmp += '<optgroup label="' + esc(src.name) + '">' + list.map(function (x) {
+        return '<option value="' + x.id + '"' + (x.id === cur ? " selected" : "") + ">" + esc(x.name) + "</option>";
+      }).join("") + "</optgroup>";
+    });
+    cmp += "</select></label>";
+    var last = mKey(mIndex(s.start) + s.v.length - 1);
+    var ev = '<label>Event month <input type="month" data-opt="ev" value="' + esc(S.ev) + '" min="' + mKey(mIndex(s.start) + 13) + '" max="' + last + '"></label>';
+    return ex + cmp + ev + sel("win", "Months each side", [12, 24, 36, 60], S.win) + chk("gt", "Let the gap trend", S.gt);
+  }
+  function pickComparison(s) {
+    var same = D.series.filter(function (x) { return x.id !== s.id && x.kind === s.kind; });
+    return (same.filter(function (x) { return x.src === s.src; })[0] || same[0]).id;
+  }
+
+  function computeDid() {
+    var t0 = performance.now(), notes = [];
+    $("cmp-block").hidden = true; $("view").hidden = true;
+    var s = BY[S.s];
+    if (!BY[S.cmp] || S.cmp === S.s || BY[S.cmp].kind !== s.kind) { S.cmp = pickComparison(s); writeHash(); renderControls(); }
+    var c = BY[S.cmp], t = modeOf(s, S.t);
+    if (t === "level" && s.unit !== c.unit) {
+      S.t = "log"; t = "log"; writeHash(); renderControls();
+      notes.push("switched to log levels: the two series are in different units, so their gap is compared in percent");
+    }
+    var A = transform(s, t), B = transform(c, t);
+    var m0 = Math.max(A.m[0], B.m[0]), m1 = Math.min(A.m[A.m.length - 1], B.m[B.m.length - 1]), yT = [], yC = [];
+    for (var m = m0; m <= m1; m++) { yT.push(A.v[m - A.m[0]]); yC.push(B.v[m - B.m[0]]); }
+    var e = /^\d{4}-\d{2}$/.test(S.ev) ? mIndex(S.ev) : NaN;
+    if (!isFinite(e) || e - m0 < 12 || m1 - e < 2) {
+      $("out").hidden = true;
+      $("status").textContent = "Pick an event month with at least 12 months of data for both series before it and 3 after: between " + mLabel(mKey(m0 + 12)) + " and " + mLabel(mKey(m1 - 2)) + ".";
+      return;
+    }
+    var r = E.did(yT, yC, e - m0, +S.win, +S.win, { trend: !!+S.gt });
+    var ctx = { s: s, c: c, t: t, r: r, m0: m0, e: e, sc: t === "log" ? 100 : 1, unit: t === "log" ? "%" : unitOf(s, t) };
+    ctx.month = function (row) { return mKey(m0 + row.i); };
+    $("out").hidden = false;
+    didHeadline(ctx); didMain(ctx); didExtra(ctx); didEstimates(ctx); didStats(ctx); didInterpret(ctx);
+    if (r.nPre < +S.win) notes.push("only " + r.nPre + " months before the event are available");
+    if (r.nPost < +S.win) notes.push("only " + r.nPost + " months from the event are available so far");
+    if (A.filled + B.filled) notes.push((A.filled + B.filled) + " missing month" + (A.filled + B.filled > 1 ? "s" : "") + " filled by interpolation");
+    $("status").textContent = (notes.length ? "Note: " + notes.join("; ") + ". " : "") + "Fitted in " + Math.round(performance.now() - t0) + " ms.";
+  }
+
+  // an effect or a gap in display units: percent for log levels, the series' own units otherwise
+  function dFmt(c, v, signed) {
+    var x = v * c.sc, sign = signed === false ? "" : x > 0 ? "+" : x < 0 ? "−" : "", a = Math.abs(x);
+    if (c.t === "level" && c.s.kind === "price") return sign + money(a, c.unit, true);
+    var dd = a < 1 ? 2 : a < 100 ? 1 : 0;
+    if (isChange(c.t) && c.unit === "%") return sign + N(a, dd) + " pp"; // a gap between two growth rates is in percentage points
+    return sign + N(a, dd) + (c.unit === "%" ? "%" : " " + c.unit);
+  }
+  // in text, log effects become exact percent changes; charts and the table stay in log points × 100
+  function pFmt(c, v, signed) {
+    if (c.t !== "log") return dFmt(c, v, signed);
+    var x = (Math.exp(v) - 1) * 100, a = Math.abs(x), sign = signed === false ? "" : x > 0 ? "+" : x < 0 ? "−" : "";
+    return sign + N(a, a < 1 ? 2 : a < 100 ? 1 : 0) + "%";
+  }
+  function cFmt(c, v) { // v already in display units (log points × 100 for logs)
+    if (c.t !== "log") return dFmt(c, v / c.sc);
+    return (v > 0 ? "+" : v < 0 ? "−" : "") + N(Math.abs(v), Math.abs(v) < 10 ? 1 : 0) + " pts";
+  }
+  function tFmt(c, v, signed) { return c.t === "log" ? N(v * 100, 2).replace("-", "−") : dFmt(c, v, signed); }
+  function evLabel(c) {
+    var ex = DID_EX.filter(function (x) { return x.s === S.s && x.cmp === S.cmp && x.ev === S.ev; })[0];
+    return ex ? ex.label.split(":")[0] : mLabel(mKey(c.e));
+  }
+  function pq(p) { return !isFinite(p) ? "p = –" : p < 0.001 ? "p < 0.001" : "p = " + N(p, 3); }
+  function trendsOk(r) { return r.pretrend.p >= 0.05; }
+
+  function didHeadline(c) {
+    var r = c.r, T = c.s.name, Cn = c.c.name, when = mLabel(mKey(c.e)), txt;
+    if (c.t === "log") {
+      var pct = (Math.exp(r.est) - 1) * 100, lo = (Math.exp(r.lo) - 1) * 100, hi = (Math.exp(r.hi) - 1) * 100;
+      txt = "From " + when + ", " + T + " ran " + N(Math.abs(pct), 1) + "% " + (pct >= 0 ? "higher" : "lower") + " relative to " + Cn +
+        (r.trend ? " than the gap's pre-event trend implied" : " than in the " + r.nPre + " months before") + " (95% range " + chgFmt(lo, "%", 1) + " to " + chgFmt(hi, "%", 1) + ").";
+    } else {
+      txt = "From " + when + ", " + T + " moved " + pFmt(c, r.est) + " relative to " + Cn + (isChange(c.t) ? " a month on average" : " on average") +
+        ", against " + (r.trend ? "the gap's pre-event trend" : "the gap in the " + r.nPre + " months before") + " (95% range " + pFmt(c, r.lo) + " to " + pFmt(c, r.hi) + ").";
+    }
+    $("headline").textContent = txt;
+    var pt = r.pretrend, sub = r.p < 0.05 ? "A shift that size is unlikely to be chance (" + pq(r.p) + "). " : "A shift that size could be chance (" + pq(r.p) + "). ";
+    if (r.trend) sub += "The model lets the gap keep the trend it had, so the effect is the break from that line.";
+    else sub += trendsOk(r) ? "Before the event the gap held roughly steady (drift " + pFmt(c, pt.slope) + " a month, " + pq(pt.p) + "), which is what the method needs."
+      : "But before the event the gap was already moving " + pFmt(c, pt.slope) + " a month (" + pq(pt.p) + "), so the trends weren’t parallel: try “Let the gap trend”.";
+    $("subline").textContent = sub;
+  }
+
+  function didMain(c) {
+    var r = c.r, pre = r.rows.filter(function (x) { return !x.post; });
+    var mT = E.mean(pre.map(function (x) { return x.yT; })), mC = E.mean(pre.map(function (x) { return x.yC; }));
+    var pts = function (key, base) { return r.rows.map(function (x) { return [c.month(x), (x[key] - base) * c.sc]; }); };
+    $("legend").innerHTML = '<li><i style="background:' + FIT + '"></i>' + esc(c.s.name) + '</li><li><i style="background:' + FC + '"></i>' + esc(c.c.name) + " (comparison)</li>";
+    var fm = function (v) { return cFmt(c, v); };
+    C.line($("main"), {
+      kind: "date", height: 300, label: c.s.name + " and " + c.c.name + " around " + mLabel(mKey(c.e)), endLabels: false, zero: true,
+      series: [{ name: c.s.name, color: FIT, points: pts("yT", mT) }, { name: c.c.name, color: FC, points: pts("yC", mC) }],
+      marker: { x: mKey(c.e), label: "Event" }, fmt: fm, tickFmt: function (v) { return N(v, Math.abs(v) >= 10 || v % 1 === 0 ? 0 : 1).replace("-", "−"); },
+    });
+    $("main-note").textContent = "Each series as a change from its own average in the " + r.nPre + " months before " + mLabel(mKey(c.e)) +
+      (c.t === "log" ? ", in log points × 100 (close to percent for small moves)" : isChange(c.t) ? ", in " + (c.unit === "%" ? "percentage points" : c.unit) + " of " + (c.t === "yoy" ? "year-over-year" : "monthly") + " change" : ", in " + c.unit) +
+      ". Before the event the two lines should move together. After it, the average distance between them is the estimated effect" +
+      (r.trend ? ", before allowing for the gap's trend; the chart below measures from the trend line." : ".");
+  }
+
+  function didExtra(c) {
+    var r = c.r, band = E.Z95 * r.preSd * c.sc;
+    var xs = r.rows.map(function (x) { return String(x.k); });
+    var pts = r.rows.map(function (x, j) { return [String(x.k), r.dev[j] * c.sc]; });
+    $("extra").hidden = false; $("granger").innerHTML = "";
+    $("extra-title").textContent = "The gap, month by month, against what it would have been";
+    $("extra-read").textContent = "The gap between the two series minus " + (r.trend ? "its trend line" : "its average") + " before the event. Before the event the points should stay inside the shaded band, the range the gap moved in then; after it, they show the effect building or fading. " +
+      "A placebo event " + Math.abs(r.placebo.k) + " months before the real one finds " + pFmt(c, r.placebo.est) + " (" + pq(r.placebo.p) + ")" + (r.placebo.p < 0.05 ? ", an effect where there should be none." : ", nothing beyond chance, as it should.");
+    $("extra-legend").innerHTML = '<li><i style="background:' + FIT + '"></i>Gap minus ' + (r.trend ? "pre-event trend" : "pre-event average") + '</li><li><i class="band" style="background:' + RW + ';opacity:.35"></i>95% of pre-event months</li>';
+    C.line($("extra-chart"), {
+      kind: "cat", height: 220, label: "Event study: the gap relative to its pre-event level, by month from the event", endLabels: false, zero: true,
+      series: [{ name: "Gap", color: FIT, points: pts }],
+      bands: [{ lo: xs.map(function (x) { return [x, -band]; }), hi: xs.map(function (x) { return [x, band]; }), color: RW, opacity: 0.18 }],
+      marker: { x: "0", label: "Event" }, fmt: function (v) { return cFmt(c, v); }, xFmt: function (x) { return x.replace("-", "−"); }, tickFmt: function (v) { return N(v, Math.abs(v) >= 10 || v % 1 === 0 ? 0 : 1).replace("-", "−"); },
+      tipX: function (x) { var k = +x; return k === 0 ? "Event month" : Math.abs(k) + " month" + (Math.abs(k) > 1 ? "s" : "") + (k < 0 ? " before" : " after"); },
+    });
+  }
+
+  function didEstimates(c) {
+    var r = c.r, t = $("est");
+    t.tHead.innerHTML = '<tr><th scope="col">Parameter</th><th scope="col">Estimate</th><th scope="col">Std. error</th><th scope="col">t</th><th scope="col">p</th></tr>';
+    t.tBodies[0].innerHTML = r.params.map(function (p) {
+      var isEff = /^Effect/.test(p.name);
+      return '<tr><th scope="row" style="font-weight:' + (isEff ? 700 : 400) + '">' + esc(p.name) + "</th><td>" + tFmt(c, p.est) + "</td><td>" + tFmt(c, p.se, false) + "</td><td>" +
+        N(p.t, 2).replace("-", "−") + "</td><td" + (p.p < 0.05 ? ' class="sig"' : "") + ">" + pfmt(p.p) + "</td></tr>";
+    }).join("");
+    $("est-lede").textContent = "Least squares on the monthly gap, " + c.s.name + " minus " + c.c.name + ", on a constant" + (r.trend ? ", months from the event" : "") +
+      " and an after-the-event indicator. Newey–West standard errors with " + r.hacLags + " lags." + (c.t === "log" ? " In log points × 100: close to percent for small effects, smaller than the percent change for big ones." : "");
+    $("est-note").textContent = "Bold p-values are below 0.05. With two series, this equals a two-way fixed-effects regression with series and month effects.";
+  }
+
+  function didStats(c) {
+    var r = c.r, lb = r.resid.length > 30 ? E.ljungBox(r.resid, 12, 0) : null;
+    var rows = [
+      ["Months used", r.nPre + " before, " + r.nPost + " from the event", mLabel(c.month(r.rows[0])) + " to " + mLabel(c.month(r.rows[r.rows.length - 1]))],
+      ["R²", N(r.r2, 3)],
+      ["Pre-event drift in the gap", pFmt(c, r.pretrend.slope) + " a month, " + pq(r.pretrend.p), trendsOk(r) ? "consistent with parallel trends" : "trends not parallel before the event"],
+      ["Placebo event, " + Math.abs(r.placebo.k) + " months early", pFmt(c, r.placebo.est) + ", " + pq(r.placebo.p), r.placebo.p < 0.05 ? "finds an effect where there should be none" : "no effect, as it should"],
+      ["Residual standard deviation", c.t === "log" ? N(Math.sqrt(r.s2) * 100, 1) + " log points × 100" : dFmt(c, Math.sqrt(r.s2), false)],
+    ];
+    if (lb) rows.push(["Ljung–Box, 12 lags", pq(lb.p), lb.p < 0.05 ? "autocorrelated, which the Newey–West errors allow for" : "no autocorrelation detected"]);
+    $("stats").innerHTML = rows.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + x[1] + (x[2] ? "<small>" + x[2] + "</small>" : "") + "</dd>"; }).join("");
+    var ac = E.acf(r.resid, 24), b = 1.96 / Math.sqrt(r.resid.length), out = ac.filter(function (v) { return Math.abs(v) > b; }).length;
+    $("acf-read").textContent = "Residuals of the gap regression. " + out + " of 24 lags outside ±" + N(b, 2) + " (5% band). Monthly gaps usually carry over from month to month; the standard errors allow for it.";
+    C.bars($("acf"), {
+      height: 130, label: "Residual autocorrelation by lag", fmt: function (v) { return N(v, 2).replace("-", "−"); },
+      points: ac.map(function (v, i) { return [String(i + 1), v, Math.abs(v) > b ? "" : "within band"]; }), xFmt: function (x) { return x; },
+    });
+  }
+
+  function didInterpret(c) {
+    var r = c.r, T = c.s.name, Cn = c.c.name, when = mLabel(mKey(c.e)), mm = r.means, items = [];
+    var what = c.t === "log" ? "the logarithm of each price, so the gap between them is a percentage"
+      : c.t === "level" ? "each series as published, in " + c.unit + ", so the gap is in those units"
+      : "each series' " + (c.t === "yoy" ? "change from a year earlier" : "change from the month before") + ", so the effect is on its pace of change";
+    items.push(["What is being compared", "The event: " + esc(evLabel(c)) + ". " + T + " is the series it should affect; " + Cn + " is the comparison it should leave alone. The model uses " + what +
+      ". It compares the " + r.nPre + " months before " + when + " with the " + r.nPost + " months from it."]);
+    var gapTxt = function (g) {
+      if (c.t !== "log") return pFmt(c, g);
+      var p = (Math.exp(g) - 1) * 100; return N(Math.abs(p), 1) + "% " + (p >= 0 ? "above" : "below") + " " + Cn;
+    };
+    var sameUnit = c.s.unit === c.c.unit || c.t !== "log";
+    if (!sameUnit) items.push(["What the model found", T + " and " + Cn + " are priced in different units (" + c.s.unit + " and " + c.c.unit + "), so the size of the gap between them means nothing on its own; what matters is how it changed. " +
+      "<b>From " + when + " the gap moved " + pFmt(c, r.est) + " in " + T + "’s favor" + (r.est < 0 ? " (that is, against it)" : "") + ", the difference-in-differences estimate of the event's effect</b>" + (r.trend ? ", measured against the trend the gap was already on" : "") + ". It only means that if the checks below hold."]);
+    else items.push(["What the model found", "Before the event " + T + " averaged " + gapTxt(mm.preGap) + (c.t === "log" ? "" : " relative to " + Cn) + "; from " + when + " it averaged " + gapTxt(mm.postGap) +
+      (c.t === "log" ? "" : " relative to " + Cn) + ". <b>The change in that gap, " + pFmt(c, r.est) + ", is the difference-in-differences estimate of the event's effect on " + T + "</b>" +
+      (r.trend ? ", measured against the trend the gap was already on" : "") + ". It only means that if the checks below hold."]);
+    var pt = r.pretrend, pl = r.placebo;
+    items.push(["Were the trends parallel before?", (trendsOk(r) ? "Before the event the gap drifted " + pFmt(c, pt.slope) + " a month, which is not distinguishable from zero (" + pq(pt.p) + "). <b>That supports the key assumption</b>: without the event, the two would have kept moving together."
+      : "<b>No.</b> The gap was already moving " + pFmt(c, pt.slope) + " a month before the event (" + pq(pt.p) + "), so part of what looks like an effect may be that drift carrying on." +
+        (r.trend ? " The model is allowing for it, which helps if the drift was a straight line." : " Turn on “Let the gap trend” to measure the effect against that line instead.")) +
+      " A placebo event " + Math.abs(pl.k) + " months early " + (pl.p < 0.05 ? "<b>finds an “effect” of " + pFmt(c, pl.est) + " (" + pq(pl.p) + ") where there should be none</b>, a warning that the gap moves this much on its own."
+        : "finds nothing beyond chance (" + pFmt(c, pl.est) + ", " + pq(pl.p) + "), as it should.")]);
+    items.push(["Is it bigger than chance?", (r.p < 0.05 ? "<b>Yes, at the 5% level</b> (" + pq(r.p) + "; 95% range " + pFmt(c, r.lo) + " to " + pFmt(c, r.hi) + ")."
+      : "<b>Not at the 5% level</b> (" + pq(r.p) + "; the 95% range, " + pFmt(c, r.lo) + " to " + pFmt(c, r.hi) + ", includes zero).") +
+      " With one series and one comparison, the standard errors only capture month-to-month noise in the gap. They can’t capture the chance that something else hit one series and not the other, so treat the range as a lower bound on the uncertainty."]);
+    items.push(["What you can and cannot infer", "<b>You can infer</b> how much the gap between " + T + " and " + Cn + " changed after " + when + ", and whether that change stands out from how the gap moved before. " +
+      "<b>You can read it as the event's effect only if</b> the two series would otherwise have moved in parallel, nothing else hit one of them but not the other at the same time, and the event left " + Cn + " alone. " +
+      "If the event moved " + Cn + " too, in the same direction, the estimate understates the effect. <b>You cannot infer</b> what would happen after another event, or that the effect lasts beyond the months shown."]);
+    $("interp").innerHTML = items.map(function (it) { return "<dt>" + it[0] + "</dt><dd>" + it[1] + "</dd>"; }).join("");
+  }
+
   // ------------------------------------------------------------ events
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || b.disabled) return;
@@ -690,6 +900,14 @@
     else if (el.id === "h") { S.h = +el.value; run(); }
     else if (el.id === "w") { S.w = +el.value; run(); }
     else if (el.dataset.driver !== undefined) { var i = +el.dataset.driver, x = S.x.slice(); while (x.length < 3) x.push(""); x[i] = el.value; S.x = x.filter(Boolean); run(); }
+    else if (el.dataset.ex !== undefined) {
+      var ex = DID_EX.filter(function (x) { return x.id === el.value; })[0];
+      if (ex) { S.s = ex.s; S.cmp = ex.cmp; S.ev = ex.ev; S.t = ex.t; S.win = ex.win; S.gt = ex.gt; run(); }
+    }
+    else if (el.dataset.opt === "cmp" || el.dataset.opt === "ev") {
+      if (el.dataset.opt === "ev" && !/^\d{4}-\d{2}$/.test(el.value)) return;
+      S[el.dataset.opt] = el.value; run();
+    }
     else if (el.dataset.opt) {
       var k = el.dataset.opt;
       S[k] = el.type === "checkbox" ? (el.checked ? 1 : 0) : (el.value === "aic" ? "aic" : +el.value);

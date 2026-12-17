@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Naomi Luna-Tinga · the desk</title>
+<meta name="description" content="Naomi Luna-Tinga's research portfolio, as a desk after midnight.">
+<meta name="theme-color" content="#030b09">
+<link rel="preload" href="/themes/matrix/fonts/dejavu-sans-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/themes/matrix/fonts/dejavu-sans-mono-700.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className = "js";</script>
+  <script type="module" crossorigin src="/themes/matrix/assets/index-C5bauA6K.js"></script>
+  <link rel="stylesheet" crossorigin href="/themes/matrix/assets/index-Qt-X_LjQ.css">
+</head>
+<body>
+<a class="skip" href="#directory">Skip to directory</a>
+<p id="status" class="sr-only" role="status" aria-live="polite"></p>
+
+<main id="room">
+  <div class="stage" id="stage">
+    <div class="layer" id="desk-layer">
+      <nav id="directory" class="crt" aria-labelledby="dir-name" tabindex="-1">
+        <div class="crt-bar" aria-hidden="true">
+          <span class="crt-box">▣</span>
+          <span class="crt-host">n9omi@localhost</span>
+          <span class="crt-path">~/portfolio</span>
+          <span class="crt-box">▢</span>
+        </div>
+        <div class="crt-tabs" aria-hidden="true"><span>*Messages*</span><span class="on">*Directory*</span></div>
+        <div class="crt-paper">
+          <h1 id="dir-name" class="dir-name">Naomi Luna-Tinga</h1>
+          <p class="dir-sub">Data analyst &amp; researcher <span aria-hidden="true">/</span> New York</p>
+          <ul class="dir-list">
+            <li><a data-section="cv" href="/cv/">CV</a></li>
+            <li><a data-section="publications" href="/publications/">Publications</a></li>
+            <li><a data-section="github" href="https://github.com/n9omi" rel="noopener">GitHub<span class="ext" aria-label="(external)"> ↗</span></a></li>
+            <li><a data-section="labor" href="/labor/">Labor</a></li>
+            <li><a data-section="law" href="/law/">Law</a></li>
+            <li><a data-section="maps" href="/maps/">Maps</a></li>
+            <li><a data-section="commodities" href="/commodities/">Commodities</a></li>
+            <li><a data-section="energy" href="/energy/">Energy</a></li>
+            <li><a data-section="econometrics" href="/econometrics/">Econometrics</a></li>
+            <li><a data-section="ml" href="/ml/">ML</a></li>
+            <li><a data-section="workers" href="/workersHLB/">Workers Hotline Bling<span class="ext" aria-label="(leaves the desk)"> ↗</span></a></li>
+            <li><a data-section="math-notes" href="/math-notes/">Math Notes</a></li>
+            <li><a data-section="35mm" href="https://www.flickr.com/photos/kuruntang/albums/72177720323354601">35mm</a></li>
+            <li><a data-section="contact" href="/#contact">Contact</a></li>
+            <li><a data-section="smile" href="/img/smile.jpg" aria-label="Portrait">:)</a></li>
+          </ul>
+        </div>
+        <div class="crt-mode" aria-hidden="true"><span>--:--</span><span>*Index*</span><span>(Dired)</span><span class="crt-all">All</span></div>
+        <form class="crt-mini" id="mini" autocomplete="off">
+          <label for="mini-input">n9omi:~$</label>
+          <input id="mini-input" name="cmd" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="go" aria-describedby="mini-echo">
+          <output id="mini-echo" class="crt-echo" for="mini-input"></output>
+        </form>
+      </nav>
+      <div class="scene" id="scene">
+        <picture>
+          <source srcset="/themes/matrix/assets/desk-vqgiU6OS.webp" type="image/webp">
+          <img class="plate" id="desk-plate" src="/themes/matrix/assets/desk-DfVvy1oD.jpg" width="1440" height="810" alt="A research desk at night: a cream CRT monitor, a rain-streaked city window, a telephone, headphones, a book, and two small capsules, one red and one blue. Photographs are taped to the wall on the left." fetchpriority="high">
+        </picture>
+        <canvas id="rain" class="rain" aria-hidden="true"></canvas>
+        <div class="spill" aria-hidden="true"></div>
+        <div id="hotspots"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="room-controls" id="room-controls" aria-label="Room">
+    <button type="button" data-act="wall">Photo wall</button>
+    <button type="button" data-act="red" aria-pressed="false">Code rain</button>
+    <a href="https://n9omi.github.io/">Original site</a>
+    <button type="button" data-act="radio" aria-pressed="false">Radio</button>
+    <a href="/workersHLB/">Phone · Workers Hotline Bling</a>
+    <button type="button" data-act="motion" aria-pressed="false">Pause motion</button>
+  </div>
+  <div class="hud" id="hud">
+    <button type="button" data-act="motion" aria-pressed="false">Pause motion</button>
+  </div>
+</main>
+
+<section class="wall-view" id="wall-view" aria-labelledby="wall-title" hidden>
+  <h1 id="wall-title" class="sr-only" tabindex="-1">Photo wall</h1>
+  <div class="wall-stage" id="wall-stage">
+    <div class="layer wall-layer" id="wall-layer">
+      <picture>
+        <source srcset="/themes/matrix/assets/wall-_yIABiXJ.webp" type="image/webp">
+        <img class="plate" src="/themes/matrix/assets/wall-BkXw-5Ft.jpg" width="1440" height="900" alt="" loading="lazy">
+      </picture>
+      <div id="prints"></div>
+    </div>
+  </div>
+  <div class="wall-dock">
+  <div class="wall-caption" id="wall-caption" hidden></div>
+  <div class="wall-bar" id="wall-bar">
+    <button type="button" data-wall="prev"><span aria-hidden="true">←</span> Previous</button>
+    <button type="button" data-wall="next">Next <span aria-hidden="true">→</span></button>
+    <button type="button" data-wall="back" hidden>Back to wall</button>
+    <a href="https://www.flickr.com/photos/kuruntang/albums/72177720323354601" rel="noopener">Flickr<span class="ext" aria-label="(external)"> ↗</span></a>
+    <button type="button" data-wall="desk">Desk</button>
+  </div>
+  </div>
+</section>
+
+<section class="app" id="app" aria-labelledby="app-title" hidden>
+  <header class="app-bar">
+    <button type="button" class="app-desk" id="app-desk"><span aria-hidden="true">←</span> Desk</button>
+    <h1 id="app-title" class="app-title" tabindex="-1">n9omi:~/</h1>
+    <a class="app-orig" id="app-orig" href="/" rel="noopener">Original<span class="ext" aria-label="(opens the original page)"> ↗</span></a>
+  </header>
+  <nav class="app-tabs" id="app-tabs" aria-label="Sections"></nav>
+  <div class="app-body" id="app-body"></div>
+</section>
+
+<section class="portrait" id="portrait" aria-labelledby="portrait-title" hidden>
+  <h1 id="portrait-title" class="sr-only" tabindex="-1">Portrait</h1>
+  <canvas id="portrait-canvas" role="img" aria-label="Portrait of Naomi Luna-Tinga, rendered in cyan and near-black with horizontal scan dropout."></canvas>
+  <button type="button" class="portrait-close" id="portrait-close">Close</button>
+</section>
+
+<aside class="radio" id="radio" aria-labelledby="radio-title" hidden>
+  <div class="radio-head">
+    <h2 id="radio-title">Radio</h2>
+    <p class="radio-state" id="radio-state">Paused</p>
+    <button type="button" id="radio-toggle">Play</button>
+    <button type="button" id="radio-close" aria-label="Close the radio">×</button>
+  </div>
+  <div class="radio-embed" id="radio-embed"></div>
+  <p class="radio-foot"><a id="radio-open" href="https://open.spotify.com/playlist/0TKUS1V4Awm7Hsk1J2kLBo" rel="noopener">Open Spotify<span class="ext" aria-label="(external)"> ↗</span></a></p>
+</aside>
+
+</body>
+</html>

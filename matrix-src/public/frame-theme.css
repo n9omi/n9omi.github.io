@@ -1,0 +1,39 @@
+/* Laid over the original section pages when the desk opens them in its reader.
+   Same documents, same data; only type, palette and chrome change. The
+   originals at /cv/, /labor/ … are untouched. */
+
+@font-face { font-family: "DejaVu Sans Mono"; src: url("/themes/matrix/fonts/dejavu-sans-mono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "DejaVu Sans Mono"; src: url("/themes/matrix/fonts/dejavu-sans-mono-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+html.in-matrix {
+  --ink: #103732;
+  --ink-2: #2a564f;
+  --ink-3: #426a63;
+  --rule: #b7d2ca;
+  --grid: #cfe3dc;
+  --up: #006854;
+  --down: #a3271d;
+  background: #e6f2ee;
+  color-scheme: light;
+}
+html.in-matrix body {
+  background: #e6f2ee;
+  color: #103732;
+  font-size: 16px;
+  line-height: 24px;
+  margin-top: 28px;
+  margin-bottom: 48px;
+}
+html.in-matrix * { font-family: "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace !important; }
+html.in-matrix h1 { font-size: 24px; line-height: 30px; }
+html.in-matrix h2 { font-size: 18px; line-height: 24px; }
+html.in-matrix h3 { font-size: 16px; line-height: 24px; }
+html.in-matrix p, html.in-matrix li { max-width: 75ch; }
+html.in-matrix table, html.in-matrix table.data { font-size: 14px; line-height: 20px; }
+html.in-matrix .asof, html.in-matrix .note, html.in-matrix .when, html.in-matrix small, html.in-matrix figcaption { font-size: 13px; line-height: 18px; }
+html.in-matrix a { color: #006854; }
+html.in-matrix a:hover { color: #103732; }
+html.in-matrix :focus-visible { outline: 3px solid #006854 !important; outline-offset: 2px; }
+html.in-matrix ::selection { background: #adf6ca; color: #092d29; }
+/* The desk has its own way home. */
+html.in-matrix .home { display: none !important; }

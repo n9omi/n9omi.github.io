@@ -1,0 +1,17 @@
+{
+  "name": "n9omi-matrix",
+  "version": "0.1.0",
+  "description": "The Matrix theme for n9omi.github.io: a research desk after midnight (2.5D first slice)",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  }
+}

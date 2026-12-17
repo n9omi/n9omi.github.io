@@ -1,6 +1,6 @@
 # Twenty thousand leagues: a 3D theme
 
-The site as a voyage after Jules Verne's *Vingt mille lieues sous les mers* (1870). It is an unlinked preview at `/themes/vingt-mille-lieues/`, marked `noindex`, like the La Jetée theme.
+The site as a voyage after Jules Verne's *Vingt mille lieues sous les mers* (1870). It is an unlinked preview at `/themes/vingt-mille-lieues/`, marked `noindex`.
 
 You come aboard into Nemo's salon. Twelve specimen cases, the organ, the library, the chart table and a giant clam each stand for a section of the site. Open the iron panels and descend: the camera leaves through the great window, and each section is a sounding on the way down, from Maps at 30 m to Contact on the sea floor at 6,000 m.
 

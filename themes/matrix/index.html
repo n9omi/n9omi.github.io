@@ -10,8 +10,8 @@
 <link rel="preload" href="/themes/matrix/fonts/dejavu-sans-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/themes/matrix/fonts/dejavu-sans-mono-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className = "js";</script>
-  <script type="module" crossorigin src="/themes/matrix/assets/index-C5bauA6K.js"></script>
-  <link rel="stylesheet" crossorigin href="/themes/matrix/assets/index-Qt-X_LjQ.css">
+  <script type="module" crossorigin src="/themes/matrix/assets/index-D_85n_gw.js"></script>
+  <link rel="stylesheet" crossorigin href="/themes/matrix/assets/index-B6pcAtye.css">
 </head>
 <body>
 <a class="skip" href="#directory">Skip to directory</a>
@@ -72,6 +72,7 @@
     <button type="button" data-act="wall">Photo wall</button>
     <button type="button" data-act="red" aria-pressed="false">Code rain</button>
     <a href="https://n9omi.github.io/">Original site</a>
+    <button type="button" data-act="book">Book</button>
     <button type="button" data-act="radio" aria-pressed="false">Radio</button>
     <a href="/workersHLB/">Phone · Workers Hotline Bling</a>
     <button type="button" data-act="motion" aria-pressed="false">Pause motion</button>
@@ -112,6 +113,26 @@
   </header>
   <nav class="app-tabs" id="app-tabs" aria-label="Sections"></nav>
   <div class="app-body" id="app-body"></div>
+</section>
+
+<section class="book-view" id="book-view" aria-labelledby="book-title" hidden>
+  <h1 id="book-title" class="sr-only" tabindex="-1">Notes on The Ecstasy of Communication</h1>
+  <div class="book" id="book">
+    <div class="page left" id="page-left"></div>
+    <div class="page right" id="page-right"></div>
+    <div class="cover" id="book-cover" aria-hidden="true" hidden>
+      <div class="face front"><img src="/themes/matrix/assets/book-cover-B-YpT-2b.webp" alt="" width="400" height="616"></div>
+      <div class="face back"><div class="page-body endpaper"></div></div>
+    </div>
+  </div>
+  <div class="book-dock">
+    <p class="book-pos" id="book-pos"></p>
+    <div class="book-bar">
+      <button type="button" data-book="prev"><span aria-hidden="true">←</span> Previous</button>
+      <button type="button" data-book="next">Next <span aria-hidden="true">→</span></button>
+      <button type="button" data-book="close">Close</button>
+    </div>
+  </div>
 </section>
 
 <section class="portrait" id="portrait" aria-labelledby="portrait-title" hidden>

@@ -23,6 +23,9 @@ export const POSES = {
   wallPan: { x: 0, y: 40, w: 1000, h: 563, fit: "cover" } as Pose,
   wallPush: { x: 0, y: 60, w: 240, h: 135, fit: "cover" } as Pose,
   wall: { x: 0, y: 0, w: 1440, h: 900, fit: "contain" } as Pose,
+  /** Desk → Book: down first, then in over the cover. */
+  bookDown: { x: 380, y: 300, w: 1060, h: 506, fit: "cover" } as Pose,
+  book: { x: 1010, y: 575, w: 440, h: 235, fit: "cover" } as Pose,
 };
 
 export type Hotspot = {
@@ -39,6 +42,7 @@ export const HOTSPOTS: Hotspot[] = [
   { id: "speaker", rect: { x: 768, y: 430, w: 84, h: 146 }, label: "Radio", kind: "button" },
   { id: "headphones", rect: { x: 872, y: 508, w: 176, h: 92 }, label: "Radio", kind: "button" },
   { id: "phone", rect: { x: 1050, y: 426, w: 290, h: 172 }, label: "Workers Hotline Bling", kind: "link", href: "/workersHLB/" },
+  { id: "book", rect: { x: 1042, y: 598, w: 390, h: 206 }, label: "Notes", kind: "button" },
   { id: "red", rect: { x: 789, y: 687, w: 48, h: 44 }, label: "Code rain", kind: "button" },
   { id: "blue", rect: { x: 913, y: 687, w: 48, h: 44 }, label: "Original site", kind: "link", href: "https://n9omi.github.io/" },
 ];

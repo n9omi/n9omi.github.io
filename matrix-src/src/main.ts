@@ -6,6 +6,7 @@ import { Wall } from "./wall";
 import { Reader } from "./reader";
 import { Radio } from "./radio";
 import { drawPortrait } from "./portrait";
+import { Book } from "./book";
 import { getPref, setPref } from "./prefs";
 
 // Shell: owns history, the directory, focus and status. The room is a still
@@ -28,6 +29,7 @@ const portraitEl = $("portrait");
 let mode: "desk" | "strip" = "desk";
 let navId = 0;
 let deskFocusId: string | null = null;
+let pendingNote: string | null = null;
 
 const camera = new Camera(deskLayer, stage, reduced);
 camera.onScale = (s) => deskLayer.style.setProperty("--cam-s", String(s));
@@ -43,6 +45,7 @@ const NAMES: Record<string, string> = {
   speaker: "Radio (speaker)",
   headphones: "Radio (headphones)",
   phone: "Telephone: Workers Hotline Bling",
+  book: "Book: notes on The Ecstasy of Communication",
   red: "Red capsule: code rain outside the window",
   blue: "Blue capsule: leave for the original site",
 };
@@ -74,6 +77,7 @@ const radio = new Radio(radioButtons);
 function act(name: string) {
   if (name === "wall") router.go({ name: "wall" });
   else if (name === "red") setRain(!rainOn);
+  else if (name === "book") router.go({ name: "book" });
   else if (name === "speaker" || name === "headphones" || name === "radio") radio.press();
   else if (name === "motion") setStill(!still);
 }
@@ -124,6 +128,7 @@ function deskPose(): Pose {
 function poseFor(r: Route | null): Pose {
   if (r?.name === "app") return POSES.crt;
   if (r?.name === "wall") return POSES.wallPush;
+  if (r?.name === "book") return POSES.book;
   return deskPose();
 }
 
@@ -197,11 +202,12 @@ function run(raw: string) {
   let cmd = cmd0, arg = rest.join(" ");
   if (["cd", "open", "cat", "less", "go"].includes(cmd)) { cmd = arg; arg = ""; }
   cmd = cmd.replace(/^~?\/?/, "").replace(/\/$/, "");
-  if (cmd === "help" || cmd === "?") return say("cd <section> · ls · wall · radio · red · blue · clear");
+  if (cmd === "help" || cmd === "?") return say("cd <section> · ls · wall · book · radio · red · blue · clear");
   if (cmd === "ls" || cmd === "dir") return say(SECTIONS.map((s) => s.id).join("  "));
   if (cmd === "clear") return say("");
   if (cmd === "wall") { say(""); return router.go({ name: "wall" }); }
   if (cmd === "radio" || cmd === "play") { say(""); return radio.press(); }
+  if (cmd === "book" || cmd === "notes") { say(""); return router.go({ name: "book" }); }
   if (cmd === "red") { setRain(!rainOn); return say(rainOn ? "code rain on" : "code rain off"); }
   if (["blue", "exit", "logout", "quit"].includes(cmd)) { location.href = ORIGINAL_SITE; return; }
   if (cmd === ":)" || cmd === "smile") { say(""); return router.go({ name: "portrait" }); }
@@ -232,6 +238,14 @@ const wall = new Wall(
   () => innerWidth < 700 && innerHeight > innerWidth,
 );
 
+const book = new Book(
+  {
+    turn: (page) => router.go({ name: "book", page }, { replace: true }),
+    close: () => router.go({ name: "desk" }, { replace: true }),
+  },
+  reduced,
+);
+
 function lock(on: boolean) { root.classList.toggle("locked", on); }
 
 function rememberDeskFocus() {
@@ -251,6 +265,7 @@ async function render(to: Route, from: Route | null, how: string) {
   if (from?.name === "desk") rememberDeskFocus();
 
   if (to.name !== "portrait" && !portraitEl.hidden) portraitEl.hidden = true;
+  if (to.name !== "book" && from?.name === "book" && to.name !== "desk") book.hide();
 
   if (to.name === "desk") {
     lock(false);
@@ -260,6 +275,12 @@ async function render(to: Route, from: Route | null, how: string) {
       if (id !== navId) return;
       reader.hide();
       await camera.move([deskPose()], animate ? 420 : 0, "cubic-bezier(.4,0,.2,1)");
+    } else if (from?.name === "book") {
+      book.view.classList.remove("open");
+      await wait(160);
+      if (id !== navId) return;
+      book.hide();
+      await camera.move([POSES.bookDown, deskPose()], animate ? 520 : 0, "cubic-bezier(.3,0,.2,1)", [0.5, 1]);
     } else if (from?.name === "wall") {
       wall.view.classList.remove("open");
       await wait(180);
@@ -340,6 +361,39 @@ async function render(to: Route, from: Route | null, how: string) {
     }
     if (id !== navId) return;
     focus(to.id ? $("print-heading") : $("wall-title"));
+    return;
+  }
+
+  if (to.name === "book") {
+    lock(true);
+    reader.hide(); wall.hide();
+    await book.ensure();
+    if (id !== navId) return;
+    const page = to.page ?? 1;
+    if (!book.has(page)) {
+      pendingNote = "That page isn’t in the notebook, so here’s the first page.";
+      router.go({ name: "book" }, { replace: true });
+      return;
+    }
+    if (from?.name === "book") {
+      book.go(page, !reduced());
+      announce(pendingNote ?? $("book-pos").textContent ?? "");
+      pendingNote = null;
+      return;
+    }
+    book.page = page;
+    if (from?.name === "desk" && animate) {
+      const mv = camera.move([POSES.bookDown, POSES.book], 520, "cubic-bezier(.45,0,.25,1)", [0.4, 1]);
+      await wait(380);
+      if (id !== navId) return;
+      const opening = book.open(true);
+      focus($("book-title"));
+      await Promise.all([mv, opening]);
+    } else {
+      camera.set(POSES.book);
+      book.open(false);
+      focus($("book-title"));
+    }
     return;
   }
 

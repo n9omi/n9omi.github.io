@@ -5,12 +5,14 @@
 //   #/app/35mm/<photoId>   a file in the 35mm folder
 //   #/wall, #/wall/<id>    the photo wall, a print on it
 //   #/portrait             the :) portrait
+//   #/book, #/book/<page>  the notebook on the desk
 
 export type Route =
   | { name: "desk" }
   | { name: "app"; section: string; id?: string; query?: string }
   | { name: "wall"; id?: string }
-  | { name: "portrait" };
+  | { name: "portrait" }
+  | { name: "book"; page?: number };
 
 export function parse(hash: string): Route | null {
   const raw = hash.replace(/^#/, "");
@@ -22,6 +24,11 @@ export function parse(hash: string): Route | null {
   }
   if (parts[0] === "wall") return { name: "wall", id: parts[1] };
   if (parts[0] === "portrait") return { name: "portrait" };
+  if (parts[0] === "book") {
+    if (!parts[1]) return { name: "book" };
+    const n = Number(parts[1]);
+    return { name: "book", page: Number.isInteger(n) ? n : -1 };
+  }
   return null;
 }
 
@@ -31,6 +38,7 @@ export function format(r: Route): string {
     case "app": return "#/app/" + encodeURIComponent(r.section) + (r.id ? "/" + encodeURIComponent(r.id) : "") + (r.query ? "?" + r.query : "");
     case "wall": return "#/wall" + (r.id ? "/" + encodeURIComponent(r.id) : "");
     case "portrait": return "#/portrait";
+    case "book": return "#/book" + (r.page && r.page > 1 ? "/" + r.page : "");
   }
 }
 

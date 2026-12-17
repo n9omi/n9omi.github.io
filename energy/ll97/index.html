@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building emissions: Local Law 97 | Energy | Naomi Luna-Tinga</title>
+<meta name="description" content="Did New York City's Local Law 97 make buildings over their emissions cap cut faster than buildings under it? A difference-in-differences on the city's public benchmarking data, 2015 to 2025.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .tiles .panel .delta { color: var(--ink-3); font-size: 14px; margin: 2px 0 0; }
+  .tiles .panel .big { font-variant-numeric: normal; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 0 36px; margin: 18px 0 4px; }
+  .ctl .filters { margin: 6px 0; }
+  .result { font-size: 19px; line-height: 1.45; margin: 12px 0 4px; max-width: 820px; }
+  .subline { color: var(--ink-2); margin: 0 0 10px; max-width: 820px; font-size: 15px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 0 0 6px; padding: 0; font-size: 13px; color: var(--ink-2); }
+  .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: 4px; margin-right: 6px; }
+  .legend i.band { height: 10px; vertical-align: -1px; border-radius: 2px; }
+  .note { color: var(--ink-3); font-size: 13px; margin: 6px 0 0; max-width: 820px; }
+  dl.interp { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 0 24px; margin: 8px 0 0; max-width: 900px; }
+  dl.interp dt, dl.interp dd { margin: 0; padding: 10px 0; border-top: 1px solid var(--rule); }
+  dl.interp dt { font-weight: 700; }
+  dl.interp dd { color: var(--ink-2); }
+  dl.interp dd b { color: var(--ink); }
+  @media (max-width: 640px) { dl.interp { grid-template-columns: minmax(0, 1fr); } dl.interp dd { border-top: 0; padding-top: 0; } }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Energy</h1>
+<nav class="subnav" aria-label="Energy sections">
+  <a href="/energy/">Transmission 101</a>
+  <a href="/maps/mapping-power/">Mapping Power <span class="tag-ml">map</span></a>
+  <a href="/energy/ll97/" aria-current="page">Building emissions</a>
+</nav>
+<p class="lede" style="max-width:760px">Local Law 97, enacted in May 2019, caps the greenhouse gas emissions of most New York City buildings over 25,000 square feet, starting with calendar year 2024. Each building's cap is its floor area times a limit for its use. Buildings already under their cap had nothing to fix; buildings over it faced fines. If the law worked as intended, the second group should have cut emissions faster than the first. This page checks, using the city's own benchmarking disclosures.</p>
+<p class="asof" id="asof">Loading…</p>
+
+<div class="grid four tiles" id="tiles"></div>
+
+<div class="ctl">
+  <div class="filters" role="toolbar" aria-label="Buildings" data-k="key">
+    <button type="button" data-v="all">Apartments and offices</button>
+    <button type="button" data-v="mf">Apartments</button>
+    <button type="button" data-v="office">Offices</button>
+  </div>
+  <div class="filters" role="toolbar" aria-label="Comparison" data-k="sample">
+    <button type="button" data-v="all">Every building</button>
+    <button type="button" data-v="near">Within 25% of the cap</button>
+  </div>
+  <div class="filters" role="toolbar" aria-label="Outcome" data-k="out">
+    <button type="button" data-v="ghg">Emissions per sq ft</button>
+    <button type="button" data-v="eui">Energy use per sq ft</button>
+  </div>
+</div>
+
+<h2 id="share">How many buildings are over their cap</h2>
+<p class="lede" id="share-lede"></p>
+<div class="chart-box" id="share-chart"></div>
+
+<h2 id="did">Over the cap against under it</h2>
+<p class="result" id="result"></p>
+<p class="subline" id="sub"></p>
+<div class="grid two">
+  <div class="panel">
+    <h3>Change since 2018, by group</h3>
+    <p class="read" id="paths-read"></p>
+    <div class="chart-box" id="paths"></div>
+  </div>
+  <div class="panel">
+    <h3>The gap between them, year by year</h3>
+    <p class="read" id="study-read"></p>
+    <ul class="legend" aria-hidden="true"><li><i style="background:var(--series-1)"></i>Over-cap buildings against under-cap</li><li><i class="band" style="background:var(--series-1);opacity:.25"></i>95% range</li></ul>
+    <div class="chart-box" id="study"></div>
+  </div>
+</div>
+
+<h3 id="interp-h" style="margin:36px 0 2px">How to read this</h3>
+<dl class="interp" id="interp" aria-labelledby="interp-h"></dl>
+<p class="note" style="margin-top:18px">The method is laid out step by step on the <a href="/econometrics/did/">Difference-in-differences</a> tab, and the law itself is tracked on <a href="/law/nyc-local-laws/">NYC Local Laws</a>.</p>
+
+<details class="methods">
+  <summary>Sources and methods</summary>
+  <h3>Data</h3>
+  <p>The city's Local Law 84 energy and water benchmarking disclosures on <a href="https://data.cityofnewyork.us/">NYC Open Data</a>, one dataset per reporting year for calendar 2015 to 2021 and one for 2022 on. Owners report each year's energy use through the EPA's Portfolio Manager. The page keeps buildings of at least 50,000 square feet, which have had to report every year since 2015, whose largest use, multifamily housing or office, covers at least 90% of their floor area, so one limit applies to the whole building. Reports with implausible numbers are dropped: emissions under 0.001 or over 0.05 tCO2e per square foot, or weather-normalized energy use under 10 or over 400 kBtu per square foot. Only totals are published here, no building-level records.</p>
+  <h3>Emissions and caps</h3>
+  <p>Emissions are recomputed from each year's reported grid electricity, natural gas, No. 2 and No. 4 fuel oil and district steam with Local Law 97's coefficients for 2024–2029 (Administrative Code § 28-320.3.1.1): 0.000288962 tCO2e per kWh of electricity, and per kBtu 0.00005311 for gas, 0.00007421 and 0.00007529 for the two oils and 0.00004493 for steam. The same coefficients are used for every year, so a change reflects how much energy a building used and which fuels, not a cleaner grid. Other fuels are left out. Caps use the 2024–2029 limits (§ 28-320.3.1): 0.00675 tCO2e per square foot for apartments (occupancy group R-2) and 0.00846 for offices (group B).</p>
+  <h3>Comparison</h3>
+  <p>A building is over its cap if its average emissions in calendar 2015 and 2016 exceeded its 2024 cap. The estimates use 2017 on, so the years that sorted the buildings don't also measure them, with 2018 as the reference: the last full year before the law. The log of emissions per square foot (or of weather-normalized site energy use per square foot) is regressed on the over-cap group in each year, with building effects and building-type-by-year effects, by least squares, with standard errors clustered by building; the small-sample correction counts the regressors but not the building effects, which sit inside the clusters, as Stata's reghdfe does. Point estimates match a regression with a dummy for every building and year in Python's statsmodels. The difference-in-differences replaces the yearly terms with two: 2019–2023, after the law passed but before caps applied, and 2024 on. Effects are shown as percent changes.</p>
+  <h3>Limits</h3>
+  <p>Buildings sorted on two years of high emissions tend to come down anyway, as one-off bad years wash out. Comparing only buildings within a quarter of their cap, on either side, reduces that, because the two groups started much closer together. Rent-regulated apartment buildings and some others follow a list of required upgrades instead of a cap (Article 321); the public data don't say which they are, so some over-cap buildings here never faced a fine, which makes any effect look smaller. The city's 2015–2030 phase-out of No. 4 and No. 6 heating oil, gas price swings and the pandemic's emptied offices all moved emissions in these years; the type-by-year effects remove what they did to all buildings of a type alike, not what they did to high emitters in particular. The data are self-reported.</p>
+  <p>Data: <a href="/energy/ll97/data.json">data.json</a>. Code: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/energy/ll97/build.py">build.py</a> (data and estimates), <a href="https://github.com/n9omi/n9omi.github.io/blob/main/energy/ll97/ll97.js">ll97.js</a> (this page). Personal analysis of public data.</p>
+</details>
+
+<script src="/assets/charts.js"></script>
+<script src="/energy/ll97/ll97.js"></script>
+</body>
+</html>

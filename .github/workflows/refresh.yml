@@ -53,6 +53,12 @@ jobs:
           python3 labor/minimum-wage/build.py
         continue-on-error: true
 
+      - name: Local Law 97 (monthly; the script skips itself in between)
+        run: |
+          pip install --quiet numpy
+          python3 energy/ll97/build.py
+        continue-on-error: true
+
       - name: Law
         run: python3 law/build.py
         continue-on-error: true
@@ -69,7 +75,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A commodities/data.json econometrics/data.json labor/data.json labor/history.json labor/inequity/data.json labor/poverty/data.json labor/minimum-wage/data.json law/data.json law/cache.json radio/tracks.json maps/mapping-power/data
+          git add -A commodities/data.json econometrics/data.json labor/data.json labor/history.json labor/inequity/data.json labor/poverty/data.json labor/minimum-wage/data.json energy/ll97/data.json law/data.json law/cache.json radio/tracks.json maps/mapping-power/data
           if git diff --cached --quiet; then
             echo "No changes."
           else

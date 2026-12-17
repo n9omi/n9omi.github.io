@@ -10,6 +10,16 @@
 <style>
   .subnav a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--ink); }
   .prose { max-width: 720px; }
+  .did-ctl { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; margin: 14px 0 6px; font-size: 14px; color: var(--ink-2); }
+  .did-ctl label { display: inline-flex; gap: 6px; align-items: baseline; max-width: 100%; min-width: 0; }
+  .did-ctl select { font: inherit; font-size: 14px; padding: 3px 6px; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: var(--ink); min-width: 0; max-width: 100%; }
+  .did-ctl input { margin: 0 4px 0 0; }
+  .did-q { color: var(--ink-3); font-size: 14px; margin: 4px 0 0; max-width: 820px; min-height: 1em; }
+  .did-result { font-size: 19px; line-height: 1.45; margin: 8px 0 4px; max-width: 820px; }
+  .did-sub { color: var(--ink-2); margin: 0 0 10px; max-width: 820px; font-size: 15px; }
+  .did-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 0 0 6px; padding: 0; font-size: 13px; color: var(--ink-2); }
+  .did-legend i { display: inline-block; width: 14px; height: 2px; vertical-align: 4px; margin-right: 6px; }
+  .did-note { color: var(--ink-3); font-size: 13px; margin: 6px 0 0; max-width: 820px; }
   .prose p { margin: 0 0 12px; }
   ol.findings { max-width: 760px; padding-left: 20px; margin: 8px 0 0; }
   ol.findings li { margin: 0 0 14px; }
@@ -71,6 +81,7 @@
 <nav class="subnav" aria-label="Econometrics sections">
   <a href="/econometrics/">Model lab</a>
   <a href="/econometrics/events/" aria-current="page">Event studies</a>
+  <a href="/econometrics/did/">Difference-in-differences</a>
   <a href="/econometrics/markets/">Market forecasts</a>
 </nav>
 <p class="lede">When a government changes the rules for a strategic industry, how quickly do share prices move, and who gains? Fatjon Kaja and Kevin Foster, previously my undergrad advisor at City College CUNY, answered that for two kinds of shock: U.S. export controls on chips, and wars. This page re-runs their four events on free data, tests their conclusions on seven more, and lets you change every choice they made.</p>
@@ -175,6 +186,23 @@
   </div>
 </section>
 
+<h2 id="did">Targets against their peers</h2>
+<p class="lede" style="max-width:820px">An event study measures each firm against its own market. A difference-in-differences asks a narrower question: did the firms a rule was aimed at do worse, or better, than similar firms it left alone? Pick a chip rule and two groups; the comparison runs on the same daily prices as above. Everything is computed in your browser.</p>
+<div class="did-ctl">
+  <label>Event <select id="did-e"></select></label>
+  <label>Group <select id="did-a"></select></label>
+  <label>against <select id="did-b"></select></label>
+  <label>Days after <select id="did-post"><option value="5">5</option><option value="10">10</option><option value="20">20</option></select></label>
+  <label><input type="checkbox" id="did-adj">Net of each firm's home market</label>
+</div>
+<p class="did-q" id="did-q"></p>
+<p class="did-result" id="did-result">Loading…</p>
+<p class="did-sub" id="did-sub"></p>
+<ul class="did-legend" id="did-legend" aria-hidden="true"></ul>
+<div class="chart-box" id="did-chart"></div>
+<p class="did-note" id="did-note"></p>
+<p class="did-note">The method, worked through on a classic case: <a href="/econometrics/did/">Card and Krueger's minimum-wage study</a>.</p>
+
 <details class="methods">
   <summary>Sources and methods</summary>
   <h3>The papers</h3>
@@ -201,6 +229,8 @@
   <p>Dates are when the news became public. The October 2023 chip rule is dated October 17, as in the paper. The December 2024 event joins the U.S. rule of December 2 and China's ban on gallium, germanium and antimony exports to the U.S. the next day (<a href="https://cset.georgetown.edu/publication/china-rare-earth-export-ban/">MOFCOM Notice 2024 No. 46</a>). Where other news falls inside the window, the event's description says so. China suspended its October 2025 controls for a year after the October 30 meeting in Busan (<a href="https://www.caixinglobal.com/2025-10-31/energy-insider-china-pauses-rare-earth-lithium-battery-export-controls-102378008.html">Caixin</a>).</p>
   <h3>Where this differs from the papers</h3>
   <p>The chip paper's sample is seven times larger and leans toward small firms in Taiwan, China and Korea. In Taiwan and Korea a handful of chipmakers make up much of the index, so a market model on the local index absorbs part of an industry-wide shock: on the October 2022 rule, Taiwan's firms show +5% against TAIEX but −0.7% in raw returns. Switch the model to see it. The arms paper cumulates CARs from a month before each event and converts prices to dollars; this page works in local currency and cumulates from day −10.</p>
+  <h3>Targets against their peers</h3>
+  <p>For each group, the average across its firms of each day's log return, minus the log return of the firm's home-market index if netting out markets (a market-adjusted model, beta 1), with a firm's non-trading day counted as no change. The difference between the two groups' daily averages is regressed on a constant and an indicator for the days from the event, over the 60 trading days before it and the chosen number from day 0, with Newey–West standard errors (<a href="https://github.com/n9omi/n9omi.github.io/blob/main/assets/econ.js">econ.js</a>). The coefficient, the change in the average daily gap, times the number of days, is the cumulative effect; the constant is how fast the gap was already moving, which the estimate takes out. Ordinary days repeat the same calculation starting on every day more than 20 trading days from any event here, and count how often a gap at least as large opens. Toolmakers are the machinery industry (NAICS 333242); chipmakers and designers are the devices industry (334413).</p>
   <h3>Checks</h3>
   <p>The page's calculations (<a href="https://github.com/n9omi/n9omi.github.io/blob/main/econometrics/events/engine.js">engine.js</a>) were checked against an independent Python version using numpy and scipy (<a href="https://github.com/n9omi/n9omi.github.io/blob/main/econometrics/events/reference.py">reference.py</a>) for every event: firm counts, CARs, paths, bands, group results and placebo distributions agree to 1e−14, and p-values to 1e−7.</p>
   <p>Data: <a href="/econometrics/events/data.json">data.json</a>, built by <a href="https://github.com/n9omi/n9omi.github.io/blob/main/econometrics/events/build.py">build.py</a>. Page: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/econometrics/events/events.js">events.js</a>. A teaching tool, not investment advice.</p>
@@ -209,5 +239,7 @@
 <script src="/assets/charts.js"></script>
 <script src="/econometrics/events/engine.js"></script>
 <script src="/econometrics/events/events.js"></script>
+<script src="/assets/econ.js"></script>
+<script src="/econometrics/events/did.js"></script>
 </body>
 </html>

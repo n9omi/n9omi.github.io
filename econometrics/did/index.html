@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Difference-in-differences: Card and Krueger, replicated | Econometrics | Naomi Luna-Tinga</title>
+<meta name="description" content="A replication of Card and Krueger's 1994 study of New Jersey's minimum wage increase on the original survey of 410 fast-food restaurants, with every choice open to change.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .subnav a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .prose { max-width: 720px; }
+  .prose p { margin: 0 0 12px; }
+  [hidden] { display: none !important; }
+  .lab { margin: 22px 0 0; border-top: 1px solid var(--ink); }
+  .ctl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 18px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .ctl > .lab-k { color: var(--ink-3); font-size: 13px; }
+  .ctl .filters { margin: 0; }
+  .ctl .row { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; font-size: 14px; color: var(--ink-2); }
+  .ctl input[type="checkbox"] { margin: 0 4px 0 0; vertical-align: -1px; }
+  .ctl .what { color: var(--ink-3); font-size: 13px; margin: 2px 0 0; max-width: 720px; }
+  @media (max-width: 640px) { .ctl { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+  .headline { font-size: 21px; line-height: 1.4; margin: 22px 0 4px; max-width: 820px; }
+  .subline { color: var(--ink-2); margin: 0 0 14px; max-width: 820px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px 48px; margin-top: 8px; }
+  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  table.data td.match { color: var(--up); }
+  table.data td.diff { color: var(--down); }
+  table.data td small, table.data th small { display: block; color: var(--ink-3); font-size: 12px; font-weight: 400; }
+  table.data tr.total th, table.data tr.total td { font-weight: 700; border-top: 1px solid var(--ink); }
+  .sig { font-weight: 700; }
+  .note { color: var(--ink-3); font-size: 13px; margin: 6px 0 0; max-width: 820px; }
+  dl.interp { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 0 24px; margin: 8px 0 0; max-width: 900px; }
+  dl.interp dt, dl.interp dd { margin: 0; padding: 10px 0; border-top: 1px solid var(--rule); }
+  dl.interp dt { font-weight: 700; }
+  dl.interp dd { color: var(--ink-2); }
+  dl.interp dd b { color: var(--ink); }
+  @media (max-width: 640px) { dl.interp { grid-template-columns: minmax(0, 1fr); } dl.interp dd { border-top: 0; padding-top: 0; } }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Econometrics</h1>
+<nav class="subnav" aria-label="Econometrics sections">
+  <a href="/econometrics/">Model lab</a>
+  <a href="/econometrics/events/">Event studies</a>
+  <a href="/econometrics/did/" aria-current="page">Difference-in-differences</a>
+  <a href="/econometrics/markets/">Market forecasts</a>
+</nav>
+<div class="prose">
+  <p class="lede">On April 1, 1992, New Jersey raised its minimum wage from $4.25 to $5.05 an hour; Pennsylvania's stayed at $4.25. David Card and Alan Krueger surveyed 410 fast-food restaurants on both sides of the border a month or two before the increase and again seven to eight months after it. If the higher wage cost jobs, New Jersey's restaurants should have lost staff relative to Pennsylvania's. They didn't. This page re-runs the study on their original data and lets you change each choice they made.</p>
+</div>
+<p class="asof" id="asof">Loading the survey…</p>
+
+<h2>What replicates</h2>
+<p class="lede">The paper's main numbers, recomputed here from the 410 survey records. Card and Krueger, “Minimum Wages and Employment: A Case Study of the Fast-Food Industry in New Jersey and Pennsylvania,” <i>American Economic Review</i> 84(4), 1994, Tables 3 and 4.</p>
+<div class="tbl-wrap"><table class="data" id="rep"><caption class="vh">Paper against replication</caption><thead></thead><tbody></tbody></table></div>
+<p class="note" id="rep-note"></p>
+
+<h2 id="run">Change the choices</h2>
+<p class="lede">Every number below is recomputed in your browser when you change a setting.</p>
+<form class="lab" id="lab" onsubmit="return false" aria-label="Settings">
+  <div class="ctl"><span class="lab-k" id="k-cmp">Compare New Jersey with</span>
+    <div><div class="filters" role="toolbar" aria-labelledby="k-cmp" data-k="cmp">
+      <button type="button" data-v="pa">Pennsylvania</button>
+      <button type="button" data-v="nj">New Jersey stores already paying $5+</button>
+    </div><p class="what" id="cmp-what"></p></div></div>
+  <div class="ctl"><span class="lab-k" id="k-out">Outcome</span>
+    <div class="filters" role="toolbar" aria-labelledby="k-out" data-k="out">
+      <button type="button" data-v="fte">Employment</button>
+      <button type="button" data-v="wage">Starting wage</button>
+      <button type="button" data-v="ft">Full-time share</button>
+      <button type="button" data-v="meal">Price of a meal</button>
+      <button type="button" data-v="hours">Hours open</button>
+    </div></div>
+  <div class="ctl"><span class="lab-k" id="k-treat">Treatment</span>
+    <div><div class="filters" role="toolbar" aria-labelledby="k-treat" data-k="treat">
+      <button type="button" data-v="nj">In New Jersey</button>
+      <button type="button" data-v="gap">Wage gap</button>
+    </div><p class="what" id="treat-what"></p></div></div>
+  <div class="ctl"><span class="lab-k" id="k-pt">A part-time worker counts as</span>
+    <div class="filters" role="toolbar" aria-labelledby="k-pt" data-k="pt">
+      <button type="button" data-v="0.4">0.4 of a full-time worker</button>
+      <button type="button" data-v="0.5">0.5</button>
+      <button type="button" data-v="0.6">0.6</button>
+    </div></div>
+  <div class="ctl"><span class="lab-k" id="k-closed">Stores that closed</span>
+    <div class="filters" role="toolbar" aria-labelledby="k-closed" data-k="closed">
+      <button type="button" data-v="perm">Permanent closures count as zero jobs</button>
+      <button type="button" data-v="all">Temporary closures too</button>
+      <button type="button" data-v="drop">Leave closed stores out</button>
+    </div></div>
+  <div class="ctl"><span class="lab-k" id="k-smp">Stores</span>
+    <div class="filters" role="toolbar" aria-labelledby="k-smp" data-k="smp">
+      <button type="button" data-v="both">Answered both surveys</button>
+      <button type="button" data-v="wage">Also reported wages both times</button>
+    </div></div>
+  <div class="ctl"><span class="lab-k">Controls</span>
+    <div class="row"><label><input type="checkbox" data-c="ctl">Chain and company ownership</label><label><input type="checkbox" data-c="reg">Region</label></div></div>
+</form>
+
+<p class="headline" id="headline"></p>
+<p class="subline" id="subline"></p>
+
+<div class="two">
+  <div>
+    <h3 style="margin:8px 0 2px">Before and after</h3>
+    <p class="read" id="slope-read" style="color:var(--ink-2);font-size:14px;margin:0 0 6px"></p>
+    <div class="chart-box" id="slope"></div>
+  </div>
+  <div>
+    <h3 style="margin:8px 0 2px">The two differences</h3>
+    <p class="read" id="tbl-read" style="color:var(--ink-2);font-size:14px;margin:0 0 6px">Average per store, with standard errors.</p>
+    <div class="tbl-wrap"><table class="data" id="dd"><caption class="vh">Means before and after, and the difference-in-differences</caption><thead></thead><tbody></tbody></table></div>
+  </div>
+</div>
+
+<h3 style="margin:32px 0 2px">The regression</h3>
+<p class="read" id="reg-read" style="color:var(--ink-2);font-size:14px;margin:0 0 6px;max-width:820px"></p>
+<div class="tbl-wrap"><table class="data" id="reg"><caption class="vh">Regression of the change in the outcome</caption><thead></thead><tbody></tbody></table></div>
+<p class="note" id="reg-note"></p>
+
+<h3 id="interp-h" style="margin:32px 0 2px">How to interpret this</h3>
+<dl class="interp" id="interp" aria-labelledby="interp-h"></dl>
+
+<h2>What came after</h2>
+<div class="prose">
+  <p>The study set off a long argument. David Neumark and William Wascher collected payroll records from many of the same chains and found employment fell in New Jersey relative to Pennsylvania. Card and Krueger answered with government payroll data, which showed small, statistically insignificant effects. Both exchanges ran in the <i>American Economic Review</i> in December 2000.</p>
+  <p>The design outlasted the dispute. Comparing places that changed a policy with similar places that didn't, before and after, is now the standard way to study minimum wages and much else. Later work compares many pairs of neighboring counties or many state increases at once instead of one border. <a href="/labor/minimum-wage/">Minimum wage</a> on this site applies the same comparison to every state increase since 1990, and the <a href="/econometrics/#m=did">Model lab</a> lets you run it on any pair of monthly series.</p>
+</div>
+
+<details class="methods">
+  <summary>Sources and methods</summary>
+  <h3>Data</h3>
+  <p>David Card's replication files, <a href="https://davidcard.berkeley.edu/data_sets.html">njmin.zip</a>: 410 Burger King, KFC, Roy Rogers and Wendy's restaurants in New Jersey and eastern Pennsylvania, interviewed in February–March 1992 and again in November–December 1992. Employment in full-time equivalents is full-time workers plus managers plus a fraction of part-time workers, 0.5 in the paper. Six stores closed for good between the surveys and count as zero employment, as in the paper; four were closed temporarily and are missing unless you count them as zero. The price of a meal is a medium soda, small fries and a main item, with tax. The wage gap is how far a New Jersey store's first-survey starting wage was below the new $5.05, as a share of that wage, and zero for Pennsylvania stores and New Jersey stores already paying $5.05 or more.</p>
+  <h3>Estimates</h3>
+  <p>The before-and-after table uses stores with the outcome in both surveys, so its change rows and the difference-in-differences come from the same stores; its standard errors treat the two groups as independent. The regression puts each store's change in the outcome on a constant, the treatment and any controls, by least squares with conventional standard errors, as in the paper's Table 4. With no controls and the New Jersey treatment, its coefficient equals the table's difference-in-differences. The replication table fixes the paper's settings whatever you choose below it.</p>
+  <h3>Comparisons</h3>
+  <p>The New Jersey comparison follows the paper's Table 3: stores that already paid $5.00 or more before the increase should have been barely touched by it, so they act as a comparison for stores paying exactly $4.25. Stores in between are left out of that comparison.</p>
+  <p>Data: <a href="/econometrics/did/data.json">data.json</a>. Code: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/econometrics/did/ck.js">ck.js</a> (this page), <a href="https://github.com/n9omi/n9omi.github.io/blob/main/assets/econ.js">econ.js</a> (least squares), <a href="https://github.com/n9omi/n9omi.github.io/blob/main/econometrics/did/build.py">build.py</a> (data).</p>
+</details>
+
+<script src="/assets/charts.js"></script>
+<script src="/assets/econ.js"></script>
+<script src="/econometrics/did/ck.js"></script>
+</body>
+</html>

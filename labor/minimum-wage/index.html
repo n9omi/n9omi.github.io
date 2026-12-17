@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimum wage | Labor | Naomi Luna-Tinga</title>
+<meta name="description" content="Every state minimum-wage increase since 2003 compared with neighboring states that held theirs: restaurant jobs, hospitality jobs and pay, by difference-in-differences.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .tiles .panel .delta { color: var(--ink-3); font-size: 14px; margin: 2px 0 0; }
+  .tiles .panel .big { font-variant-numeric: normal; }
+  [hidden] { display: none !important; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; margin: 14px 0 6px; font-size: 14px; color: var(--ink-2); }
+  .pick label { display: inline-flex; gap: 6px; align-items: baseline; max-width: 100%; min-width: 0; }
+  .pick select { font: inherit; font-size: 14px; padding: 3px 6px; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: var(--ink); min-width: 0; max-width: 100%; }
+  .result { font-size: 19px; line-height: 1.45; margin: 8px 0 4px; max-width: 820px; }
+  .subline { color: var(--ink-2); margin: 0 0 10px; max-width: 820px; font-size: 15px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 0 0 6px; padding: 0; font-size: 13px; color: var(--ink-2); }
+  .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: 4px; margin-right: 6px; }
+  .legend i.band { height: 10px; vertical-align: -1px; border-radius: 2px; }
+  table.data tbody tr { cursor: pointer; }
+  table.data tbody tr:hover th, table.data tbody tr:hover td { background: #f6f6f6; }
+  table.data tbody tr.on th, table.data tbody tr.on td { background: #f3f7fd; }
+  table.data td.sig { font-weight: 700; }
+  table.data td.flag { color: var(--down); }
+  .note { color: var(--ink-3); font-size: 13px; margin: 6px 0 0; max-width: 820px; }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a> / <a href="/labor/">Labor</a></p>
+
+<h1>Labor</h1>
+<nav class="subnav" aria-label="Labor sections">
+  <a href="/labor/">US labor market</a>
+  <a href="/labor/inequity/">Wealth and income inequity</a>
+  <a href="/labor/poverty/">Poverty</a>
+  <a href="/labor/minimum-wage/" aria-current="page">Minimum wage</a>
+  <a href="/labor/ofw/">After Empire, the Visa<span class="tag-ml">research project</span></a>
+  <a href="/labor/nyc/">Who Gets to Work in New York?<span class="tag-ml">research project</span></a>
+</nav>
+<p class="lede" id="lede">When a state raises its minimum wage, do restaurants cut jobs relative to the neighboring states that didn't? This is <a href="/econometrics/did/">Card and Krueger's New Jersey–Pennsylvania comparison</a>, applied to every state increase since 2003 with BLS payroll counts.</p>
+<p class="asof" id="asof">Loading…</p>
+
+<div class="grid four tiles" id="tiles"></div>
+
+<h2 id="pooled">All the increases together</h2>
+<p class="lede" id="pooled-lede"></p>
+<div class="filters" role="toolbar" aria-label="Outcome" id="out">
+  <button type="button" data-out="rest" aria-pressed="true">Restaurant jobs</button>
+  <button type="button" data-out="lh" aria-pressed="false">Hospitality jobs</button>
+  <button type="button" data-out="pay" aria-pressed="false">Hospitality pay</button>
+</div>
+<p class="result" id="pooled-result"></p>
+<p class="subline" id="pooled-sub"></p>
+<ul class="legend" aria-hidden="true"><li><i style="background:var(--series-1)"></i>Raising state against its neighbors</li><li><i class="band" style="background:var(--series-1);opacity:.25"></i>95% range</li></ul>
+<div class="chart-box" id="pooled-chart"></div>
+<p class="note" id="pooled-note"></p>
+
+<h2 id="one">One increase at a time</h2>
+<p class="lede">Pick an increase. The chart follows the raising state and the average of its neighbors that held their minimum wage, each against its own average in the two years before.</p>
+<div class="pick"><label>Increase <select id="ev"></select></label></div>
+<p class="result" id="one-result"></p>
+<p class="subline" id="one-sub"></p>
+<ul class="legend" id="one-legend" aria-hidden="true"></ul>
+<div class="chart-box" id="one-chart"></div>
+<p class="note" id="one-note"></p>
+
+<h2 id="all">Every increase</h2>
+<p class="lede" id="all-lede">Each increase on its own, for the outcome chosen above. Click a row to chart it. ⚑ marks increases where the gap with the neighbors was already drifting before, so their estimate is less trustworthy; † marks those whose window includes the pandemic, which are left out of the combined estimate. One state against one or two neighbors is a thin comparison, and its p-value counts only month-to-month noise in the gap, not the drifts and shocks that make a single state pull away from its neighbors, so it overstates certainty. The combined estimate, with standard errors clustered by state, is the one to lean on.</p>
+<div class="tbl-wrap"><table class="data" id="tbl"><caption class="vh">Every qualifying state minimum-wage increase</caption><thead></thead><tbody></tbody></table></div>
+
+<details class="methods">
+  <summary>Sources and methods</summary>
+  <h3>Data</h3>
+  <p>State minimum wages are the Department of Labor's yearly table of state rates, by way of FRED (STTMINWG plus the state's postal code). Where a state has no minimum wage of its own, or one below the federal rate, the federal minimum applies. Where a state sets several rates, as New York does by region, the series uses its highest. Restaurant jobs are BLS state payroll counts for food services and drinking places, and hospitality jobs for leisure and hospitality, both seasonally adjusted; hospitality pay is average hourly earnings of all employees in leisure and hospitality, published from 2007 and not seasonally adjusted. All come from the Current Employment Statistics survey by way of FRED. The data refresh weekly.</p>
+  <h3>Which increases count</h3>
+  <p>An increase counts when a state's January 1 rate rose at least 5% over the year before, had not risen in the year before that, and at least one bordering state kept the same rate from two years before the increase to two years after. Increases that only matched a federal rise are left out. The Labor Department dates its table to January 1, but for some states it lists a rise that took effect later in that year: Maryland's July 2015 increase shows under 2015, for instance. Each event is dated to January of the year the higher rate first appears, so a mid-year increase starts the after-period up to six months early, which blurs the first quarters. Increases whose four-year window runs into 2020 or 2021 are shown one at a time but left out of the combined estimate, because the pandemic hit hospitality jobs in some states far harder than in their neighbors. Later increases in the raising state stay in, so each estimate is the effect of the path the state started on, not of one step.</p>
+  <h3>Estimates</h3>
+  <p>One increase: the log of the raising state's outcome minus the average log of its steady neighbors, regressed on a constant and an indicator for the 24 months from the event, against the 24 months before, with Newey–West standard errors; the pre-event drift and placebo are as in the <a href="/econometrics/#m=did">Model lab</a>. All increases together: a stacked difference-in-differences, which avoids comparing a state with others that raised their minimum earlier. Each increase gets its own panel of the raising state and its steady neighbors over the same 48 months; the panels are stacked, and the log outcome is regressed on the raising state's after-the-event indicator with panel-by-state and panel-by-month effects. Standard errors are clustered by state, since a state can appear in several panels. The quarter-by-quarter chart replaces the single indicator with one for each quarter from the event, leaving out the quarter just before it. Effects are shown as percent changes.</p>
+  <h3>Limits</h3>
+  <p>States choose when to raise their minimum wage, often when their economy is doing well, which the comparison with neighbors only partly removes. Statewide counts mix places where the minimum binds with places where most restaurant jobs already pay more. Neighbors can be affected too, if workers or customers cross the border. And a state-level comparison can't see hours, prices or turnover, which is where many employers adjust.</p>
+  <p>Data: <a href="/labor/minimum-wage/data.json">data.json</a>. Code: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/labor/minimum-wage/mw.js">mw.js</a> (this page), <a href="https://github.com/n9omi/n9omi.github.io/blob/main/labor/minimum-wage/build.py">build.py</a> (data and the stacked estimate), <a href="https://github.com/n9omi/n9omi.github.io/blob/main/assets/econ.js">econ.js</a> (single-increase estimate).</p>
+</details>
+
+<script src="/assets/charts.js"></script>
+<script src="/assets/econ.js"></script>
+<script src="/labor/minimum-wage/mw.js"></script>
+</body>
+</html>

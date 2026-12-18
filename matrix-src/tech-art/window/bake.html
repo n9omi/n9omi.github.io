@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Bake window splat</title>
+<p id="out">baking…</p>
+<script type="module">
+// Dev-only: packs bake/city.bin (from build.py) into a standard .spz with Spark.
+import * as THREE from "three";
+import { PackedSplats, writeSpz } from "@sparkjsdev/spark";
+const buf = await (await fetch("./bake/city.bin")).arrayBuffer();
+const a = new Float32Array(buf);
+const n = a.length / 9;
+const packed = new PackedSplats({ maxSplats: n });
+const c = new THREE.Vector3(), s = new THREE.Vector3(), q = new THREE.Quaternion(), col = new THREE.Color();
+for (let i = 0; i < n; i++) {
+  const o = i * 9;
+  c.set(a[o], a[o + 1], a[o + 2]);
+  s.set(a[o + 3], a[o + 4], a[o + 5]);
+  col.r = a[o + 6]; col.g = a[o + 7]; col.b = a[o + 8];
+  packed.pushSplat(c, s, q, 0.98, col);
+}
+const { fileBytes } = await writeSpz(packed, { maxSh: 0, fractionalBits: 6 });
+window.__spz = fileBytes;
+document.getElementById("out").textContent = `done ${n} splats, ${fileBytes.length} bytes`;
+</script>

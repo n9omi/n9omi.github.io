@@ -13,5 +13,10 @@
   "devDependencies": {
     "typescript": "7.1.2",
     "vite": "8.4.4"
+  },
+  "dependencies": {
+    "@sparkjsdev/spark": "2.4.0",
+    "@types/three": "0.187.0",
+    "three": "0.187.0"
   }
 }

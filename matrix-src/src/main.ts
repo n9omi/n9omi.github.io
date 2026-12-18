@@ -1,7 +1,7 @@
 import { Router, announce, type Route } from "./router";
-import { Camera, fit } from "./camera";
-import { HOTSPOTS, POSES, SECTIONS, ORIGINAL_SITE, type Pose } from "./scene";
-import { Rain } from "./rain";
+import { SECTIONS, ORIGINAL_SITE } from "./scene";
+import { DeskRoom, type PoseName, type RoomView } from "./room";
+import { SCREEN, VIEW } from "./window/data";
 import { Wall } from "./wall";
 import { Reader } from "./reader";
 import { Radio } from "./radio";
@@ -9,8 +9,10 @@ import { drawPortrait } from "./portrait";
 import { Book } from "./book";
 import { getPref, setPref } from "./prefs";
 
-// Shell: owns history, the directory, focus and status. The room is a still
-// plate with real controls laid over it; nothing here needs a GPU.
+// Shell: owns history, the directory, focus and status. The room behind it is
+// either the green desk (a still plate with real controls laid over it, no
+// GPU needed) or the window room (three.js, loaded on demand). The directory
+// and every view work the same in both, and without either.
 
 const root = document.documentElement;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -23,55 +25,103 @@ const reduced = () => reducedMQ.matches;
 const stage = $("stage");
 const deskLayer = $("desk-layer");
 const dir = $("directory");
-const hotspotsEl = $("hotspots");
 const portraitEl = $("portrait");
+const winStage = $("win-stage");
+const winOverlay = $("win-overlay");
 
 let mode: "desk" | "strip" = "desk";
 let navId = 0;
 let deskFocusId: string | null = null;
 let pendingNote: string | null = null;
 
-const camera = new Camera(deskLayer, stage, reduced);
-camera.onScale = (s) => deskLayer.style.setProperty("--cam-s", String(s));
-
-const rain = new Rain($<HTMLCanvasElement>("rain"));
 let rainOn = getPref("rain", false);
 let still = getPref("still", false);
 
-// ---- hotspots ------------------------------------------------------------
+// ---- rooms -----------------------------------------------------------------
 
-const NAMES: Record<string, string> = {
-  wall: "Photo wall",
-  speaker: "Radio (speaker)",
-  headphones: "Radio (headphones)",
-  phone: "Telephone: Workers Hotline Bling",
-  book: "Book: notes on The Ecstasy of Communication",
-  red: "Red capsule: code rain outside the window",
-  blue: "Blue capsule: leave for the original site",
-};
+const deskRoom = (() => {
+  let r: DeskRoom | null = null;
+  return () => (r ??= new DeskRoom({
+    stage, layer: deskLayer, hotspots: $("hotspots"), rain: $<HTMLCanvasElement>("rain"), reduced,
+    phone: () => mode === "strip" && phoneMQ.matches,
+  }));
+})();
 
-const hotEls = HOTSPOTS.map((h) => {
-  const el = h.kind === "link" ? document.createElement("a") : document.createElement("button");
-  if (el instanceof HTMLAnchorElement) el.href = h.href!;
-  else el.type = "button";
-  el.id = "hot-" + h.id;
-  el.className = "hot hot-" + h.id;
-  el.dataset.hot = h.id;
-  el.style.left = h.rect.x + "px";
-  el.style.top = h.rect.y + "px";
-  el.style.width = h.rect.w + "px";
-  el.style.height = h.rect.h + "px";
-  el.setAttribute("aria-label", NAMES[h.id] ?? h.label);
-  const tag = document.createElement("span");
-  tag.className = "tag";
-  tag.setAttribute("aria-hidden", "true");
-  tag.textContent = h.label;
-  el.append(tag);
-  hotspotsEl.append(el);
-  return el;
-});
+/** Stands in for the window room while three.js loads: poster and directory only. */
+class PosterRoom implements RoomView {
+  kind = "window" as const;
+  bookCover = false;
+  pose: PoseName = "rest";
+  async go(to: PoseName) { this.pose = to; }
+  relayout() { placePoster(); }
+  setRain() {}
+  setMoving() {}
+  setActive() {}
+  hotspots() { return []; }
+}
 
-const radioButtons = () => [$("hot-speaker"), $("hot-headphones"), ...document.querySelectorAll<HTMLElement>('[data-act="radio"]')];
+let room: RoomView = root.dataset.room === "window" ? new PosterRoom() : deskRoom();
+let pose: PoseName = "rest";
+
+/** Rest view of the window room without three.js: fit VIEW.rest into the stage. */
+function restFit() {
+  const r = stage.getBoundingClientRect();
+  const A = (r.width || 1) / (r.height || 1);
+  const v = mode === "strip" && phoneMQ.matches ? VIEW.restPhone : VIEW.rest;
+  let w = v.w, h = v.h;
+  if (w / h > A) h = w / A; else w = h * A;
+  const k = r.width / w;
+  const x0 = v.x + v.w / 2 - w / 2, y0 = v.y + v.h / 2 - h / 2;
+  return { k, x0, y0 };
+}
+
+function placePoster() {
+  const { k, x0, y0 } = restFit();
+  const img = $("win-poster");
+  img.style.width = 1552 * k + "px";
+  img.style.transform = `translate(${(60 - x0) * k}px, ${(8 - y0) * k}px)`;
+  if (mode === "desk" && dir.classList.contains("win")) {
+    // The directory sits on the CRT glass as a flat quad until the 3D room takes over.
+    const q = SCREEN.map(([x, y]) => [(x - x0) * k, (y - y0) * k]);
+    const w = dir.offsetWidth, h = dir.offsetHeight;
+    const sx = (q[1][0] - q[0][0]) / w, sy = (q[3][1] - q[0][1]) / h;
+    dir.style.transform = `translate(${q[0][0]}px, ${q[0][1]}px) scale(${sx}, ${sy})`;
+  }
+}
+
+async function startWindowRoom() {
+  winStage.hidden = false;
+  try {
+    const { WindowRoom } = await import("./window/room");
+    const canvas = $<HTMLCanvasElement>("win-canvas");
+    const win = new WindowRoom({
+      stage, host: winOverlay, canvas, dir, reduced,
+      narrow: () => mode === "strip" && phoneMQ.matches,
+      deskMode: () => mode === "desk",
+      onLost: () => { root.classList.remove("win-ready"); announce("The 3D room stopped drawing. Switch rooms, or reload to try again."); },
+    });
+    await win.load();
+    room = win;
+    root.classList.add("win-ready");
+    applyMode();
+    await win.go(pose, false);
+    win.setRain(rainOn);
+    win.setMoving(!still && !reduced());
+    win.setActive(router.current?.name === "desk" || router.current?.name === "portrait");
+  } catch (err) {
+    console.warn("window room unavailable", err);
+    root.dataset.room = "desk";
+    root.classList.replace("room-window", "room-desk");
+    winStage.hidden = true;
+    room = deskRoom();
+    applyMode();
+    await room.go(pose, false);
+    room.setRain(rainOn);
+    announce("This browser can’t draw the window room, so here’s the desk.");
+  }
+}
+
+const radioButtons = () => [...document.querySelectorAll<HTMLElement>('[data-hot="speaker"], [data-hot="headphones"], [data-hot="radio"], [data-act="radio"]')];
 const radio = new Radio(radioButtons);
 
 function act(name: string) {
@@ -80,9 +130,18 @@ function act(name: string) {
   else if (name === "book") router.go({ name: "book" });
   else if (name === "speaker" || name === "headphones" || name === "radio") radio.press();
   else if (name === "motion") setStill(!still);
+  else if (name === "room") switchRoom();
 }
 
-hotspotsEl.addEventListener("click", (e) => {
+function switchRoom() {
+  const next = room.kind === "window" ? "desk" : "window";
+  try { localStorage.setItem("n9omi.matrix.room", next); } catch { /* not kept */ }
+  const u = new URL(location.href);
+  u.searchParams.set("room", next);
+  location.replace(u.toString());
+}
+
+document.addEventListener("click", (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>(".hot");
   if (!el || el.tagName === "A") return;
   act(el.dataset.hot!);
@@ -98,9 +157,8 @@ function setRain(on: boolean, quiet = false) {
   rainOn = on;
   setPref("rain", on);
   root.classList.toggle("rain-on", on);
-  rain.on = on;
-  rain.update();
-  $("hot-red").setAttribute("aria-pressed", String(on));
+  room.setRain(on);
+  document.getElementById("hot-red")?.setAttribute("aria-pressed", String(on));
   document.querySelectorAll('[data-act="red"]').forEach((b) => b.setAttribute("aria-pressed", String(on)));
   if (!quiet) announce(on ? "Code rain outside the window." : "The window is back to rain.");
 }
@@ -109,8 +167,7 @@ function setStill(on: boolean) {
   still = on;
   setPref("still", on);
   root.classList.toggle("still", on);
-  rain.moving = !on && !reduced();
-  rain.update();
+  room.setMoving(!on && !reduced());
   document.querySelectorAll<HTMLElement>('[data-act="motion"]').forEach((b) => {
     b.setAttribute("aria-pressed", String(on));
     b.textContent = on ? "Resume motion" : "Pause motion";
@@ -120,43 +177,35 @@ reducedMQ.addEventListener("change", () => setStill(still));
 
 // ---- layout modes ----------------------------------------------------------
 
-function deskPose(): Pose {
-  if (mode === "strip" && phoneMQ.matches) return POSES.deskPhone;
-  return POSES.desk;
-}
-
-function poseFor(r: Route | null): Pose {
-  if (r?.name === "app") return POSES.crt;
-  if (r?.name === "wall") return POSES.wallPush;
-  if (r?.name === "book") return POSES.book;
-  return deskPose();
-}
-
 function applyMode() {
   mode = deskMQ.matches ? "desk" : "strip";
   root.classList.toggle("mode-desk", mode === "desk");
   root.classList.toggle("mode-strip", mode === "strip");
+  const win = room.kind === "window";
   if (mode === "desk") {
     dir.classList.add("crt"); dir.classList.remove("dir");
-    if (dir.parentElement !== deskLayer) deskLayer.prepend(dir);
+    dir.classList.toggle("win", win);
+    const home = win ? winOverlay : deskLayer;
+    if (dir.parentElement !== home) home.prepend(dir);
   } else {
-    dir.classList.remove("crt"); dir.classList.add("dir");
+    dir.classList.remove("crt", "win"); dir.classList.add("dir");
+    dir.style.transform = "";
     if (dir.previousElementSibling !== stage) stage.after(dir);
   }
   // In the strip the controls row is the keyboard path; the room is pointer-only.
-  for (const h of hotEls) {
+  for (const h of room.hotspots()) {
     if (mode === "desk") { h.removeAttribute("tabindex"); h.removeAttribute("aria-hidden"); }
     else { h.tabIndex = -1; h.setAttribute("aria-hidden", "true"); }
   }
+  document.querySelectorAll<HTMLElement>('[data-act="room"]').forEach((b) => {
+    b.textContent = win ? "Switch to the desk room" : "Switch to the window room";
+  });
   relayout();
 }
 
 function relayout() {
-  camera.set(poseFor(router?.current ?? null));
+  room.relayout();
   wall.camera.refresh();
-  const r = stage.getBoundingClientRect();
-  const s = fit(deskPose(), r.width || innerWidth, r.height || innerHeight).s;
-  rain.resize(s);
 }
 
 let resizeRaf = 0;
@@ -260,8 +309,7 @@ async function render(to: Route, from: Route | null, how: string) {
   const id = ++navId;
   const cold = how === "cold" || !from;
   const animate = !cold && !reduced();
-  rain.visible = to.name === "desk" || to.name === "portrait";
-  rain.update();
+  room.setActive(to.name === "desk" || to.name === "portrait");
   if (from?.name === "desk") rememberDeskFocus();
 
   if (to.name !== "portrait" && !portraitEl.hidden) portraitEl.hidden = true;
@@ -274,23 +322,22 @@ async function render(to: Route, from: Route | null, how: string) {
       await wait(100);
       if (id !== navId) return;
       reader.hide();
-      await camera.move([deskPose()], animate ? 420 : 0, "cubic-bezier(.4,0,.2,1)");
+      await goRoom("rest", animate);
     } else if (from?.name === "book") {
       book.view.classList.remove("open");
       await wait(160);
       if (id !== navId) return;
       book.hide();
-      await camera.move([POSES.bookDown, deskPose()], animate ? 520 : 0, "cubic-bezier(.3,0,.2,1)", [0.5, 1]);
+      await goRoom("rest", animate);
     } else if (from?.name === "wall") {
       wall.view.classList.remove("open");
       await wait(180);
       if (id !== navId) return;
       wall.hide();
-      camera.set(POSES.wallPush);
-      await camera.move([POSES.wallPan, deskPose()], animate ? 640 : 0, "cubic-bezier(.3,0,.2,1)", [0.55, 1]);
+      await goRoom("rest", animate);
     } else {
       reader.hide(); wall.hide();
-      camera.set(deskPose());
+      await goRoom("rest", false);
     }
     if (id !== navId) return;
     const back = deskFocusId ? document.getElementById(deskFocusId) : null;
@@ -312,13 +359,13 @@ async function render(to: Route, from: Route | null, how: string) {
     if (from?.name === "app") { focus(reader.focusTarget(prevFile)); return; }
     wall.hide();
     if (from?.name === "desk" && animate) {
-      const mv = camera.move([POSES.crt], 420, "cubic-bezier(.4,0,.2,1)");
+      const mv = goRoom("crt", true);
       await wait(320);
       if (id !== navId) return;
       reader.show();
       await mv;
     } else {
-      camera.set(POSES.crt);
+      goRoom("crt", false);
       reader.show();
     }
     if (id !== navId) return;
@@ -342,7 +389,7 @@ async function render(to: Route, from: Route | null, how: string) {
     }
     if (from?.name === "desk" && animate) {
       // Pan left, then push in toward the plaster; the wall fades up at the end.
-      const mv = camera.move([POSES.wallPan, POSES.wallPush], 760, "cubic-bezier(.45,0,.25,1)", [0.45, 1]);
+      const mv = goRoom("wall", true);
       await building;
       await wait(Math.max(0, 500 - 0));
       if (id !== navId) return;
@@ -355,7 +402,7 @@ async function render(to: Route, from: Route | null, how: string) {
       await building;
       if (id !== navId) return;
       if (to.id && !wall.has(to.id)) return unknownPrint();
-      camera.set(POSES.wallPush);
+      goRoom("wall", false);
       wall.show();
       await wall.select(to.id ?? null, false);
     }
@@ -383,14 +430,14 @@ async function render(to: Route, from: Route | null, how: string) {
     }
     book.page = page;
     if (from?.name === "desk" && animate) {
-      const mv = camera.move([POSES.bookDown, POSES.book], 520, "cubic-bezier(.45,0,.25,1)", [0.4, 1]);
+      const mv = goRoom("book", true);
       await wait(380);
       if (id !== navId) return;
-      const opening = book.open(true);
+      const opening = book.open(room.bookCover);
       focus($("book-title"));
       await Promise.all([mv, opening]);
     } else {
-      camera.set(POSES.book);
+      goRoom("book", false);
       book.open(false);
       focus($("book-title"));
     }
@@ -400,13 +447,18 @@ async function render(to: Route, from: Route | null, how: string) {
   if (to.name === "portrait") {
     lock(true);
     reader.hide(); wall.hide();
-    camera.set(deskPose());
+    goRoom("rest", false);
     portraitEl.hidden = false;
     focus($("portrait-title"));
     drawPortrait($<HTMLCanvasElement>("portrait-canvas")).catch(() => {
       $("portrait-canvas").setAttribute("aria-label", "The portrait couldn’t load just now.");
     });
   }
+}
+
+function goRoom(p: PoseName, animate: boolean) {
+  pose = p;
+  return room.go(p, animate);
 }
 
 function unknownPrint() {
@@ -433,7 +485,11 @@ const router = new Router((to, from, how) => { render(to, from, how); });
 
 // ---- start -----------------------------------------------------------------
 
+if (room.kind === "window") winStage.hidden = false;
 setRain(rainOn, true);
 setStill(still);
 applyMode();
 router.start();
+if (root.dataset.room === "window") startWindowRoom();
+// Keyboard focus in the room settles any pointer parallax.
+$("room").addEventListener("focusin", () => (room as RoomView & { settle?: () => void }).settle?.());

@@ -18,6 +18,37 @@ npm run build    # type-checks, then writes ../themes/matrix/
 
 Commit both `matrix-src/` and the built `themes/matrix/`. GitHub Pages serves the build.
 
+## Two rooms
+
+- **Window room** (three.js, the default where WebGL2 is available). Naomi's retro desk sits in front of
+  her big rainy window. It is built from her two pictures (`tech-art/window/sources/`):
+  - the desk and the room are textured meshes shaped by depth from Depth Anything V2 (base, ONNX), so the
+    room moves with real parallax as the camera moves;
+  - the city outside is a Gaussian splat, `src/assets/window/window.spz` (151,633 splats, about 1 MB), rendered
+    with Spark. It comes from **one picture with estimated depth**, not a trained multi-view reconstruction. The model
+    read the rainy glass as flat, so the city's depth is layered by hand: the HOTEL tower is nearest, then its
+    neighbour and the left towers, with haze and contrast setting the far skyline. Swap in a trained `.spz`
+    later without touching the code;
+  - rain runs down the glass and the red capsule's code rain is a shader on the glass, masked to the panes;
+  - the capsules are real 3D objects on the desk;
+  - the CRT directory, the capsules and every object stay HTML controls, placed from the 3D scene each frame.
+  Until three.js arrives (about 1.1 MB gzipped, loaded only for this room), a matching poster shows with the
+  directory already on the CRT. If WebGL2 is missing, data saving is on, or the room fails, you get the desk room.
+- **Desk room** (2.5D, no GPU): the green desk render with HTML laid over it.
+
+"Switch room" (bottom right, and in the room row on small screens) swaps rooms and remembers the choice.
+`?room=desk` or `?room=window` picks one directly.
+
+### Rebuilding the window room
+
+```
+python3 tech-art/window/build.py   # layers, depth grids, poster, bake/city.bin
+npm run dev                        # then open /themes/matrix/tech-art/window/bake.html
+                                   # and save window.__spz to src/assets/window/window.spz
+```
+
+The depth maps are stored in `sources/` (16-bit, half size), so rebuilding doesn't need the model.
+
 ## What works
 
 | Object / entry | Does |
@@ -28,9 +59,10 @@ Commit both `matrix-src/` and the built `themes/matrix/`. GitHub Pages serves th
 | Blue capsule | Ordinary link to https://n9omi.github.io/ |
 | Far-left wall | Pans left and pushes in to the taped prints. Pick a print to inspect it in place; ← → step through them, Escape steps out. |
 | 35mm | Folder of the Shuffle album snapshot (`/film/shuffle.json`), with a file view. Wall and folder use the same Flickr IDs. |
-| Speaker / headphones | One Spotify player. Nothing loads or plays until pressed; the buttons show what the player reports. |
+| Speaker / headphones (window room: the modem's level meter) | One Spotify player. Nothing loads or plays until pressed; the buttons show what the player reports. |
 | Book | Moves down to the book, the cover swings open about the spine, and it opens to the notebook: notes on *The Ecstasy of Communication* (Baudrillard, 1988). Pages turn with Previous/Next or ← →, and the text stays selectable. |
 | Phone | `/workersHLB/` |
+| Notebook (window room) | Opens the same notebook as the book. |
 | :) | `/img/smile.jpg` drawn in cyan and near-black with scan dropout (the file is untouched) |
 
 Routes: `#/desk`, `#/app/<section>`, `#/app/35mm/<id>`, `#/wall`, `#/wall/<id>`, `#/book`, `#/book/<page>`, `#/portrait`.
@@ -64,7 +96,7 @@ Phones see a crop around the window, the capsules and the phone.
 
 - Notes for the book's chapters: only the citation and the contents page exist so far. The cover still
   reads "Simulations / Jean Baudrillard", as chosen. The spec lists cover art among the things to clear before release.
-- The Blender master, GLB, WebGL2/WebGPU renderers, splats, Render Lab (M1, M3, M4).
+- The Blender master and GLB, a trained multi-view splat, WebGPU, and the Render Lab (M1, M3, M4).
 - Alt text for the photos: the album only has roll labels ("ph 24 2", "Siargao 25").
 - Restoring each tab's scroll and filters on Back, and canvas charts inside framed pages, which draw before the
   overlay font arrives.

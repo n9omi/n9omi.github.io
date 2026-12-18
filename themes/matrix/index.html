@@ -9,9 +9,30 @@
 <meta name="theme-color" content="#030b09">
 <link rel="preload" href="/themes/matrix/fonts/dejavu-sans-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/themes/matrix/fonts/dejavu-sans-mono-700.woff2" as="font" type="font/woff2" crossorigin>
-<script>document.documentElement.className = "js";</script>
-  <script type="module" crossorigin src="/themes/matrix/assets/index-D_85n_gw.js"></script>
-  <link rel="stylesheet" crossorigin href="/themes/matrix/assets/index-B6pcAtye.css">
+<script>
+// Pick the room before first paint: ?room= wins, then the visitor's last choice,
+// then the window room where WebGL2 is available (and data isn't being saved).
+(function () {
+  var d = document.documentElement, r = "desk", gl = null;
+  d.className = "js";
+  try {
+    var q = new URLSearchParams(location.search).get("room");
+    var p = q || localStorage.getItem("n9omi.matrix.room");
+    if (q) localStorage.setItem("n9omi.matrix.room", q);
+    var c = document.createElement("canvas");
+    gl = window.WebGL2RenderingContext && c.getContext("webgl2");
+    var lose = gl && gl.getExtension("WEBGL_lose_context");
+    if (lose) lose.loseContext();
+    var save = navigator.connection && navigator.connection.saveData;
+    r = p === "desk" || !gl || save ? "desk" : "window";
+  } catch (e) { r = "desk"; }
+  d.classList.add("room-" + r);
+  d.dataset.room = r;
+  d.dataset.webgl = gl ? "1" : "0";
+})();
+</script>
+  <script type="module" crossorigin src="/themes/matrix/assets/index-DOonkzeE.js"></script>
+  <link rel="stylesheet" crossorigin href="/themes/matrix/assets/index-DbDcyLhF.css">
 </head>
 <body>
 <a class="skip" href="#directory">Skip to directory</a>
@@ -66,6 +87,11 @@
         <div id="hotspots"></div>
       </div>
     </div>
+    <div class="win-stage" id="win-stage" hidden>
+      <img class="win-poster" id="win-poster" src="/themes/matrix/assets/poster-DCCvAY3B.webp" width="1552" height="873" alt="Naomi’s desk at night in front of a tall rainy window: a cream CRT, a desk lamp, a notebook, a modem and a telephone; outside, lit towers and a red and teal HOTEL sign.">
+      <canvas id="win-canvas" aria-hidden="true"></canvas>
+      <div class="win-overlay" id="win-overlay"></div>
+    </div>
   </div>
 
   <div class="room-controls" id="room-controls" aria-label="Room">
@@ -76,9 +102,11 @@
     <button type="button" data-act="radio" aria-pressed="false">Radio</button>
     <a href="/workersHLB/">Phone · Workers Hotline Bling</a>
     <button type="button" data-act="motion" aria-pressed="false">Pause motion</button>
+    <button type="button" data-act="room">Switch room</button>
   </div>
   <div class="hud" id="hud">
-    <button type="button" data-act="motion" aria-pressed="false">Pause motion</button>
+    <button type="button" data-act="motion" class="hud-motion" aria-pressed="false">Pause motion</button>
+    <button type="button" data-act="room">Switch room</button>
   </div>
 </main>
 

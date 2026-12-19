@@ -19,7 +19,10 @@
   .ctl .filters { margin: 0; }
   table.data td.sorted { font-weight: 700; }
   table.data tr.us th, table.data tr.us td { background: #f6f6f6; }
-  @media (max-width: 640px) { .hbars li { grid-template-columns: 1fr; gap: 2px; } }
+  .ai-split .hbars { margin-top: 10px; }
+  .ai-split .hbars li { grid-template-columns: minmax(110px, 210px) 1fr; }
+  .ai-split .panel .read { min-height: 3em; }
+  @media (max-width: 640px) { .hbars li, .ai-split .hbars li { grid-template-columns: 1fr; gap: 2px; } .ai-split .panel .read { min-height: 0; } }
 </style>
 </head>
 <body class="dash">
@@ -86,7 +89,11 @@
 
 <h2>Which jobs AI reaches</h2>
 <p class="lede" id="ai-lede"></p>
-<ul class="hbars" id="ai-groups" aria-label="Share of tasks exposed to large language models, by occupation group"></ul>
+<div class="grid two ai-split">
+  <div class="panel"><h3>Office work</h3><p class="read" id="ai-office-read"></p><ul class="hbars" id="ai-office" aria-label="Office work: share of tasks exposed to large language models, by occupation group"></ul></div>
+  <div class="panel"><h3>Non-office work</h3><p class="read" id="ai-other-read"></p><ul class="hbars" id="ai-other" aria-label="Non-office work: share of tasks exposed to large language models, by occupation group"></ul></div>
+</div>
+<p class="note">Bars show the share of each group's tasks a large language model could speed up, on the same scale in both columns. Office work means the occupation groups whose jobs are mostly done at a desk, working with information; <a href="#ai-method" onclick="document.querySelector('details.methods').open = true">Sources and methods</a> lists them.</p>
 <h3 style="margin-top:40px">Better-paid jobs are more exposed</h3>
 <p class="read" id="ai-read" style="color:var(--ink-2);font-size:14px;margin:2px 0 8px"></p>
 <div class="chart-box" id="ai-scatter"></div>
@@ -101,8 +108,9 @@
   <p id="long-method">Wages, the S&amp;P 500, corporate stock and profits are deflated with the CPI-U (CPIAUCSL) into dollars of the latest quarter. Real GDP uses BEA's own price index, which has risen more slowly than the CPI. Before 1983 the CPI overstated inflation in housing costs, so the research series CPI-U-RS would show somewhat more real wage growth.</p>
   <h3>States</h3>
   <p>Census Bureau American Community Survey 2024 5-year estimates: employment status (B23025), median earnings (B20002), median earnings of full-time, year-round workers by sex (B20017), Gini index (B19083) and ratio of income to poverty (C17002). These include 2020 and 2021, so they run higher on unemployment than the monthly survey does today.</p>
-  <h3>AI exposure</h3>
+  <h3 id="ai-method">AI exposure</h3>
   <p>Eloundou, Manning, Mishkin and Rock, "GPTs are GPTs: Labor market impact potential of LLMs" (<i>Science</i>, 2024), occupation scores from <a href="https://github.com/openai/GPTs-are-GPTs">their data</a>. Exposure here is their β measure as rated by GPT-4: the share of an occupation's tasks where a large language model could cut the time needed by at least half, counting tasks that need extra software built on top at half weight. It measures what the technology could touch, not jobs lost. O*NET occupations are averaged to SOC codes and weighted by May 2021 OEWS employment, which the paper's data includes.</p>
+  <p>Office work is eight of the 22 SOC major groups, the ones whose jobs are mostly done at a desk, working with information: management; business and financial operations; computer and mathematical; architecture and engineering; life, physical and social science; legal; arts, design, entertainment, sports and media; and office and administrative support. The other fourteen count as non-office work. The split is by group, so it is rough at the edges: arts and media and the sciences include hands-on jobs such as athletes and lab technicians, and sales, counted as non-office, includes desk jobs such as insurance and securities agents.</p>
   <p>Data: <a href="/labor/data.json">data.json</a>, <a href="/labor/history.json">history.json</a>, <a href="/labor/acs_states.json">acs_states.json</a>, <a href="/labor/ai_exposure.json">ai_exposure.json</a>. Code: <a href="https://github.com/n9omi/n9omi.github.io/tree/main/labor">labor/</a>.</p>
 </details>
 
@@ -260,14 +268,24 @@
   }
 
   function renderAI() {
-    var a = S.ai, max = a.groups[0].gpt;
+    var a = S.ai, max = a.groups[0].gpt, sp = a.split;
     document.getElementById("ai-lede").textContent = N(a.shareHalf * 100, 0) + "% of US workers hold jobs where a large language model could speed up at least half of the tasks, " +
-      "by GPT-4's ratings in Eloundou and coauthors' study. Exposure is highest in computer, office and financial jobs and lowest in hands-on trades. It measures what the technology could touch, not jobs lost.";
-    document.getElementById("ai-groups").innerHTML = a.groups.map(function (g) {
-      var w = g.gpt / max * 80;
-      return '<li><span class="name">' + g.title + "<small>" + N(g.emp / 1e6, 1) + "M jobs</small></span>" +
-        '<span class="track"><span class="fill" style="width:' + w + '%"></span><span class="val" style="left:calc(' + w + '% + 6px)">' + N(g.gpt * 100, 0) + "% of tasks</span></span></li>";
-    }).join("");
+      "by GPT-4's ratings in Eloundou and coauthors' study. The line runs between office work and everything else: " + N(sp.office.shareHalf * 100, 0) + "% of office workers are in such jobs, against " +
+      N(sp.other.shareHalf * 100, 0) + "% of other workers. It measures what the technology could touch, not jobs lost.";
+    function bars(id, list) {
+      document.getElementById(id).innerHTML = list.map(function (g) {
+        var w = g.gpt / max * 76;  // one scale for both columns
+        return '<li><span class="name">' + g.title + "<small>" + N(g.emp / 1e6, 1) + "M jobs</small></span>" +
+          '<span class="track"><span class="fill" style="width:' + w + '%"></span><span class="val" style="left:calc(' + w + '% + 6px)">' + N(g.gpt * 100, 0) + "%</span></span></li>";
+      }).join("");
+    }
+    function summary(id, v) {
+      document.getElementById(id).textContent = N(v.workers / 1e6, 1) + " million jobs. On average " + N(v.gpt * 100, 0) + "% of tasks exposed; " +
+        N(v.shareHalf * 100, 0) + "% of these workers are in jobs where at least half are.";
+    }
+    bars("ai-office", a.groups.filter(function (g) { return g.office; }));
+    bars("ai-other", a.groups.filter(function (g) { return !g.office; }));
+    summary("ai-office-read", sp.office); summary("ai-other-read", sp.other);
     var paid = a.occs.filter(function (o) { return o[1]; }).length;
     document.getElementById("ai-read").textContent = "Each dot is one of " + paid + " occupations with a published median wage. The correlation between log wage and exposure is " + N(a.wageCorr, 2) + ". Wages bunch at certain values because the survey collects them in ranges.";
     Charts.scatter(document.getElementById("ai-scatter"), {

@@ -15,6 +15,11 @@ from collections import defaultdict
 data = pathlib.Path(sys.argv[1])
 OUT = pathlib.Path(__file__).with_name("ai_exposure.json")
 
+# Office work: SOC major groups whose jobs are mostly done at a desk, working with information.
+# Everything else (care, teaching, sales floors, trades, production, transport) counts as non-office.
+# Mixed groups: arts/design/media and life/physical/social science are counted as office; sales as non-office.
+OFFICE = {"11", "13", "15", "17", "19", "23", "27", "43"}
+
 
 def num(s):
     s = (s or "").replace(",", "").strip()
@@ -50,7 +55,7 @@ for code, m in majors.items():
     groups.append({"code": code, "title": m["title"].replace(" Occupations", ""), "emp": m["emp"], "wage": m["wage"],
                    "gpt": round(sum(o["gpt"] * o["emp"] for o in rows) / w, 3),
                    "human": round(sum(o["human"] * o["emp"] for o in rows) / w, 3),
-                   "covered": round(w / m["emp"], 3)})
+                   "covered": round(w / m["emp"], 3), "office": code in OFFICE})
 groups.sort(key=lambda g: -g["gpt"])
 
 total = sum(o["emp"] for o in occs)
@@ -59,15 +64,28 @@ paid = [o for o in occs if o["wage"]]
 lw = [math.log(o["wage"]) for o in paid]
 r = statistics.correlation(lw, [o["gpt"] for o in paid])
 
+
+def side(rows):
+    w = sum(o["emp"] for o in rows)
+    return {"workers": w, "gpt": round(sum(o["gpt"] * o["emp"] for o in rows) / w, 3),
+            "shareHalf": round(sum(o["emp"] for o in rows if o["gpt"] >= 0.5) / w, 3)}
+
+
+split = {"office": side([o for o in occs if o["soc"][:2] in OFFICE]),
+         "other": side([o for o in occs if o["soc"][:2] not in OFFICE])}
+
 OUT.write_text(json.dumps({
     "source": "Eloundou, Manning, Mishkin and Rock (2023), GPTs are GPTs; OEWS May 2021",
     "measure": "beta",
     "workers": total,
     "shareHalf": round(half, 3),
     "wageCorr": round(r, 2),
+    "split": split,
     "groups": groups,
-    "occs": [[o["title"], o["wage"], round(o["gpt"], 3), o["emp"]] for o in sorted(occs, key=lambda o: o["title"])],
+    "occs": [[o["title"], o["wage"], round(o["gpt"], 3), o["emp"], o["soc"][:2]] for o in sorted(occs, key=lambda o: o["title"])],
 }, separators=(",", ":")) + "\n", encoding="utf-8")
 print(f"{len(occs)} occupations, {total:,.0f} workers; {half:.1%} in jobs with beta >= 0.5; r(log wage, beta) = {r:.2f}")
+for k, v in split.items():
+    print(k, f"{v['workers']:,.0f} workers, mean beta {v['gpt']}, {v['shareHalf']:.1%} with beta >= 0.5")
 for g in groups[:4] + groups[-3:]:
     print(g["title"], g["gpt"], g["human"], g["covered"])

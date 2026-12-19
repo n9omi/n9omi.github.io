@@ -62,6 +62,25 @@ a:hover, a:focus-visible { text-decoration: underline; }
 .film-about { color: #767676; font-size: 14px; margin-bottom: 14px; }
 .film-about p { margin: 0 0 4px; }
 
+/* CV and Publications open beside the menu with the type of their own pages
+   (site.css), kept to a readable line length. */
+.page { max-width: 720px; }
+.page-body > :first-child { margin-top: 0; }
+.page h2 { margin: 40px 0 8px; }
+.page h3 { font-size: 1em; margin: 0; }
+.page .sub { margin: 0; color: #555; }
+.page .links { margin: 6px 0 0; color: #555; }
+.page .entry { margin: 0 0 18px; }
+.page .entry p { margin: 0; }
+.page .entry .when { color: #777; }
+.page .entry ul { margin: 4px 0 0; padding-left: 18px; }
+.page .entry li { margin: 2px 0; }
+.page .note { color: #777; font-size: 14px; }
+.page .skills { margin: 0; display: grid; grid-template-columns: 180px 1fr; gap: 8px 20px; }
+.page .skills dt { font-weight: 700; }
+.page .skills dd { margin: 0; }
+.page .skills .tools { display: block; color: #777; }
+
 /* On wide screens the photos run past the 800px text column, out to 40px from
    the window's right edge (capped), so each of the two columns gets big. */
 @media (min-width: 900px) {
@@ -93,8 +112,8 @@ a:hover, a:focus-visible { text-decoration: underline; }
 <p>Data Analyst & Researcher</p>
 <div class="menu-wrap">
   <nav class="menu">
-    <p><a href="/cv/">CV</a></p>
-    <p><a href="/publications/">Publications</a></p>
+    <p><a id="cv-toggle" href="/cv/" aria-controls="cv" aria-expanded="false">CV</a></p>
+    <p><a id="publications-toggle" href="/publications/" aria-controls="publications" aria-expanded="false">Publications</a></p>
     <p><a href="/labor/">Labor</a></p>
     <p><a href="/means-of-prediction/">Means of Prediction</a></p>
     <p><a href="/econometrics/">Econometrics</a></p>
@@ -110,6 +129,16 @@ a:hover, a:focus-visible { text-decoration: underline; }
     <p><a id="contact-toggle" href="#contact" aria-controls="contact" aria-expanded="false">Contact</a></p>
     <p><a id="smile-toggle" href="/img/smile.jpg" aria-controls="smile" aria-expanded="false">:)</a></p>
   </nav>
+  <section id="cv" class="film page" aria-label="CV" hidden>
+    <p class="film-more"><a href="/cv/">Open as its own page</a></p>
+    <p class="film-status">Loading…</p>
+    <div class="page-body"></div>
+  </section>
+  <section id="publications" class="film page" aria-label="Publications" hidden>
+    <p class="film-more"><a href="/publications/">Open as its own page</a></p>
+    <p class="film-status">Loading…</p>
+    <div class="page-body"></div>
+  </section>
   <section id="film" class="film" aria-label="35mm photographs" hidden>
     <div class="film-about">
       <p>Sample of correspondence in 35mm starting as early as 2012, from every continent on the globe (except Antarctica tbd).</p>
@@ -139,16 +168,91 @@ a:hover, a:focus-visible { text-decoration: underline; }
 <img id="smile" class="smile-photo" src="/img/smile.jpg" alt="Naomi Luna-Tinga" width="600" height="514" hidden>
 
 <script>
-// 35mm, Radio and Contact open in the same spot beside the menu; opening one
-// closes the others.
+// CV, Publications, 35mm, Radio and Contact open in the same spot beside the
+// menu; opening one closes the others.
 function closeOther(keep) {
-  ["film", "radio", "contact"].forEach(function (id) {
+  ["cv", "publications", "film", "radio", "contact"].forEach(function (id) {
     var panel = document.getElementById(id);
     if (id === keep || !panel || panel.hidden) return;
     panel.hidden = true;
     document.querySelector('[aria-controls="' + id + '"]').setAttribute("aria-expanded", "false");
   });
 }
+
+(function () {
+  // CV and Publications open beside the menu, like 35mm. Their text comes from
+  // /cv/ and /publications/, which stay the single source and still work as
+  // pages of their own. On narrow screens a panel would land below the whole
+  // menu, out of sight, so there the links just go to the pages.
+  var narrow = window.matchMedia("(max-width: 640px)");
+  var openers = {};
+
+  function plainClick(e) {
+    return !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
+  }
+
+  function setup(id, url) {
+    var toggle = document.getElementById(id + "-toggle");
+    var panel = document.getElementById(id);
+    var body = panel.querySelector(".page-body");
+    var status = panel.querySelector(".film-status");
+    var loaded = false;
+
+    function role() {
+      if (narrow.matches) toggle.removeAttribute("role");
+      else toggle.setAttribute("role", "button");
+    }
+    role();
+    narrow.addEventListener("change", role);
+
+    function load() {
+      loaded = true;
+      fetch(url)
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (html) {
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          // The homepage already shows the name and which section is open.
+          doc.querySelectorAll("body > h1, body > .home").forEach(function (n) { n.remove(); });
+          while (doc.body.firstChild) body.appendChild(doc.body.firstChild);
+          status.hidden = true;
+        })
+        .catch(function () { loaded = false; status.textContent = "Couldn’t load this just now."; });
+    }
+
+    function setOpen(open) {
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      if (open) { closeOther(id); if (!loaded) load(); }
+    }
+
+    toggle.addEventListener("click", function (e) {
+      if (narrow.matches || !plainClick(e)) return;
+      e.preventDefault();
+      setOpen(panel.hidden);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !panel.hidden) { setOpen(false); toggle.focus(); }
+    });
+    openers[url] = { open: setOpen, panel: panel };
+  }
+
+  setup("cv", "/cv/");
+  setup("publications", "/publications/");
+
+  // A link inside one of these panels to the other (the CV links to
+  // Publications) opens it in place too.
+  document.querySelectorAll(".page-body").forEach(function (b) {
+    b.addEventListener("click", function (e) {
+      var a = e.target.closest("a");
+      if (!a || a.origin !== location.origin || !openers[a.pathname] || narrow.matches || !plainClick(e)) return;
+      e.preventDefault();
+      var to = openers[a.pathname];
+      to.open(true);
+      // That link sits at the end of a long page; start the new one at its top.
+      if (to.panel.getBoundingClientRect().top < 0) to.panel.scrollIntoView();
+    });
+  });
+})();
 
 (function () {
   // Contact opens a short panel with email and LinkedIn, like 35mm.

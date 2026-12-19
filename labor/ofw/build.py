@@ -278,6 +278,7 @@ def shell(title, desc, body, current, extra_style="", script=""):
 <h1>Labor</h1>
 <nav class="subnav" aria-label="Labor sections">
   <a href="/labor/">US labor market</a>
+  <a href="/labor/nyc-jobs/">NYC job market</a>
   <a href="/labor/inequity/">Wealth and income inequity</a>
   <a href="/labor/poverty/">Poverty</a>
   <a href="/labor/minimum-wage/">Minimum wage</a>

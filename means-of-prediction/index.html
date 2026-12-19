@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Means of Prediction | Naomi Luna-Tinga</title>
+<meta name="description" content="Who controls the means of prediction? A research project linking labor market forecasting to the physical bottlenecks of AI data centers and hyperscaler concentration: who wins, who loses, and at what cost.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  h2.title { margin-top: 36px; }
+  .dash .prose h2 { scroll-margin-top: 16px; }
+  .prose > p, .prose > ul, .prose > ol, .prose > h3, .prose > dl { max-width: 720px; }
+  .prose p, .prose li { margin: 0 0 12px; }
+  .prose h3 { margin: 28px 0 6px; font-size: 17px; }
+  .question { font-size: 19px; line-height: 1.5; margin: 18px 0 16px; max-width: 720px; }
+  .status { color: var(--ink-3); font-size: 14px; margin: 0; }
+  .toc { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 18px 0 4px; font-size: 14px; }
+  .toc a { color: var(--ink-3); }
+  .toc a:hover { color: var(--ink); }
+  a.cite { color: var(--ink-3); font-size: .85em; white-space: nowrap; }
+  a.cite:hover { color: var(--ink); }
+
+  .tbl-wrap { margin: 8px 0 24px; max-width: 980px; }
+  table.text { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.5; }
+  table.text th, table.text td { text-align: left; vertical-align: top; padding: 8px 18px 8px 0; border-bottom: 1px solid var(--rule); }
+  table.text thead th { font-weight: 400; color: var(--ink-3); font-size: 13px; border-bottom-color: var(--ink); vertical-align: bottom; }
+  table.text td:last-child, table.text th:last-child { padding-right: 0; }
+  table.text tr.group th { padding: 22px 0 6px; font-size: 13px; color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+  table.text tr.group th i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
+  table.text .ev { color: var(--ink-2); font-size: 14px; }
+  table.text .ev.gap { color: var(--ink-3); font-style: italic; }
+  i.win { background: var(--series-3); }
+  i.mix { background: #c9c9c9; }
+  i.risk { background: var(--series-2); }
+
+  .tiles6 { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 28px 40px; margin: 22px 0 8px; }
+  .tiles6 .panel { border-top: 3px solid var(--rule); padding-top: 10px; }
+  .tiles6 .panel.win { border-top-color: var(--series-3); }
+  .tiles6 .panel.risk { border-top-color: var(--series-2); }
+  .tiles6 .panel .big { margin-top: 2px; }
+  .tiles6 .panel h3 { font-size: 15px; font-weight: 400; color: var(--ink-2); margin-top: 2px; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; padding: 0; margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+  .key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+  /* horizontal bars */
+  .bars { list-style: none; padding: 0; margin: 10px 0 8px; max-width: 760px; }
+  .bars li { display: grid; grid-template-columns: minmax(150px, 210px) 1fr 74px; gap: 12px; align-items: center; padding: 4px 0; font-size: 14px; }
+  .bars .name small { display: block; color: var(--ink-3); font-size: 12px; line-height: 1.3; }
+  .bars .track { position: relative; height: 16px; }
+  .bars .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series-1); border-radius: 0 4px 4px 0; }
+  .bars .fill.scen { background: repeating-linear-gradient(135deg, #7fb6f2 0 3px, #d3e6fb 3px 7px); }
+  .bars .fill.other { background: #c9c9c9; }
+  .bars .fill.build { background: var(--series-2); }
+  .bars .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .bars-key { display: flex; gap: 4px 18px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; font-size: 13px; color: var(--ink-2); }
+  .bars-key i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .bars-key i.est { background: var(--series-1); }
+  .bars-key i.scen { background: repeating-linear-gradient(135deg, #7fb6f2 0 3px, #d3e6fb 3px 7px); }
+  figure.chart { margin: 0 0 6px; }
+  figure.chart figcaption { color: var(--ink-3); font-size: 14px; max-width: 720px; margin-top: 6px; }
+
+  /* the chain from capital to distribution */
+  .flow { max-width: 760px; margin: 18px 0 14px; font-size: 14px; }
+  .flow .row { display: grid; gap: 10px; grid-template-columns: repeat(var(--n, 1), 1fr); }
+  .flow .box { border: 1px solid var(--rule); border-radius: 6px; padding: 8px 12px; background: #fff; }
+  .flow .box b { display: block; font-size: 15px; }
+  .flow .box span { color: var(--ink-3); font-size: 13px; line-height: 1.4; display: block; }
+  .flow .box.win { border-left: 3px solid var(--series-3); }
+  .flow .box.risk { border-left: 3px solid var(--series-2); }
+  .flow .box.dist { border-color: var(--ink); }
+  .flow .arrow { text-align: center; color: var(--ink-3); line-height: 1; padding: 5px 0; }
+
+  .eq { margin: 18px 0 20px; max-width: 720px; overflow-x: auto; }
+  .eq math { font-size: 1.15em; }
+
+  /* event-study phases */
+  .phases { display: grid; grid-template-columns: 1fr 1fr 1.3fr; max-width: 760px; margin: 14px 0 10px; font-size: 14px; }
+  .phases div { padding: 8px 12px 0 0; border-top: 4px solid #c9c9c9; color: var(--ink-2); }
+  .phases div:nth-child(2) { border-top-color: var(--series-2); }
+  .phases div:nth-child(3) { border-top-color: var(--series-1); }
+  .phases b { display: block; color: var(--ink); }
+
+  dl.design { display: grid; grid-template-columns: 120px 1fr; gap: 8px 20px; margin: 10px 0 20px; max-width: 720px; }
+  dl.design dt { font-weight: 700; }
+  dl.design dd { margin: 0; }
+
+  ol.refs { max-width: 760px; padding-left: 30px; font-size: 15px; }
+  ol.refs li { margin: 0 0 9px; padding-left: 4px; }
+  ol.refs li:target { background: #fff6cc; }
+  ol.refs li::marker { color: var(--ink-3); }
+  .foot { color: var(--ink-3); font-size: 14px; margin: 18px 0 0; max-width: 720px; }
+
+  @media (max-width: 640px) {
+    .bars li { grid-template-columns: 1fr 64px; gap: 2px 10px; }
+    .bars .name { grid-column: 1 / -1; }
+    .flow .row { grid-template-columns: 1fr; }
+    .phases { grid-template-columns: 1fr; gap: 10px; }
+    dl.design { grid-template-columns: 1fr; gap: 0; }
+    dl.design dd { margin-bottom: 10px; }
+    table.text { font-size: 14px; }
+    table.stack thead { display: none; }
+    table.stack tr { display: block; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+    table.stack td { display: block; padding: 1px 0; border: 0; }
+    table.stack td:first-child { font-weight: 700; }
+    table.stack tr.group { padding: 0; border-bottom: 0; }
+    table.stack tr.group th { display: block; }
+  }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Means of Prediction</h1>
+<p class="lede">How the physical limits of AI (power, chips, grid and land) and the few companies that own them reshape who works, who earns and who pays.</p>
+
+<main class="prose">
+<h2 class="title">Who Controls the Means of Prediction?</h2>
+<p class="lede">The political economy of AI infrastructure, labor markets and industrial bottlenecks</p>
+<p class="status">Research project · Framework and preliminary evidence, December 2026 · No new causal estimates or forecasts yet</p>
+
+<p class="question">How do physical infrastructure constraints, hyperscaler market concentration and AI-driven automation reshape the distribution of employment, wages, economic rents and social costs across industries, occupations and regions?</p>
+<p>This project combines geospatial analysis, panel econometrics, input-output modeling and probabilistic forecasting. It separates temporary infrastructure jobs from lasting labor demand, and asks how the governance of electricity, computing and capital shapes who shares in the gains. The aim is not to establish whether AI adds to growth, but who captures that growth, who bears its costs, and which rules could share it more fairly.</p>
+
+<nav class="toc" aria-label="On this page">
+  <a href="#who-wins">Who wins, who loses</a>
+  <a href="#framework">Framework</a>
+  <a href="#power">Power and ownership</a>
+  <a href="#jobs">Jobs and hiring</a>
+  <a href="#costs">Social costs</a>
+  <a href="#methods">Empirical strategy</a>
+  <a href="#forecasting">Forecasting</a>
+  <a href="#data">Data</a>
+  <a href="#geography">Case studies</a>
+  <a href="#theory">Theory</a>
+  <a href="#roadmap">Roadmap</a>
+  <a href="#references">References</a>
+</nav>
+
+<h2 id="who-wins">Who wins, who loses, at what cost?</h2>
+<p>The early evidence points one way, though none of it settles the question. Returns are likely to collect where inputs are scarce: compute, advanced chips, deliverable power and grid equipment. Three companies hold 63 percent of the cloud infrastructure market. Building the infrastructure creates real jobs, but most of them end with construction. Workers who use AI become more productive, with no evidence yet that they are paid more. Early-career workers in AI-exposed occupations are being hired less. Households may pay part of the bill through their electricity rates.</p>
+
+<div class="grid tiles6">
+  <div class="panel win"><p class="big">63<small>%</small></p><h3>of cloud held by three companies</h3><p class="what">AWS, Microsoft and Google's combined share of cloud infrastructure services, Q2 2026. A concentration measure, not proof of market power. <a class="cite" href="#r4">[4]</a></p></div>
+  <div class="panel win"><p class="big">6.7–12<small>%</small></p><h3>of US electricity to data centers by 2028</h3><p class="what">LBNL's scenario range, up from 4.4 percent in 2023. Scenarios, not observed use. <a class="cite" href="#r2">[2]</a></p></div>
+  <div class="panel"><p class="big">1,500 → 50</p><h3>jobs at one data center</h3><p class="what">Peak construction workers, then ongoing full-time staff, at a typical 250,000-square-foot Virginia site. <a class="cite" href="#r6">[6]</a></p></div>
+  <div class="panel"><p class="big">+14<small>%</small></p><h3>productivity with an AI assistant</h3><p class="what">Customer support agents; novice and lower-skilled agents gained the most. Productivity is not pay. <a class="cite" href="#r7">[7]</a></p></div>
+  <div class="panel risk"><p class="big">−19<small>%</small></p><h3>early-career jobs in AI-exposed work</h3><p class="what">Employment of 22- to 25-year-olds against the path of less-exposed peers. Descriptive, not causal. <a class="cite" href="#r8">[8]</a></p></div>
+  <div class="panel risk"><p class="big">$14–37<small>a month</small></p><h3>added to a household bill by 2040</h3><p class="what">Projected real increase in generation and transmission costs for a typical Dominion residential customer in Virginia. <a class="cite" href="#r6">[6]</a></p></div>
+</div>
+<ul class="key" aria-hidden="true"><li><i class="win"></i>Gains</li><li><i class="mix"></i>Mixed</li><li><i class="risk"></i>Costs and risks</li></ul>
+
+<h3>Expected winners and losers</h3>
+<div class="tbl-wrap"><table class="text stack">
+<thead><tr><th>Who</th><th>Mechanism</th><th>Evidence so far</th></tr></thead>
+<tbody>
+<tr class="group"><th colspan="3"><i class="win"></i>Likely to gain</th></tr>
+<tr><td>Hyperscalers</td><td>Cloud revenue, scale, ownership of compute</td><td class="ev">Top three held 63% of a $143.4 billion quarterly market that grew 43% in a year <a class="cite" href="#r4">[4]</a>. The FTC flagged spending commitments, switching costs and control rights in their AI partnerships <a class="cite" href="#r5">[5]</a>.</td></tr>
+<tr><td>Semiconductor manufacturers</td><td>Scarce advanced chips and fabrication</td><td class="ev gap">To measure: margins, capex and lead times from SEC filings.</td></tr>
+<tr><td>Power generators</td><td>Incremental power demand, long-term contracts</td><td class="ev">US data center use rose from 58 TWh (2014) to 176 TWh (2023); 2028 scenarios run 325–580 TWh <a class="cite" href="#r2">[2]</a>.</td></tr>
+<tr><td>Grid equipment manufacturers</td><td>Transformers, cables, switchgear</td><td class="ev">Grid constraints could delay about 20% of data center capacity planned worldwide by 2030 <a class="cite" href="#r3">[3]</a>.</td></tr>
+<tr><td>Electricians and HVAC technicians</td><td>Data center and grid construction</td><td class="ev">About 1,500 workers at the peak of a typical Virginia build <a class="cite" href="#r6">[6]</a>.</td></tr>
+<tr><td>Specialized AI engineers</td><td>Scarce technical skills</td><td class="ev gap">To measure: occupational wages from BLS OEWS.</td></tr>
+<tr class="group"><th colspan="3"><i class="mix"></i>Mixed</th></tr>
+<tr><td>Construction workers</td><td>Temporary jobs, completion risk</td><td class="ev">Builds last 12–18 months; about 50 full-time jobs remain, roughly half of them contract <a class="cite" href="#r6">[6]</a>.</td></tr>
+<tr><td>Municipal governments</td><td>Tax receipts against incentives and public costs</td><td class="ev">Virginia's data centers support an estimated 74,000 jobs and $9.1 billion in annual GDP, much of it during construction <a class="cite" href="#r6">[6]</a>.</td></tr>
+<tr><td>AI-augmented workers</td><td>Productivity gains without guaranteed wage gains</td><td class="ev">+14% productivity in customer support <a class="cite" href="#r7">[7]</a>; no measurable effect on earnings or hours in Denmark after two years <a class="cite" href="#r9">[9]</a>.</td></tr>
+<tr><td>Smaller technology firms</td><td>New capabilities against dependence on providers</td><td class="ev">Switching costs and control rights in hyperscaler partnerships <a class="cite" href="#r5">[5]</a>.</td></tr>
+<tr class="group"><th colspan="3"><i class="risk"></i>At risk</th></tr>
+<tr><td>Entry-level white-collar workers</td><td>Reduced hiring, routine task substitution</td><td class="ev">Employment at ages 22–25 in AI-exposed occupations 19% below the less-exposed path <a class="cite" href="#r8">[8]</a>.</td></tr>
+<tr><td>Clerical and outsourcing workers</td><td>Digital task automation</td><td class="ev">One in four workers worldwide has some exposure to generative AI; clerical work is the most exposed <a class="cite" href="#r10">[10]</a>.</td></tr>
+<tr><td>Residential utility customers</td><td>Potential increases in system costs</td><td class="ev">$14–37 a month in real terms by 2040 for a typical Dominion household <a class="cite" href="#r6">[6]</a>.</td></tr>
+<tr><td>Infrastructure-constrained communities</td><td>Environmental and resource pressures</td><td class="ev gap">To measure: water, emissions and land use from EIA and EPA records and local filings.</td></tr>
+</tbody>
+</table></div>
+<p>Each row is a hypothesis to test, and outcomes may differ across business cycles, bargaining institutions, regions, contracts and occupations. A job or firm can gain on one dimension and lose on another: a worker can become more productive while facing weaker job security. The evidence motivates the study. It does not yet name the final winners or losers.</p>
+
+<h2 id="framework">From physical infrastructure to labor demand</h2>
+<p>AI is not only a software economy. It is a capital-intensive industrial system that runs on electricity, semiconductor fabrication, mineral supply chains, water, land, transmission and labor. Karen Hao's account of the AI industry as an empire, drawing on the labor and resources of people far from where its gains are counted, is a starting point <a class="cite" href="#r1">[1]</a>.</p>
+
+<figure class="flow" aria-label="The chain from capital and ownership, through physical inputs and compute infrastructure, to AI applications, their effects on labor, and the distribution of gains and costs">
+  <div class="row"><div class="box"><b>Capital and ownership</b><span>Hyperscalers, investors, private equity, technology companies</span></div></div>
+  <div class="arrow" aria-hidden="true">↓</div>
+  <div class="row" style="--n:3">
+    <div class="box"><b>Power and grid</b><span>Generation, transmission, transformers</span></div>
+    <div class="box"><b>Chips and memory</b><span>GPUs, fabrication, high-bandwidth memory</span></div>
+    <div class="box"><b>Land and water</b><span>Cooling, siting, local resources</span></div>
+  </div>
+  <div class="arrow" aria-hidden="true">↓</div>
+  <div class="row"><div class="box"><b>Compute infrastructure</b><span>AWS, Microsoft Azure, Google Cloud; Meta as an infrastructure owner</span></div></div>
+  <div class="arrow" aria-hidden="true">↓</div>
+  <div class="row"><div class="box"><b>AI models and applications</b><span>Enterprise adoption; automation and augmentation</span></div></div>
+  <div class="arrow" aria-hidden="true">↓</div>
+  <div class="row" style="--n:2">
+    <div class="box win"><b>Labor complementarity</b><span>New jobs, specialized skills, productivity</span></div>
+    <div class="box risk"><b>Labor substitution</b><span>Reduced hiring, task automation, restructuring</span></div>
+  </div>
+  <div class="arrow" aria-hidden="true">↓</div>
+  <div class="row"><div class="box dist"><b>Distribution</b><span>Profits, wages, public revenue and environmental costs</span></div></div>
+</figure>
+
+<h3>Central hypothesis</h3>
+<p>AI may raise demand for physical and technical labor while reducing demand for certain cognitive tasks. The gains may go disproportionately to owners of scarce infrastructure. These are hypotheses, not predetermined conclusions.</p>
+<h3>Mechanism</h3>
+<p>When a required input becomes scarce, its owner may gain bargaining power. The scarcity rent can flow to power generators, equipment makers, landowners or compute providers. At the application layer, automation and augmentation reshape tasks, productivity, hiring and wages.</p>
+<h3>What the study adds</h3>
+<p>It links the material conditions of computation to labor market forecasts and to the distribution of benefits and costs, rather than predicting total employment from digital task exposure alone.</p>
+
+<h2 id="power">Power and concentrated ownership</h2>
+<h3>US data center electricity use</h3>
+<figure class="chart" role="img" aria-label="US data center electricity use: 58 TWh in 2014 and 176 TWh in 2023 (estimates); 325 TWh in the low and 580 TWh in the high 2028 scenario">
+  <ul class="bars-key" aria-hidden="true"><li><i class="est"></i>Historical estimate</li><li><i class="scen"></i>Scenario</li></ul>
+  <ul class="bars" aria-hidden="true">
+    <li><span class="name">2014</span><span class="track"><span class="fill" style="width:10%"></span></span><span class="val">58 TWh</span></li>
+    <li><span class="name">2023<small>4.4% of US electricity</small></span><span class="track"><span class="fill" style="width:30.34%"></span></span><span class="val">176 TWh</span></li>
+    <li><span class="name">2028, low scenario<small>6.7% of US electricity</small></span><span class="track"><span class="fill scen" style="width:56.03%"></span></span><span class="val">325 TWh</span></li>
+    <li><span class="name">2028, high scenario<small>12% of US electricity</small></span><span class="track"><span class="fill scen" style="width:100%"></span></span><span class="val">580 TWh</span></li>
+  </ul>
+  <figcaption>The 2028 bars are the ends of LBNL's scenario range, not observed use <a class="cite" href="#r2">[2]</a>.</figcaption>
+</figure>
+<p>Worldwide, the IEA projects data center electricity use rising from about 415 TWh in 2024 to about 945 TWh in 2030 in its base case. Grid constraints could delay about 20 percent of the data center capacity planned worldwide by 2030 <a class="cite" href="#r3">[3]</a>.</p>
+
+<h3>Cloud infrastructure services market share, Q2 2026</h3>
+<figure class="chart" role="img" aria-label="Worldwide cloud infrastructure services market share, Q2 2026: AWS 28%, Microsoft 20%, Google 15%, all other providers 37%">
+  <ul class="bars" aria-hidden="true">
+    <li><span class="name">AWS</span><span class="track"><span class="fill" style="width:75.68%"></span></span><span class="val">28%</span></li>
+    <li><span class="name">Microsoft</span><span class="track"><span class="fill" style="width:54.05%"></span></span><span class="val">20%</span></li>
+    <li><span class="name">Google</span><span class="track"><span class="fill" style="width:40.54%"></span></span><span class="val">15%</span></li>
+    <li><span class="name">All other providers<small>combined</small></span><span class="track"><span class="fill other" style="width:100%"></span></span><span class="val">37%</span></li>
+  </ul>
+  <figcaption>Synergy Research Group <a class="cite" href="#r4">[4]</a>. Cloud infrastructure services as a whole, not AI compute specifically.</figcaption>
+</figure>
+<p>The three largest providers held 63 percent of a market worth $143.4 billion in the quarter, which grew 43 percent from a year earlier, its fastest rate in eight years <a class="cite" href="#r4">[4]</a>. A January 2025 FTC staff report on partnerships between hyperscalers and AI developers identified possible competitive concerns: cloud spending commitments, switching costs, control rights, access to talent and compute, and sensitive information <a class="cite" href="#r5">[5]</a>.</p>
+<p>Physical bottlenecks set how much AI can be deployed, while ownership and contracts decide who can get capacity and who captures the returns. Market share indicates concentration. It is not proof of market power or excess profits.</p>
+
+<h2 id="jobs">Employment, productivity and hiring</h2>
+<h3>Workforce at a typical 250,000-square-foot Virginia data center</h3>
+<figure class="chart" role="img" aria-label="Workforce at a typical Virginia data center: 1,500 workers at peak construction, 50 ongoing full-time jobs">
+  <ul class="bars" aria-hidden="true">
+    <li><span class="name">Peak construction<small>12–18 months</small></span><span class="track"><span class="fill build" style="width:100%"></span></span><span class="val">1,500</span></li>
+    <li><span class="name">Ongoing full-time<small>about half may be contract</small></span><span class="track"><span class="fill" style="width:3.33%"></span></span><span class="val">50</span></li>
+  </ul>
+  <figcaption>Estimates by industry representatives, reported by Virginia's Joint Legislative Audit and Review Commission <a class="cite" href="#r6">[6]</a>. Peak headcount is not cumulative job-years.</figcaption>
+</figure>
+<p>JLARC estimates that Virginia's data centers support about 74,000 jobs, $5.5 billion in annual labor income and $9.1 billion in annual GDP across the wider economy. Much of the estimated benefit arises during construction <a class="cite" href="#r6">[6]</a>.</p>
+
+<h3>What the research on AI and work finds</h3>
+<div class="tbl-wrap"><table class="text stack">
+<thead><tr><th>Study</th><th>Finding</th><th>Read it as</th></tr></thead>
+<tbody>
+<tr><td>Brynjolfsson, Li and Raymond <a class="cite" href="#r7">[7]</a></td><td>AI assistance raised customer support productivity by about 14 percent. Novice and lower-skilled workers gained the most.</td><td>Productivity is not the same as higher pay.</td></tr>
+<tr><td>Brynjolfsson, Chandar and Chen, Stanford Digital Economy Lab, revised August 2026 <a class="cite" href="#r8">[8]</a></td><td>Employment of workers aged 22 to 25 in AI-exposed occupations was 19 percent below where it would be had it tracked less-exposed peers. No broad economy-wide displacement.</td><td>Descriptive, not causal.</td></tr>
+<tr><td>Humlum and Vestergaard, revised March 2026 <a class="cite" href="#r9">[9]</a></td><td>Danish administrative data show no measurable effect on earnings or recorded hours two years after ChatGPT's launch, ruling out effects above 2 percent, despite task reorganization.</td><td>Context and adoption matter.</td></tr>
+<tr><td>International Labour Organization, 2025 <a class="cite" href="#r10">[10]</a></td><td>One in four workers worldwide has some exposure to generative AI. Clerical occupations are the most exposed.</td><td>Exposure is not displacement.</td></tr>
+</tbody>
+</table></div>
+<p>The implication for this project: measure sustained employment, real wages, hiring, separations and task transitions, and keep headcount, temporary job-years and permanent positions apart.</p>
+
+<h2 id="costs">What does GDP conceal?</h2>
+<h3>Energy affordability</h3>
+<p>JLARC estimated that generation and transmission costs for a typical Dominion residential customer could rise by $14 to $37 a month in real terms by 2040 under projected data center growth. It also found that current rates appropriately allocate current costs <a class="cite" href="#r6">[6]</a>.</p>
+<h3>Environmental effects</h3>
+<p>Track electricity consumption, marginal emissions, water withdrawals and consumption, cooling, land conversion, noise, and the effects of upstream mineral extraction. Keep site-level impacts apart from supply-chain impacts, and avoid unsupported attribution.</p>
+<h3>Labor market exclusion</h3>
+<p>Fewer entry-level openings, broken career ladders, weaker bargaining power and disruption to outsourced service work are distributional risks even if total employment holds steady.</p>
+<h3>Opportunity costs</h3>
+<p>What else could the same capital, grid capacity, land, water or tax incentives have built? Compare actual outcomes with credible counterfactuals rather than counting all capital spending as a social cost.</p>
+<h3>Distributional balance sheet</h3>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Group</th><th>Measures</th></tr></thead>
+<tbody>
+<tr><td>Capital owners</td><td>Operating surplus, returns on invested capital, markups</td></tr>
+<tr><td>Workers</td><td>Real compensation, job-years, employment security, labor income share</td></tr>
+<tr><td>Government</td><td>Tax revenue less subsidies and public spending</td></tr>
+<tr><td>Communities</td><td>Energy affordability, pollution, water and land stress, opportunity costs</td></tr>
+</tbody>
+</table></div>
+<p>GDP and employment totals do not show who benefits. Separate financial returns from social welfare, do not double-count taxes, incentives and other transfers as resource costs, and report non-monetized impacts separately.</p>
+
+<h2 id="methods">Empirical strategy</h2>
+<div class="tbl-wrap"><table class="text stack">
+<thead><tr><th>Study</th><th>Question</th><th>Method</th></tr></thead>
+<tbody>
+<tr><td>Infrastructure</td><td>What constrains compute expansion?</td><td>Capacity forecasting, survival analysis</td></tr>
+<tr><td>Labor</td><td>Which occupations and regions gain or lose?</td><td>Panel regression, event studies</td></tr>
+<tr><td>Economic power</td><td>Who captures AI-generated surplus?</td><td>Market concentration, labor share analysis</td></tr>
+<tr><td>Social costs</td><td>Who bears infrastructure costs?</td><td>Distributional cost-benefit analysis</td></tr>
+</tbody>
+</table></div>
+
+<h3>Model I. Complementary infrastructure constraints</h3>
+<p>A simplified fixed-proportions production relationship: compute output is limited by whichever input runs out first.</p>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>Q</mi><mi>t</mi></msub><mo>=</mo><mi>min</mi><mo>(</mo><mfrac><msub><mi>G</mi><mi>t</mi></msub><msub><mi>a</mi><mi>G</mi></msub></mfrac><mo>,</mo><mfrac><msub><mi>E</mi><mi>t</mi></msub><msub><mi>a</mi><mi>E</mi></msub></mfrac><mo>,</mo><mfrac><msub><mi>N</mi><mi>t</mi></msub><msub><mi>a</mi><mi>N</mi></msub></mfrac><mo>,</mo><mfrac><msub><mi>C</mi><mi>t</mi></msub><msub><mi>a</mi><mi>C</mi></msub></mfrac><mo>)</mo></mrow></math></div>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><i>G</i>, <i>E</i>, <i>N</i>, <i>C</i></td><td>Available hardware, electricity, networking and cooling</td></tr>
+<tr><td><i>a</i></td><td>Input required per unit of compute</td></tr>
+<tr><td><i>Q</i></td><td>Feasible compute output</td></tr>
+</tbody>
+</table></div>
+<p>Identify the binding constraint under different scenarios. An optimization model can estimate a shadow price: the marginal economic value of relaxing a capacity constraint, such as one more deliverable megawatt in a saturated region.</p>
+
+<h3>Model II. Labor demand and occupational restructuring</h3>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Net employment change</mtext><mo>=</mo><mtext>infrastructure jobs</mtext><mo>+</mo><mtext>augmentation jobs</mtext><mo>−</mo><mtext>displacement</mtext></mrow></math></div>
+<p>A conceptual identity. Each component should be estimated against a clearly specified counterfactual. Acemoglu and Restrepo's distinction between the displacement of tasks and the creation of new ones gives the theoretical foundation <a class="cite" href="#r11">[11]</a>.</p>
+
+<h3>Labor panel</h3>
+<div class="eq"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi mathvariant="normal">Δ</mi><mi>ln</mi><mspace width="0.167em"/><msub><mi>L</mi><mrow><mi>i</mi><mi>r</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>α</mi><mrow><mi>i</mi><mi>r</mi></mrow></msub><mo>+</mo><msub><mi>λ</mi><mi>t</mi></msub><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><msub><mi>D</mi><mrow><mi>r</mi><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><msub><mi>A</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>β</mi><mn>3</mn></msub><mo>(</mo><msub><mi>D</mi><mrow><mi>r</mi><mi>t</mi></mrow></msub><msub><mi>A</mi><mrow><mi>i</mi><mi>t</mi></mrow></msub><mo>)</mo><mo>+</mo><mi>γ</mi><msub><mi>X</mi><mrow><mi>i</mi><mi>r</mi><mi>t</mi></mrow></msub><mo>+</mo><msub><mi>ε</mi><mrow><mi>i</mi><mi>r</mi><mi>t</mi></mrow></msub></mrow></math></div>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Term</th><th>Definition</th></tr></thead>
+<tbody>
+<tr><td><i>L</i><sub>irt</sub></td><td>Employment in industry <i>i</i>, region <i>r</i>, quarter <i>t</i></td></tr>
+<tr><td><i>D</i><sub>rt</sub></td><td>Data center capacity under construction or energized</td></tr>
+<tr><td><i>A</i><sub>it</sub></td><td>Industry-level AI adoption</td></tr>
+<tr><td><i>X</i><sub>irt</sub></td><td>Economic and regional controls</td></tr>
+<tr><td><i>α</i><sub>ir</sub>, <i>λ</i><sub>t</sub></td><td>Industry-region and time fixed effects</td></tr>
+</tbody>
+</table></div>
+<p>Repeat the specification for real wage growth, hiring and separations, employment by age, labor's share of compensation, employment duration and wage inequality. Without credible identifying assumptions the coefficients are associations, not effects.</p>
+
+<h3>Model III. Staggered difference-in-differences and event study</h3>
+<div class="phases" aria-label="Event-study phases">
+  <div><b>Before construction</b>Test for pre-existing trends</div>
+  <div><b>Construction</b>Temporary hiring peak</div>
+  <div><b>Operation</b>From energization: ongoing jobs, power demand, tax receipts</div>
+</div>
+<p>Compare local employment in data center counties and comparison counties around construction and energization, estimating the two phases separately. Address endogenous siting with pre-trend tests, matching, synthetic controls, spatial spillovers, placebo tests and modern staggered-treatment estimators. AI adoption can affect distant workers, so local data center effects must not be conflated with national downstream effects.</p>
+
+<h2 id="forecasting">Bayesian labor market forecasts, 2027–2035</h2>
+<p>Model IV estimates the probability of a latent infrastructure and demand regime, with uncertainty over physical capacity, adoption, employment, wages, electricity demand and capital spending. Forecasts will be backtested against simpler baselines and published with prediction intervals.</p>
+<div class="tbl-wrap"><table class="text stack">
+<thead><tr><th>Latent regime</th><th>Infrastructure and financial state</th><th>Channels to test</th></tr></thead>
+<tbody>
+<tr><td>Constrained expansion</td><td>Grid and equipment bottlenecks delay deployment</td><td>Construction delays, constrained compute, scarce power</td></tr>
+<tr><td>Accelerated expansion</td><td>Infrastructure and deployment scale rapidly</td><td>More infrastructure jobs and sharper task disruption</td></tr>
+<tr><td>Demand correction</td><td>Returns disappoint; cancellations or financing constraints</td><td>Investment slowdown and lower construction labor demand</td></tr>
+</tbody>
+</table></div>
+<dl class="design">
+  <dt>Targets</dt><dd>Quarterly industry-region employment growth, hiring rates, real wage growth, energized capacity and electricity demand. National occupation-level forecasts run separately where geography is too coarse.</dd>
+  <dt>Inputs</dt><dd>Lagged capex, project permits and energization dates, grid constraints, equipment and construction capacity, AI adoption, occupational exposure, macro indicators and utility prices.</dd>
+  <dt>Validation</dt><dd>Rolling-origin forecasts with time-ordered training and test splits; MAE and RMSE for point forecasts and empirical coverage for intervals. Record data vintages and release dates to prevent look-ahead bias.</dd>
+</dl>
+<h3>Three transparent indices</h3>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Index</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>Infrastructure Bottleneck Index</td><td>Scarcity of power, chips, grid capacity and related inputs</td></tr>
+<tr><td>Labor Substitution and Complementarity Index</td><td>Task exposure, adoption and infrastructure-driven labor demand</td></tr>
+<tr><td>Economic Rent and Social Cost Index</td><td>Returns, labor income, public cost and externalities</td></tr>
+</tbody>
+</table></div>
+<p>Components, scaling, weights, missing-data handling and sensitivity tests will be published. Composite index values are not causal.</p>
+
+<h2 id="data">Data architecture</h2>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Source</th><th>Variables and purpose</th></tr></thead>
+<tbody>
+<tr><td><a href="https://www.bls.gov/cew/downloadable-data-files.htm">BLS QCEW</a></td><td>County-industry employment, wages, establishments</td></tr>
+<tr><td><a href="https://www.bls.gov/oes/">BLS OEWS</a></td><td>Occupational employment and wages</td></tr>
+<tr><td><a href="https://www.census.gov/data/developers/data-sets/qwi.html">Census QWI</a></td><td>Hiring, separations, job creation, demographics</td></tr>
+<tr><td><a href="https://www.census.gov/data/experimental-data-products/business-trends-and-outlook-survey.html">Census BTOS</a></td><td>AI adoption and organizational change</td></tr>
+<tr><td><a href="https://digitaleconomy.stanford.edu/project/indicators/canaries-dashboard/">Stanford indicators</a></td><td>Employment trends for AI-exposed workers</td></tr>
+<tr><td><a href="https://www.onetcenter.org/database.html">O*NET</a></td><td>Occupational tasks and skills</td></tr>
+<tr><td><a href="https://www.eia.gov/opendata/">EIA Open Data</a></td><td>Power prices, generation, electricity demand</td></tr>
+<tr><td><a href="https://www.pjm.com/library/reports-notices/load-forecast.aspx">PJM load forecasts</a></td><td>Peak load and energy demand projections</td></tr>
+<tr><td><a href="https://www.bea.gov/data/industries/input-output-accounts-data">BEA input-output accounts</a></td><td>Domestic supply chains, interindustry dependencies</td></tr>
+<tr><td><a href="https://www.sec.gov/edgar/search/">SEC EDGAR</a></td><td>Capex, operating income, assets, financial risks</td></tr>
+<tr><td><a href="https://echo.epa.gov/">EPA ECHO</a></td><td>Environmental compliance records</td></tr>
+<tr><td>Local planning and regulatory filings</td><td>Sites, project stages, capacity, incentives, power contracts</td></tr>
+</tbody>
+</table></div>
+<p>The core is a county-quarter-industry panel keyed on FIPS, NAICS and date, with explicit SOC and geographic crosswalks, plus a separate project-level registry recording planned, under construction, cancelled and energized status. Utility territories and grid zones need careful linking, because county borders do not match electric service areas. QCEW industry codes are broader than AI data centers and some detail is suppressed; BTOS adoption may be available only at coarser levels <a class="cite" href="#r12">[12–15]</a>.</p>
+<p>The work starts with public data, then adds primary-source validation of projects, disclosing uncertain classifications and gaps. BEA input-output tables measure gross supply-chain activity, not net new employment <a class="cite" href="#r16">[16]</a>.</p>
+
+<h2 id="geography">Geographic case studies</h2>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Location</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Northern Virginia</td><td>Data center clustering; demand, construction and operating jobs, tax revenue.</td></tr>
+<tr><td>Central Ohio</td><td>Utility cost allocation, large-load tariffs and investment. Ohio created a data center customer class in 2025 with minimum demand charges and long-term contracts <a class="cite" href="#r17">[17]</a>.</td></tr>
+<tr><td>Arizona</td><td>Water scarcity, cooling, semiconductor manufacturing and power demand.</td></tr>
+<tr><td>New York City</td><td>AI adoption in finance, legal services, media, technology and professional services; early-career hiring.</td></tr>
+<tr><td>Manila and Cebu, Philippines</td><td>Possible restructuring of offshore customer service, administrative and knowledge work.</td></tr>
+</tbody>
+</table></div>
+<p>The Philippine case adds a global dimension: compare where AI infrastructure and capital concentrate with where potentially displaced labor lives. Changes in outsourcing alone do not show an AI effect, so alternative explanations will be tested. The companion project <a href="/labor/ofw/">After Empire, the Visa</a> follows Filipino workers abroad.</p>
+<h3>Proposed public platform: AI Industrial Economy Observatory</h3>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Product</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td>Infrastructure Atlas</td><td>Data centers, grid, water stress, supply chains</td></tr>
+<tr><td>Labor Market Forecasts</td><td>Jobs, wages, occupational exposure and transitions</td></tr>
+<tr><td>Ownership and Power</td><td>Partnerships, concentration and economic rents</td></tr>
+<tr><td>Social Cost Monitor</td><td>Subsidies, environmental costs, electricity affordability</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="theory">Theoretical foundations</h2>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Thinker</th><th>Application</th></tr></thead>
+<tbody>
+<tr><td>Karen Hao</td><td>The AI industry as empire: data, labor and resources drawn from far beyond Silicon Valley <a class="cite" href="#r1">[1]</a></td></tr>
+<tr><td>Daron Acemoglu and Pascual Restrepo</td><td>Automation, displacement and new tasks <a class="cite" href="#r11">[11]</a></td></tr>
+<tr><td>Karl Marx</td><td>Ownership of productive capital and surplus</td></tr>
+<tr><td>Lina Khan</td><td>Platform concentration and competition policy</td></tr>
+<tr><td>Susan Strange</td><td>Structural power and international political economy</td></tr>
+<tr><td>Keller Easterling</td><td>Infrastructure as governance</td></tr>
+<tr><td>Kate Crawford</td><td>The material and human inputs of AI</td></tr>
+<tr><td>David Harvey</td><td>Uneven geographic development</td></tr>
+<tr><td>Saskia Sassen</td><td>Global cities and labor restructuring</td></tr>
+<tr><td>Amartya Sen</td><td>Human welfare beyond GDP</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="roadmap">Roadmap</h2>
+<p>The first empirical study uses US county-level data for 2015–2026: data center construction and energization, employment, wages and electricity costs. It separates construction from operation, compares treated counties with plausible comparison counties, and tests for pre-existing trends. Occupational and international studies follow.</p>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Phase</th><th>Deliverable</th></tr></thead>
+<tbody>
+<tr><td>1. Registry and evidence</td><td>Validated data center project panel; source and variable dictionary</td></tr>
+<tr><td>2. Historical estimation</td><td>Regional event study; wages and employment; cost-allocation analysis</td></tr>
+<tr><td>3. Forecasting</td><td>Regime-switching forecasts with out-of-sample validation and uncertainty</td></tr>
+<tr><td>4. Distributional synthesis</td><td>Public observatory, policy brief and reproducible research paper</td></tr>
+</tbody>
+</table></div>
+<p>The original contribution is to bring physical commodity and infrastructure bottlenecks into labor market forecasting and the study of economic power. Everything above is preliminary evidence and research design; no new estimates or forecasts have been run.</p>
+<p>Related on this site: <a href="/labor/">Labor</a> (including which jobs AI reaches), <a href="/energy/">Energy</a> and <a href="/labor/ofw/">After Empire, the Visa</a>.</p>
+
+<h2 id="references">References</h2>
+<ol class="refs">
+  <li id="r1">Hao, K. (2025). <i>Empire of AI: Dreams and Nightmares in Sam Altman's OpenAI</i>. New York: Penguin Press.</li>
+  <li id="r2">Shehabi, A., et al. (2024). <a href="https://eta-publications.lbl.gov/publications/2024-lbnl-data-center-energy-usage-report"><i>2024 United States Data Center Energy Usage Report</i></a>. Lawrence Berkeley National Laboratory.</li>
+  <li id="r3">International Energy Agency (2025). <a href="https://www.iea.org/reports/energy-and-ai/ai-and-energy-security"><i>Energy and AI</i></a>, including energy security and grid constraints.</li>
+  <li id="r4">Synergy Research Group (July 30, 2026). <a href="https://www.srgresearch.com/articles/q2-cloud-market-passes-143-billion-highest-growth-rate-in-eight-years">Q2 Cloud Market Passes $143 Billion; Highest Growth Rate in Eight Years</a>.</li>
+  <li id="r5">Federal Trade Commission (January 2025). <a href="https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-issues-staff-report-ai-partnerships-investments-study">Staff Report on AI Partnerships &amp; Investments Study</a>.</li>
+  <li id="r6">Joint Legislative Audit and Review Commission, Virginia (2024). <a href="https://jlarc.virginia.gov/landing-2024-data-centers-in-virginia.asp"><i>Data Centers in Virginia</i></a>.</li>
+  <li id="r7">Brynjolfsson, E., Li, D., &amp; Raymond, L. (2023, revised). <a href="https://www.nber.org/papers/w31161">Generative AI at Work</a>. NBER Working Paper 31161.</li>
+  <li id="r8">Brynjolfsson, E., Chandar, B., &amp; Chen, R. (revised August 12, 2026). <a href="https://digitaleconomy.stanford.edu/publications/canaries-in-the-coal-mine/">Canaries in the Coal Mine? Six Facts about the Recent Employment Effects of Artificial Intelligence</a>. Stanford Digital Economy Lab.</li>
+  <li id="r9">Humlum, A., &amp; Vestergaard, E. (revised March 2026). <a href="https://www.nber.org/papers/w33777">Still Waters, Rapid Currents: Early Labor Market Transformation under Generative AI</a>. NBER Working Paper 33777.</li>
+  <li id="r10">International Labour Organization (2025). <a href="https://www.ilo.org/publications/generative-ai-and-jobs-refined-global-index-occupational-exposure">Generative AI and Jobs: A Refined Global Index of Occupational Exposure</a>. ILO Working Paper 140.</li>
+  <li id="r11">Acemoglu, D., &amp; Restrepo, P. (2019). <a href="https://www.nber.org/papers/w25684">Automation and New Tasks: How Technology Displaces and Reinstates Labor</a>. <i>Journal of Economic Perspectives</i> 33(2); NBER Working Paper 25684.</li>
+  <li id="r12">Bureau of Labor Statistics. <a href="https://www.bls.gov/cew/downloadable-data-files.htm">Quarterly Census of Employment and Wages data files</a>.</li>
+  <li id="r13">U.S. Census Bureau. <a href="https://www.census.gov/data/developers/data-sets/qwi.html">Quarterly Workforce Indicators</a>.</li>
+  <li id="r14">U.S. Census Bureau (June 2026). <a href="https://www.census.gov/newsroom/press-releases/2026/btos-june-18.html">Business Trends and Outlook Survey AI supplement data release</a>.</li>
+  <li id="r15">PJM Interconnection (2026). <a href="https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report.pdf"><i>Load Forecast Report</i></a> and supplement.</li>
+  <li id="r16">Bureau of Economic Analysis. <a href="https://www.bea.gov/data/industries/input-output-accounts-data">Input-Output Accounts</a>.</li>
+  <li id="r17">Public Utilities Commission of Ohio. <a href="https://puco.ohio.gov/utilities/electricity/resources/data-centers">Data Centers and Electricity</a>.</li>
+</ol>
+<p class="foot">Evidence and publication dates reflect sources consulted for the December 2026 research framework. Scenarios, the framework diagram and the event-study phases are proposals, not estimated results. Text: <a href="https://github.com/n9omi/n9omi.github.io/tree/main/means-of-prediction">means-of-prediction/</a>.</p>
+</main>
+</body>
+</html>

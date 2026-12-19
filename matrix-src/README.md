@@ -53,7 +53,7 @@ The depth maps are stored in `sources/` (16-bit, half size), so rebuilding doesn
 
 | Object / entry | Does |
 |---|---|
-| CRT directory | CV, Publications, Labor, Econometrics, Law, Maps, Energy, Commodities, ML, Workers Hotline Bling, Math Notes, 35mm, Contact, :) in homepage order. Sections open in the reader: the original page, same-origin, with the desk's type and palette laid over it. |
+| CRT directory | CV, Publications, Labor, Means of Prediction, Econometrics, Law, Maps, Energy, Commodities, ML, Workers Hotline Bling, Math Notes, 35mm, Contact, :) in homepage order. Sections open in the reader: the original page, same-origin, with the desk's type and palette laid over it. |
 | Terminal line | `help`, `ls`, `cd <section>`, `wall`, `radio`, `red`, `blue` |
 | Red capsule | Toggles code rain in the window only (own glyph set: numerals, Greek, maths). A second press turns it off. |
 | Blue capsule | Ordinary link to https://n9omi.github.io/ |

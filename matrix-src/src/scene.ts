@@ -74,6 +74,7 @@ export const SECTIONS: Section[] = [
   { id: "cv", label: "CV", href: "/cv/", kind: "app" },
   { id: "publications", label: "Publications", href: "/publications/", kind: "app" },
   { id: "labor", label: "Labor", href: "/labor/", kind: "app" },
+  { id: "means-of-prediction", label: "Means of Prediction", href: "/means-of-prediction/", kind: "app" },
   { id: "econometrics", label: "Econometrics", href: "/econometrics/", kind: "app" },
   { id: "law", label: "Law", href: "/law/", kind: "app" },
   { id: "maps", label: "Maps", href: "/maps/", kind: "app" },

@@ -814,7 +814,7 @@
     $('#controls').dataset.view = st.view;
     const [t, d] = COPY[st.view];
     $('#title').textContent = t; $('#dek').textContent = d;
-    document.title = `${t} | Mapping Power | Naomi Luna-Tinga`;
+    document.title = `${t} | Power | Maps | Naomi Luna-Tinga`;
     syncTimeControls(); syncZoneSelects(); $('#metric').value = st.m;
     paintMarkers(); renderLegend(); paintLayers();
     if (st.view === 'market') renderMarket();

@@ -7,8 +7,8 @@ America), each on its own basemap. Within a tab, the text on the left scrolls th
 as steps and the map on the right follows the step in view, drawing its layers (sites, monitoring
 radii, choropleths, raster overlays) or opening static maps in a zoomable viewer. Each map has a
 shareable link, for example `#nola`, `#atlas:change-permian_tx` or `#borders:kachin`, and each
-tab one like `#section/labor`. The last two tabs link to pages of their own: Mapping Power
-(`mapping-power/`), an interactive New York electricity atlas, and GIS (`gis/`), plain pages of notes and
+tab one like `#section/labor`. Two tabs link to pages of their own: Power
+(`mapping-power/`, right after Labor), an interactive New York electricity atlas, and GIS (`gis/`), plain pages of notes and
 methods behind the maps (`gis/research-notes/`).
 
 ## What's here
@@ -27,7 +27,7 @@ methods behind the maps (`gis/research-notes/`).
 | Land-cover segmentation sites | 11 image-chip sites and the U-Net test-map figure (synthetic demo build) | [commodity-deep-learning-lab](https://github.com/n9omi/commodity-deep-learning-lab) |
 | Contested borders and commodity supply | 52 disputed areas and their lines (LSIB via FieldMaps), 7 producing regions on contested borders, oil and LNG flows through 8 sea routes, and 2025 output shares for 16 minerals | Public-data build, see `borders-build/` |
 | Gentrification after Katrina | Seven New Orleans census-tract maps, 2013 vs 2018 ACS | Spatial analysis notes for *A Portrait of Louisiana 2020* (Measure of America) |
-| Mapping Power (its own page, `mapping-power/`) | NYISO day-ahead prices for zones A to K by hour, two-zone comparison with an hourly chart and tables; operating power plants sized by nameplate MW; the Propel NY Energy project record | NYISO P-2A, EIA-860 (final 2025), Census 2025 cartographic boundaries, PSC Case 24-T-0446; see `power-build/` |
+| Power (its own page, `mapping-power/`) | NYISO day-ahead prices for zones A to K by hour, two-zone comparison with an hourly chart and tables; operating power plants sized by nameplate MW; the Propel NY Energy project record | NYISO P-2A, EIA-860 (final 2025), Census 2025 cartographic boundaries, PSC Case 24-T-0446; see `power-build/` |
 | Measure of America data tools | Links to DATA2GO.NYC, DATA2GOHEALTH.NYC and OurHome.NYC | <https://data2go.nyc>, <https://data2gohealth.nyc>, <https://ourhome.nyc> |
 
 ## Files
@@ -35,7 +35,7 @@ methods behind the maps (`gis/research-notes/`).
 - `index.html`, `maps.css`, `maps.js`: the page. Every project is one entry in the `PROJECTS` array in `maps.js`.
 - `data/`: GeoJSON and JSON layers copied from the repositories above; `data/city/` is built by `city-build/` and `data/borders/` by `borders-build/`.
 - `img/`: static maps and raster overlays.
-- `mapping-power/`: the Mapping Power page (`index.html`, `power.css`, `power.js`), its data release in `mapping-power/data/` (with `manifest.json`) and a QA fixture in `mapping-power/test/` (open the page with `?s=sample`). Built by `power-build/build.py`; prices refresh each weekday.
+- `mapping-power/`: the Power page (`index.html`, `power.css`, `power.js`), its data release in `mapping-power/data/` (with `manifest.json`) and a QA fixture in `mapping-power/test/` (open the page with `?s=sample`). Built by `power-build/build.py`; prices refresh each weekday.
 - `assets/`: Leaflet 1.9.4, protomaps-leaflet 5.1.0 and MapLibre GL JS 5.24.2 (all BSD-3-Clause), self-hosted. Text is set in Helvetica from the reader's system (Arial where Helvetica is missing).
 
 ## Adding a map

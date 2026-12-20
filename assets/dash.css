@@ -15,6 +15,8 @@
 body.dash { max-width: 1080px; margin-top: 60px; }
 .dash .lede { margin: 0 0 4px; color: var(--ink-2); max-width: 680px; }
 .dash .asof { margin: 0; color: var(--ink-3); font-size: 14px; }
+/* the date a page first went up, just under the section tabs */
+.published { margin: 0 0 10px; color: var(--ink-3); font-size: 14px; }
 .dash h2 { margin: 56px 0 4px; }
 .dash h2 + .lede { margin-bottom: 16px; }
 

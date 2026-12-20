@@ -28,6 +28,8 @@ SRC = HERE / "src"
 BASE = "/labor/ofw/"
 REPO = "https://github.com/n9omi/n9omi.github.io/tree/main/labor/ofw"
 NAME = "After Empire, the Visa"
+# When the project first went up on the site; shown under the chapter list on every page.
+PUBLISHED = ("2026-12-13", "December 13, 2026")
 
 # (source, folder, short label for the chapter list)
 PAGES = [
@@ -288,6 +290,7 @@ def shell(title, desc, body, current, extra_style="", script=""):
 <nav class="toc chapters" aria-label="Chapters">
 {nav}
 </nav>
+<p class="published">Published <time datetime="{PUBLISHED[0]}">{PUBLISHED[1]}</time></p>
 
 {body}
 {script}

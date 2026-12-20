@@ -1045,22 +1045,29 @@
   // One tab per section. Each section has its own basemap and walks through its maps as steps:
   // the text on the left scrolls, the map on the right follows the step in view.
   const SECTIONS = [
-    { id: 'borders', name: 'Borders', basemap: 'boundaries', projects: ['borders'] },
-    { id: 'labor', name: 'Labor', basemap: 'boundaries-us', projects: ['labor', 'youth'], view: [[49.5, -125], [24.5, -66.5]],
+    { id: 'borders', name: 'Borders', basemap: 'boundaries', projects: ['borders'], published: '2026-12-12' },
+    { id: 'labor', name: 'Labor', basemap: 'boundaries-us', projects: ['labor', 'youth'], view: [[49.5, -125], [24.5, -66.5]], published: '2026-12-12',
       title: 'Labor and inequality',
       lede: 'County maps from the American Community Survey: what people earn, who works, and which young people are neither working nor in school.' },
-    { id: 'earth', name: 'Earth observation', basemap: 'satellite', projects: ['metals', 'gmcn', 'atlas', 'dl'],
+    { id: 'earth', name: 'Earth observation', basemap: 'satellite', projects: ['metals', 'gmcn', 'atlas', 'dl'], published: '2026-12-11',
       title: 'Earth observation and supply chains',
       lede: 'Satellite watchlists for mines, smelters, ports and farmland, and the machine-learning work that reads them.' },
-    { id: 'nyc', name: 'New York City', basemap: 'streets', projects: ['coned', 'suitability', 'flood', 'solar'],
+    { id: 'nyc', name: 'New York City', basemap: 'streets', projects: ['coned', 'suitability', 'flood', 'solar'], published: '2026-12-11',
       title: 'City government, rebuilt from public data',
       lede: 'Grid, flood and solar screens of the City’s own property, rebuilt from NYC Open Data, Con Edison and New York State sources.' },
-    { id: 'moa', name: 'Measure of America', basemap: 'streets', projects: ['nola', 'data2go'],
+    { id: 'moa', name: 'Measure of America', basemap: 'streets', projects: ['nola', 'data2go'], published: '2026-12-11',
       title: 'Measure of America',
       lede: 'Work from the Social Science Research Council: neighborhood change in New Orleans after Katrina, and the city data tools behind DATA2GO.NYC.' },
   ];
   PROJECTS.forEach((p) => { if (!SECTIONS.some((s) => s.projects.includes(p.id))) SECTIONS[SECTIONS.length - 1].projects.push(p.id); });
   const sectionOf = (id) => SECTIONS.find((s) => s.projects.includes(id));
+  // "Published December 11, 2026": the date a tab's maps first went up, shown at the top of the tab
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function publishedLine(s) {
+    if (!s.published) return '';
+    const [y, m, d] = s.published.split('-').map(Number);
+    return `<p class="published">Published <time datetime="${s.published}">${MONTHS[m - 1]} ${d}, ${y}</time></p>`;
+  }
 
   // ---------------------------------------------------------------- basemaps
   // FieldMaps boundaries (fieldmaps.io), read straight from their public tile archives.
@@ -1210,7 +1217,7 @@
       ${i === n - 1 && n > 1 ? '<button type="button" class="totop" data-go="0">Back to top</button>' : ''}
     </div>`;
 
-  function projectStep(p, i, n) {
+  function projectStep(p, i, n, published = '') {
     const facts = p.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
     const statics = p.statics ? `<h3>${p.statics.length > 1 ? `${p.statics.length} maps` : 'Figure'}</h3><div class="statics">${p.statics.map((s, j) => `
       <button type="button" class="static" data-i="${j}"><img src="${esc(s.thumb)}" alt="" loading="lazy"><span>${esc(s.caption)}</span></button>`).join('')}</div>` : '';
@@ -1218,6 +1225,7 @@
     return `<article class="step" data-id="${p.id}" data-i="${i}" id="step-${p.id}">
       <p class="kicker"><i style="background:${p.color}"></i>${esc(p.title)}</p>
       <h2>${esc(p.headline || p.title)}</h2>
+      ${published}
       <p class="dek">${esc(p.dek || p.where)}</p>
       ${p.notice ? `<p class="notice">${p.notice}</p>` : ''}
       ${p.headline ? '' : `<div class="lead">${p.body}</div>`}
@@ -1238,6 +1246,7 @@
         <span><b>${esc(p.title)}</b><span>${esc(p.where)}</span></span></a></li>`).join('');
     return `<article class="step intro" data-i="0">
       <h1>${esc(s.title)}</h1>
+      ${publishedLine(s)}
       <p class="lede">${esc(s.lede)}</p>
       <ol class="toc">${items}</ol>
       ${stepNav(0, n)}
@@ -1257,7 +1266,7 @@
     const withIntro = projects.length > 1;
     const n = projects.length + (withIntro ? 1 : 0);
     $('#rail').innerHTML = (withIntro ? introStep(s, n) : '') +
-      projects.map((p, j) => projectStep(p, j + (withIntro ? 1 : 0), n)).join('') + '<div class="rail-end"></div>';
+      projects.map((p, j) => projectStep(p, j + (withIntro ? 1 : 0), n, !withIntro && j === 0 ? publishedLine(s) : '')).join('') + '<div class="rail-end"></div>';
     const steps = [...document.querySelectorAll('#rail .step')];
     steps.forEach((el) => {
       el.addEventListener('click', (e) => {

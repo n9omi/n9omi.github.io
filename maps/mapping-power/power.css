@@ -48,6 +48,7 @@ button, input, select { font: inherit; color: inherit; }
 .page { padding: 20px 32px 60px; }
 .intro h1 { font-size: 30px; line-height: 1.15; margin: 4px 0 6px; }
 .dek { margin: 0 0 4px; max-width: 46em; color: var(--ink-2); }
+.published { margin: 0; font-size: var(--fs-small); color: var(--ink-2); }
 .notice { margin: 8px 0 0; padding: 8px 12px; background: #fdf3dd; border-left: 3px solid #b7791f; max-width: 60em; font-size: var(--fs-ui); }
 .notice.sample { background: #eef4fc; border-left-color: var(--accent); }
 

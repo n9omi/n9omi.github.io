@@ -1,0 +1,55 @@
+/* Federal contracts and supply bottlenecks. Loads after /site.css, /assets/dash.css and ../quantum.css. */
+.split { grid-template-columns: minmax(0, 1.95fr) minmax(270px, 1fr); }
+.graph { min-height: 230px; }
+
+/* 2030 values under the scenario chart */
+.values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0 12px; }
+.values > div { border-top: 1px solid var(--rule); padding-top: 8px; }
+.values small { display: block; font-size: 13px; color: var(--ink-3); }
+.number { display: block; font-size: 28px; line-height: 1.2; font-weight: 400; margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+.values .number { font-size: 24px; }
+.number.blue { color: var(--series-1); }
+.number.teal, .number.amber { color: var(--ink); }
+
+/* scenario settings */
+.settings { display: grid; gap: 14px; padding: 16px 18px; background: #fafaf7; border-top: 1px solid var(--ink); }
+.settings label { display: block; font-size: 14px; color: var(--ink-2); }
+.settings .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.settings output { font-size: 17px; }
+.settings select { width: 100%; }
+.settings input[type=range] { margin: 4px 0 0; }
+.settings .btn { justify-self: start; }
+
+/* the selected row in a table */
+table.data tr.hi td, table.data tr.hi th { background: var(--sel); }
+
+/* side statistics */
+.stat strong { display: block; }
+.stat p { margin-top: 4px; }
+
+/* bottleneck evidence */
+.fact { border-top: 1px solid var(--rule); padding-top: 14px; }
+.fact .number { margin: 4px 0 8px; }
+.trace { padding: 8px 0 0 20px; margin: 0; }
+.trace li { padding: 6px 0; }
+#queries p { margin-top: 8px; }
+
+@media (max-width: 810px) {
+  .split { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .settings { grid-template-columns: 1fr 1fr; gap: 12px 24px; }
+  .settings .full { grid-column: 1 / -1; }
+}
+@media (max-width: 570px) {
+  .settings { grid-template-columns: minmax(0, 1fr); padding: 13px; }
+  .values { gap: 6px; }
+  .values .number { font-size: 20px; }
+  .values small { font-size: 12px; }
+  .graph { min-height: 205px; }
+}
+@media print {
+  .settings { display: block; background: none; padding: 0; }
+  .settings > label { margin: 10px 0; }
+  .settings .btn { display: none; }
+  .graph { min-height: 0; }
+  .fact, .stat { break-inside: avoid; }
+}

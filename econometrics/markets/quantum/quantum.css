@@ -8,6 +8,11 @@ html { scroll-padding-top: 12px; }
 .crumbs a { color: var(--ink-3); }
 h2.title { margin: 6px 0 4px; font-size: 26px; }
 .asof a { color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
+/* the two quantum studies, as tabs (same look as the Cybersecurity views) */
+.views { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 18px 0 0; border-bottom: 1px solid var(--rule); }
+.views a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 15px; }
+.views a:hover { color: var(--ink); text-decoration: none; }
+.views a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 700; }
 .jump { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 18px 0 0; font-size: 15px; }
 .jump a { color: var(--ink-2); }
 .jump a:hover { color: var(--ink); }
@@ -27,7 +32,7 @@ figcaption { margin-top: 8px; max-width: 760px; color: var(--ink-3); }
 figure { margin: 0; }
 .fine { margin-top: 10px !important; color: var(--ink-3); font-size: 14px; max-width: 760px; }
 .rule { border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 26px; }
-.spaced { margin-top: 22px; }
+.spaced, .section .spaced { margin-top: 22px; }
 
 .split { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(230px, 1fr); align-items: start; gap: 40px; margin-top: 22px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 22px; }

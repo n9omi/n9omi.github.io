@@ -26,6 +26,8 @@
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); margin: 4px 0 0; }
   .legend .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
   @media (max-width: 640px) { .hbars li { grid-template-columns: 1fr; gap: 2px; } .pairs li { grid-template-columns: 90px 1fr; } }
+  /* keep room right of the longest bar for its label, so labels are not cut off on narrow screens */
+  @media (max-width: 900px) { .hbars .track { margin-right: 10.5em; } .pairs .track { margin-right: 9.5em; } }
 </style>
 </head>
 <body class="dash">

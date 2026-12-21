@@ -18,7 +18,9 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # each data step has its own limit below, so a stalled download fails only that step
+    # and the commit at the end still runs; this cap only has to cover them all
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,48 +28,57 @@ jobs:
           python-version: "3.12"
 
       - name: Commodities
+        timeout-minutes: 5
         run: python3 commodities/build.py
         continue-on-error: true
 
       - name: Econometrics lab data
+        timeout-minutes: 10
         run: |
           pip install --quiet xlrd
           python3 econometrics/build.py
         continue-on-error: true
 
       - name: Labor
+        timeout-minutes: 5
         run: python3 labor/build.py
         continue-on-error: true
         env:
           BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
 
       - name: Labor history, inequity and poverty
+        timeout-minutes: 6
         run: |
           pip install --quiet openpyxl
           python3 labor/long_build.py
         continue-on-error: true
 
       - name: Minimum wage (weekly; the script skips itself in between)
+        timeout-minutes: 10
         run: |
           pip install --quiet numpy
           python3 labor/minimum-wage/build.py
         continue-on-error: true
 
       - name: Local Law 97 (monthly; the script skips itself in between)
+        timeout-minutes: 15
         run: |
           pip install --quiet numpy
           python3 energy/ll97/build.py
         continue-on-error: true
 
       - name: Law
+        timeout-minutes: 5
         run: python3 law/build.py
         continue-on-error: true
 
       - name: Mapping Power prices (NYISO day-ahead)
+        timeout-minutes: 5
         run: python3 maps/power-build/build.py prices
         continue-on-error: true
 
       - name: Radio playlist
+        timeout-minutes: 3
         run: python3 radio/fetch_playlists.py
         continue-on-error: true
 

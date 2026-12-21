@@ -12,8 +12,9 @@ Relative links between the Markdown files become links between the pages; an unk
 relative link stops the build. $...$ and $$...$$ become MathML.
 
 On the web the overview leaves out README's "Reproduce the pilot" section, because the
-analysis code is not part of this site, and WEB_EDITS below swaps the repository name
-"OFW" for "This project" where it opens a sentence.
+analysis code is not part of this site, and its "Roadmap" to-do list. WEB_EDITS below swaps
+the repository name "OFW" for "This project" where it opens a sentence and drops notes
+meant for the repository rather than readers.
 """
 import html
 import posixpath
@@ -45,10 +46,23 @@ PAGES = [
 URL = {src: BASE + (slug + "/" if slug else "") for src, slug, _ in PAGES}
 URL["results/deployments.md"] = BASE + "#four-comparisons"
 
-SKIP_SECTIONS = {"README.md": {"Reproduce the pilot"}}
+SKIP_SECTIONS = {"README.md": {"Reproduce the pilot", "Roadmap"}}
+# Web-only edits. Besides the "OFW" swaps, these drop notes that serve the repository and its
+# to-do list (file names, data cleaning, reminders, where private records are kept), which a
+# reader of the site doesn't need. The repository's own Markdown keeps them.
 WEB_EDITS = {
     "README.md": [("OFW studies how", "This project studies how")],
     "research/history.md": [("OFW examines how", "This project examines how")],
+    "research/methods.md": [(" The pilot lacks individual pay and visa records.", "")],
+    "research/fieldwork.md": [("Keep recordings, contact details, transcripts and consent records outside Git in separate access-controlled storage. ", "")],
+    "data/README.md": [
+        ("is the source for `deployments.csv`.", "is the source for the deployment counts."),
+        (" Commas were removed and names title-cased.", ""),
+        (" Preserve this snapshot when later estimates appear.", ""),
+        (" Replace with the advisory text.", ""),
+        (" Enforcement after the transition period has not been checked.", ""),
+        (" Replace with the DMW table once posted.", ""),
+    ],
 }
 
 

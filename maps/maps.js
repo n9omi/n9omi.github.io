@@ -178,7 +178,7 @@
       basemap: 'map',
       facts: [['Made with', 'Python (GeoPandas), Leaflet'], ['Data', 'Con Edison network capacity, City Owned and Leased Property, PLUTO, building footprints, FEMA and DEP flood maps, NYS Disadvantaged Communities'], ['Year', '2026']],
       body: `<p>A public-data version of the siting screen I use at DCAS to rank capital projects. Every city-owned building inside a Con Edison network gets a score from four factors. Buildings leased to private tenants are left out.</p>`,
-      note: 'Grid fit uses Con Edison’s network capacity ranges. Electrification adds load, so it favours networks with room to spare; solar and storage relieve the grid, so they favour constrained networks. Size is roof area for solar and floor area for electrification.',
+      note: 'Grid fit uses Con Edison’s network capacity ranges. Electrification adds load, so it favors networks with room to spare; solar and storage relieve the grid, so they favor constrained networks. Size is roof area for solar and floor area for electrification.',
       links: [[CITY_BUILD, 'Analysis code on GitHub']],
       async dots() { const o = await load('city/overview.json'); return o.suit.map(([la, lo, t]) => ({ ll: [la, lo], label: t || 'Top-scoring site' })); },
       async layers() {
@@ -233,7 +233,7 @@
               <button type="button" role="radio" aria-checked="false" data-mode="elec">Electrification</button></div>
             <p class="lead-stat top-boro" aria-live="polite"></p>
             <div class="sliders">${FACTORS.map(([k, t]) => `<label><span>${t}</span><input type="range" min="0" max="3" step="1" value="${st.w[k]}" data-w="${k}"><output data-out="${k}">${st.w[k]}</output></label>`).join('')}</div>
-            <p class="hint">Weights run from 0 (ignore) to 3. Colour shows each building’s rank, in fifths.</p>
+            <p class="hint">Weights run from 0 (ignore) to 3. Color shows each building’s rank, in fifths.</p>
             <ul class="ramp-key" aria-label="Score rank">${RAMP.map((c, i) => `<li><i style="background:${c}"></i>${['Bottom', '', '', '', 'Top'][i]}</li>`).join('')}</ul>
             <h3>Top ten sites</h3><ol class="shortlist"></ol>`,
           wire(node) {
@@ -809,7 +809,7 @@
       facts: [['Made with', 'Python, Google Earth Engine'], ['Signals', 'Sentinel-1, Sentinel-2, Sentinel-5P, VIIRS, FIRMS, Dynamic World'], ['Year', '2026']],
       body: `<p>The watchlist behind my metals satellite monitor: copper, nickel, lithium, iron-ore and bauxite mines, smelters, industrial parks, brine ponds and export ports. Each site has a monitoring radius and its own set of Earth-observation signals, from smelter SO₂ to night lights at the port.</p>
              <p>The shaded boxes are supply regions where weather drives output: drought that curtails hydro-powered smelting, or rain and cyclones that stop haulage and loading.</p>`,
-      note: 'Site centres are approximate, as set in the pipeline’s configuration.',
+      note: 'Site centers are approximate.',
       links: [['https://github.com/n9omi/metals-satellite-monitor', 'metals-satellite-monitor on GitHub']],
       async dots() {
         const g = await load('metals_sites.geojson');
@@ -860,9 +860,9 @@
       year: '2026',
       basemap: 'satellite',
       facts: [['Made with', 'Python, Planetary Computer STAC, Earth Engine'], ['Signals', 'Sentinel-2 NDVI/EVI and SWIR, VIIRS Nightfire'], ['Year', '2026']],
-      body: `<p>Areas of interest for the observation layer of my GIS-ML commodities network prototype. Copper mines and smelters are scanned for SWIR hot pixels, 10 km boxes in the corn belt for crop vigour, and the Permian Basin for gas flaring.</p>
+      body: `<p>Areas of interest for the observation layer of my GIS-ML commodities network prototype. Copper mines and smelters are scanned for SWIR hot pixels, 10 km boxes in the corn belt for crop vigor, and the Permian Basin for gas flaring.</p>
              <p>Those signals feed a production nowcast, a trade-network model of US import concentration, and event studies such as the 2025 Grasberg disruption.</p>`,
-      note: 'Outlines and site centres are approximate.',
+      note: 'Outlines and site centers are approximate.',
       links: [['https://github.com/n9omi/GIS-ML-Commodities-Network', 'GIS-ML-Commodities-Network on GitHub']],
       async dots() {
         const g = await load('gmcn_aois.geojson');
@@ -914,7 +914,7 @@
       demo: true,
       facts: [['Made with', 'Python, Leaflet'], ['Sources', 'Sentinel-1, Sentinel-2, MODIS, USGS 3DEP lidar'], ['Year', '2026']],
       body: `<p>Three methods, each checked against an independent reference: change detection at a Permian well-pad field, Bingham Canyon and Thacker Pass; lidar stockpile volumes at two coal yards; and a kriged crop-condition surface with hotspot clusters over eastern Iowa and western Illinois.</p>`,
-      notice: '<strong>Synthetic demo layers.</strong> This build couldn’t reach the satellite and lidar catalogues, so the rasters are synthetic scenes placed at the real sites. They show the method working, not real ground conditions.',
+      notice: '<strong>Synthetic demo layers.</strong> The rasters are synthetic scenes placed at the real sites. They show the method working, not real ground conditions.',
       links: [['https://github.com/n9omi/commodity-geospatial-atlas', 'commodity-geospatial-atlas on GitHub']],
       async dots() {
         const v = await load('atlas_views.json');
@@ -949,7 +949,7 @@
             onEachFeature: (f, l) => { const p = f.properties; l.bindPopup(popup(`${p.cluster} cluster`, [`NDVI anomaly ${p.anomaly}`, `Local Moran’s I ${p.local_i}, p = ${p.p}`])); },
           });
           out.push({ name: 'Sample points', on: false, layer: L.geoJSON(vect.samples, { pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 2.5, color: '#16202a', weight: 1, fillOpacity: 0.8 }) }) });
-          key = `<li><img src="${esc(v.colorbar)}" alt="NDVI anomaly colour scale"></li><li><i style="background:#1baf7a"></i>High-high cluster (vigour)</li><li><i style="background:#b5651d"></i>Low-low cluster (stress)</li>`;
+          key = `<li><img src="${esc(v.colorbar)}" alt="NDVI anomaly color scale"></li><li><i style="background:#1baf7a"></i>High-high cluster (vigor)</li><li><i style="background:#b5651d"></i>Low-low cluster (stress)</li>`;
         }
         out.push({ name: v.vector.name, layer: vec, on: true });
         return { layers: out, key, bounds: L.latLngBounds(v.images[0].bounds) };
@@ -1014,7 +1014,7 @@
         const g = L.layerGroup(places.map(([n, ll]) => L.circleMarker(ll, { radius: 4, color: '#fff', weight: 1.5, fillColor: this.color, fillOpacity: 1, interactive: false })
           .bindTooltip(n, { permanent: true, direction: 'right', className: 'place-label', offset: [6, 0] })));
         return {
-          layers: [{ name: 'Neighbourhoods in Box 9', layer: g, on: true }],
+          layers: [{ name: 'Neighborhoods in Box 9', layer: g, on: true }],
           key: '<li>Open a map below to zoom into it.</li>',
           view: [[29.985, -90.12], [29.92, -89.99]],
         };
@@ -1030,7 +1030,7 @@
       year: '2019–2020',
       basemap: 'map',
       facts: [['Role', 'Data consultant, Measure of America (Social Science Research Council)'], ['Year', '2019–2020']],
-      body: `<p>Measure of America’s free, interactive map and data tools for New York City neighbourhoods, which I worked on at the Social Science Research Council: <a href="https://data2go.nyc">DATA2GO.NYC</a> for well-being, <a href="https://data2gohealth.nyc">DATA2GOHEALTH.NYC</a> for health, and <a href="https://ourhome.nyc">OurHome.NYC</a> for housing and community data.</p>`,
+      body: `<p>Measure of America’s free, interactive map and data tools for New York City neighborhoods, which I worked on at the Social Science Research Council: <a href="https://data2go.nyc">DATA2GO.NYC</a> for well-being, <a href="https://data2gohealth.nyc">DATA2GOHEALTH.NYC</a> for health, and <a href="https://ourhome.nyc">OurHome.NYC</a> for housing and community data.</p>`,
       links: [['https://data2go.nyc', 'DATA2GO.NYC'], ['https://data2gohealth.nyc', 'DATA2GOHEALTH.NYC'], ['https://ourhome.nyc', 'OurHome.NYC']],
       async dots() { return [{ ll: this.coord, label: 'Measure of America data tools' }]; },
       async layers() {
@@ -1208,7 +1208,11 @@
     });
     // on phones the tabs scroll sideways; keep the current one in sight
     const cur = $('#tabs [aria-current]'), tabs = $('#tabs');
-    if (cur && (cur.offsetLeft + cur.offsetWidth > tabs.scrollLeft + tabs.clientWidth || cur.offsetLeft < tabs.scrollLeft)) tabs.scrollLeft = cur.offsetLeft - 16;
+    if (cur) {
+      // position within the strip itself (offsetLeft counts from the header, which includes the "Maps" label)
+      const left = cur.getBoundingClientRect().left - tabs.getBoundingClientRect().left + tabs.scrollLeft;
+      if (left + cur.offsetWidth > tabs.scrollLeft + tabs.clientWidth || left < tabs.scrollLeft) tabs.scrollLeft = left - 16;
+    }
   }
 
   const stepNav = (i, n) => `<div class="stepnav">

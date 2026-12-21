@@ -80,6 +80,15 @@ def fr_entities(s):
     return re.sub(r"\[([a-zA-Z]{2,8})\]", sub, s or "")
 
 
+def clip(s, n):
+    """Shorten s to about n characters at a word break, ending with an ellipsis, so a summary never stops mid-word."""
+    s = s or ""
+    if len(s) <= n:
+        return s
+    cut = s[:n + 1].rsplit(" ", 1)[0] if " " in s[:n + 1] else s[:n]
+    return cut.rstrip(" ,;:([{-–—") + "…"
+
+
 def topics_for(area, text, extra_ai=False):
     t = [AREA_TOPIC.get(area, "other")]
     if extra_ai or AI.search(text):
@@ -121,7 +130,7 @@ def federal_register(model):
         out.append({
             "src": "fr", "kind": kind, "date": r["publication_date"], "title": title,
             "subtype": r.get("subtype"), "eo": r.get("executive_order_number"), "url": r["html_url"],
-            "id": r["document_number"], "who": agencies[:2], "abstract": "" if ROUTINE.search(title) else abstract[:500],
+            "id": r["document_number"], "who": agencies[:2], "abstract": "" if ROUTINE.search(title) else clip(abstract, 500),
             "significant": bool(r.get("significant")), "comments": r.get("comments_close_on"),
             "effective": r.get("effective_on"), "routine": bool(ROUTINE.search(title)),
             "area": area, "p": p, "area2": area2, "p2": p2, "topics": topics_for(area, text), "label": "model",
@@ -206,7 +215,7 @@ def main():
         laws.append({
             "src": "law", "kind": "law", "date": e.get("date"), "title": e.get("name") or e["title"] or e.get("official"),
             "official": e.get("official"), "id": e["law"], "bill": e.get("bill"), "url": e.get("url") or e["text"],
-            "text": e["text"], "who": [e["sponsor"]] if e.get("sponsor") else [], "abstract": e.get("summary", "")[:600],
+            "text": e["text"], "who": [e["sponsor"]] if e.get("sponsor") else [], "abstract": clip(e.get("summary", ""), 600),
             "area": area, "label": "crs" if e.get("area") else "model", "p": None if e.get("area") else p,
             "pred": pred, "predP": p, "topics": topics_for(area, text, ai),
         })

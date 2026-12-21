@@ -20,7 +20,7 @@ in place.
 | Layer | Source | File |
 | --- | --- | --- |
 | Day-ahead zonal prices | [NYISO P-2A](https://mis.nyiso.com/public/P-2Alist.htm), Day-Ahead Market LBMP - Zonal | the latest complete month's corrected archive `YYYYMM01damlbmp_zone_csv.zip`, plus the current month's archive for days up to today |
-| Zone label points | `zones.csv`: a reviewed lookup of zone letter, NYISO name and PTID, with one hand-placed point per zone and the reason for its placement | placed against NYISO's NYCA load zone map ([Power Systems Fundamentals](https://www.nyiso.com/documents/20142/3037451/1-Power-Systems-Fundamentals.pdf), slide 6) |
+| Zone label points | `zones.csv`: a reviewed lookup of zone letter, NYISO name and PTID, with one hand-placed point per zone and the reason for its placement | placed against NYISO's NYCA load zone map ([Power Systems Fundamentals](https://www.nyiso.com/documents/20142/3037451/1-Power-Systems-Fundamentals.pdf/eb28fc43-0ed2-f4f4-6ca5-503a118082a3), slide 6) |
 | State outline and counties | [Census Bureau cartographic boundaries, 2025, 1:500,000](https://www2.census.gov/geo/tiger/GENZ2025/shp/) | `cb_2025_us_state_500k.zip`, `cb_2025_us_county_500k.zip` |
 | Power plants | [EIA-860](https://www.eia.gov/electricity/data/eia860/), final 2025 data (released September 10, 2026) | `eia8602025.zip`: `2___Plant_Y2025.xlsx`, `3_1_Generator_Y2025.xlsx` |
 | Project records | `projects_src.json`: dated records, each claim with a dated source | PSC Case 24-T-0446 and the NYISO Board decision of June 13, 2023 |

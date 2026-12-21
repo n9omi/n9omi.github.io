@@ -557,7 +557,7 @@ def main():
     if not only_prices:
         n = build_zones(zones)
         manifest["zones"] = {"points": n, "lookup": "power-build/zones.csv (reviewed PTID lookup, kept apart from geometry)",
-                             "placement_reference": "https://www.nyiso.com/documents/20142/3037451/1-Power-Systems-Fundamentals.pdf",
+                             "placement_reference": "https://www.nyiso.com/documents/20142/3037451/1-Power-Systems-Fundamentals.pdf/eb28fc43-0ed2-f4f4-6ca5-503a118082a3",
                              "rule": "One label point per zone, placed by hand inside the zone as NYISO draws it, near its main load center. Approximate market locations, not boundaries; no zone polygon file was used and no boundaries were traced."}
         counties = build_boundaries(manifest)
         build_plants(counties, manifest)

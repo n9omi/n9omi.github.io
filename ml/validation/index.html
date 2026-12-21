@@ -64,7 +64,6 @@
 <p class="lede">An independent calibration audit of TypeSafe AI’s Jev on U.S. petroleum inventory reports, run through TypeSafe’s LangChain integration against an LLM asked the same questions word for word.</p>
 <p class="links" style="margin:8px 0 0"><a href="https://github.com/n9omi/jev-calibration-audit">Code on GitHub</a> · <a href="https://github.com/n9omi/jev-calibration-audit#readme">README</a></p>
 
-<p class="status">Status: the harness, metrics and tests are built, and the offline demo runs end to end. The first live run against Jev is next, once the checks that TypeSafe’s latest documentation calls for (<a href="#docs">below</a>) are in. The figures further down come from that demo, with synthetic data and simulated forecasters, so they show what the audit measures, not how Jev performs.</p>
 
 <div class="prose">
 <h2 id="why">Why validate probabilities</h2>
@@ -93,7 +92,7 @@
 <tr><th scope="row">Repeat calls</th><td>In TypeSafe’s own repeat test (14 yes/no questions, 15 identical calls each), Jev moved less than the LLMs it was compared with, but it did move: a mean standard deviation of about 0.01, with one question swinging from 0.43 to 0.53, across 0.5.</td><td>A subsample is answered several times to measure run-to-run spread. A calibration gap smaller than that spread is not reported as a finding.</td></tr>
 <tr><th scope="row">Cut-offs</th><td>Suggested starting points: act on a Noul above 0.7 or below 0.3 and send the middle to a person; for a Choice, example floors of 0.67 (below it, a person decides) and 0.93 for high-stakes actions; send a Score with confidence below 0.5 to triage. TypeSafe says to tune them on labelled data.</td><td>At each suggested cut-off the audit reports how many answers Jev would act on and how often those answers are wrong, so the defaults are tested along with the model.</td></tr>
 </tbody></table></div>
-<p class="note">Already in the harness: stripped dates, Scores judged on their level probabilities, and the returned model id logged with every answer. Added before the first live call: the pinned id, reversed options, repeated calls, the <span class="nw">|2<i>p</i> − 1|</span> stand-in for Nouls and the cut-off tables.</p>
+
 
 <h2 id="design">Design</h2>
 <h3>Ground truth</h3>

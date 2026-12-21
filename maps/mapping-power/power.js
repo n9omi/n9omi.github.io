@@ -472,7 +472,7 @@
       const rows = m === 'lbmp' ? PRICE_BINS.map((b) => [b.color, b.label]) : SIGNED.map((b, i) => [b.color, signedLabels(m)[i]]);
       lg.innerHTML = `<h2>${esc(METRICS[m].name)}, $/MWh</h2><ul>${rows.map(([c, t]) => `<li><i style="background:${c}"></i>${esc(t)}</li>`).join('')}
         <li><i class="hollow"></i>Unavailable</li></ul>
-        <p>${m === 'lbmp' ? 'Bins include their lower edge.' : m === 'cong' ? 'NYISO subtracts congestion from the price, so a negative value raises it. Colour shows the effect; numbers keep NYISO’s sign.' : 'NYISO adds losses to the price. Colour shows the effect on the price.'}</p>
+        <p>${m === 'lbmp' ? 'Bins include their lower edge.' : m === 'cong' ? 'NYISO subtracts congestion from the price, so a negative value raises it. Color shows the effect; numbers keep NYISO’s sign.' : 'NYISO adds losses to the price. Color shows the effect on the price.'}</p>
         <p>Thick outline: primary zone. Dashed: comparison.</p>`;
     } else if (st.view === 'grid') {
       // the same radius rule as the map layer, at the map's current zoom

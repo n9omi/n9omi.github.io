@@ -15,6 +15,7 @@ import statistics
 import time
 import urllib.parse
 import urllib.request
+from zoneinfo import ZoneInfo
 
 OUT = pathlib.Path(__file__).with_name("data.json")
 UA = {"User-Agent": "Mozilla/5.0 (compatible; n9omi.github.io commodities dashboard)"}
@@ -68,8 +69,15 @@ def chart(symbol, rng="2y"):
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
                 res = json.load(r)["chart"]["result"][0]
             closes = res["indicators"]["quote"][0]["close"]
-            pts = [(dt.datetime.fromtimestamp(t, dt.timezone.utc).date().isoformat(), c)
+            tz = ZoneInfo(res["meta"].get("exchangeTimezoneName") or "UTC")
+            raw = [(dt.datetime.fromtimestamp(t, tz), c)
                    for t, c in zip(res.get("timestamp", []), closes) if c is not None]
+            # Completed daily bars share one time of day (midnight for futures, the 9:30 open for
+            # funds). A last point at any other time is a live quote from a session still trading,
+            # e.g. after futures reopen at 6 pm New York time, so it is not a close: leave it out.
+            if len(raw) >= 2 and raw[-1][0].time() != raw[-2][0].time():
+                raw.pop()
+            pts = [(d.date().isoformat(), c) for d, c in raw]
             # Yahoo can return two bars for the same day; keep the last.
             series = list(dict(pts).items())
             return res["meta"], series

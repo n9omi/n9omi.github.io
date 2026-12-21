@@ -14,7 +14,7 @@ Use real hourly pay and measure hours consistently. Record education, experience
 
 ## 2. Qatar reform study
 
-In August 2020 Qatar removed the prior employer permission requirement for changing jobs. Read the [ILO account](https://www.ilo.org/resource/article/dismantling-kafala-system-and-introducing-minimum-wage-mark-new-era-qatar) alongside [worker procedures](https://www.ilo.org/publications/what-procedure-change-jobs-qatar-key-information-workers). Distinguish announcement, effective dates and enforcement.
+In August 2020 Qatar removed the prior employer permission requirement for changing jobs. Read the [ILO account](https://www.ilo.org/resource/article/dismantling-kafala-system-and-introducing-minimum-wage-mark-new-era-qatar) alongside [worker procedures](https://www.ilo.org/publications/changing-jobs-qatar-key-information-workers). Distinguish announcement, effective dates and enforcement.
 
 Seek quarterly occupation-level transfer rates per eligible worker, real wages, contract renewals and recruitment. Compare the change in Qatar with the change in destinations with similar pre-trends and no overlapping mobility reform. Plot event-time leads and lags. Check placebo dates, minimum wage exposure, pandemic travel restrictions and World Cup construction. With one treated destination investigate synthetic controls and placebo locations. If reforms cannot be separated, report joint changes descriptively. Two post-reform years cannot identify an effect.
 

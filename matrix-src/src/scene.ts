@@ -78,6 +78,7 @@ export const SECTIONS: Section[] = [
   { id: "econometrics", label: "Econometrics", href: "/econometrics/", kind: "app" },
   { id: "law", label: "Law", href: "/law/", kind: "app" },
   { id: "maps", label: "Maps", href: "/maps/", kind: "app" },
+  { id: "geoinformatics", label: "Geoinformatics", href: "/geoinformatics/", kind: "app" },
   { id: "energy", label: "Energy", href: "/energy/", kind: "app" },
   { id: "commodities", label: "Commodities", href: "/commodities/", kind: "app" },
   { id: "ml", label: "ML", href: "/ml/", kind: "app" },

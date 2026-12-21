@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geoinformatics | Naomi Luna-Tinga</title>
+<meta name="description" content="Research notes on probability, geospatial statistics, remote sensing and Kalman filtering: forecasting where and when geographic events happen, and how they reach commodity markets.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  h2.title { margin-top: 0; max-width: 820px; }
+  .prose > p, .prose > ul, .prose > ol, .prose > h3, .prose > .eq, .prose > .callout { max-width: 720px; }
+  .prose p, .prose li { margin: 0 0 12px; }
+  .prose h3 { margin: 28px 0 6px; font-size: 17px; }
+  .dash .prose h2 { scroll-margin-top: 16px; }
+  .contents { columns: 2; column-gap: 40px; max-width: 640px; padding-left: 0; list-style: none; margin: 14px 0 0; }
+  .contents li { margin: 0 0 6px; }
+  .contents .n { color: var(--ink-3); display: inline-block; width: 1.6em; }
+  @media (max-width: 560px) { .contents { columns: 1; } }
+  .callout { border-left: 3px solid var(--series-2); padding: 6px 0 6px 14px; margin: 16px 0; color: var(--ink-2); }
+  .eq { font-family: "Times New Roman", Times, serif; font-size: 18px; line-height: 1.7; margin: 10px 0 16px; padding: 10px 16px; background: #fafafa; border-radius: 4px; overflow-x: auto; }
+  .eq .lbl { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; color: var(--ink-3); display: inline-block; min-width: 190px; }
+  var, .m { font-family: "Times New Roman", Times, serif; font-style: italic; font-size: 1.08em; }
+  .m var { font-size: 1em; }
+  table.text { border-collapse: collapse; width: 100%; max-width: 860px; font-size: 15px; line-height: 1.45; margin: 8px 0 20px; }
+  table.text th, table.text td { text-align: left; vertical-align: top; padding: 8px 18px 8px 0; border-bottom: 1px solid var(--rule); }
+  table.text thead th { font-weight: 400; color: var(--ink-3); font-size: 13px; border-bottom-color: var(--ink); }
+  table.text td:first-child { width: 34%; }
+
+  .kf { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px 40px; max-width: 980px; margin: 14px 0 8px; padding: 16px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  @media (max-width: 760px) { .kf { grid-template-columns: 1fr; } }
+  .kf label { display: block; font-size: 14px; color: var(--ink-2); margin: 0 0 10px; }
+  .kf label b { color: var(--ink); font-weight: 700; float: right; font-variant-numeric: tabular-nums; }
+  .kf input[type="range"] { width: 100%; margin: 4px 0 0; accent-color: var(--ink); }
+  .kf .out { font-size: 15px; line-height: 1.6; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+  .kf .big { font-size: 22px; margin: 0 0 4px; }
+  .kf svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .kf svg .tick { fill: var(--ink-3); font-size: 11px; }
+  .kf svg .grid { stroke: var(--grid); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 0 0 6px; padding: 0; font-size: 13px; color: var(--ink-2); }
+  .legend i { display: inline-block; width: 14px; height: 3px; vertical-align: 3px; margin-right: 6px; }
+  .foot { color: var(--ink-3); font-size: 14px; margin: 40px 0 0; max-width: 720px; border-top: 1px solid var(--rule); padding-top: 12px; }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Geoinformatics</h1>
+<nav class="subnav" aria-label="Geoinformatics sections">
+  <a href="/geoinformatics/" aria-current="page">Research notes</a>
+</nav>
+<p class="published">Published <time datetime="2026-12-13">December 13, 2026</time></p>
+
+<h2 class="title">Probability, geospatial statistics, remote sensing and Kalman filtering</h2>
+<p class="lede">The central problem is to estimate the joint distribution of future geographic states and events, rather than to predict a single outcome. Bayesian data assimilation connects imperfect observations, physical dynamics and uncertainty. Point processes and first-passage models extend state estimation to where and when events happen. Geological inversion addresses a complementary problem: inferring hidden physical properties from indirect measurements.</p>
+
+<div class="prose">
+<h3>Research questions</h3>
+<p>Where will an event occur? When will it begin? How long will it persist? How will it propagate through physical or economic networks? What observations would most reduce uncertainty?</p>
+
+<p class="callout">On the evidence: these notes separate established methods and identifiable references from research leads. The 2026 studies in section 5 are leads to check, not verified findings, and their numbers should not be cited without reading the original publications.</p>
+
+<h3>Contents</h3>
+<ol class="contents">
+  <li><span class="n">1</span><a href="#methods">Spatial probability and methods</a></li>
+  <li><span class="n">2</span><a href="#kalman">Kalman filtering</a></li>
+  <li><span class="n">3</span><a href="#assimilation">Advanced assimilation and inversion</a></li>
+  <li><span class="n">4</span><a href="#timing">Predicting event location and timing</a></li>
+  <li><span class="n">5</span><a href="#research">Recent research and evidence leads</a></li>
+  <li><span class="n">6</span><a href="#portfolio">Research portfolio and validation</a></li>
+  <li><span class="n">7</span><a href="#tools">Tools and reading roadmap</a></li>
+</ol>
+
+<h2 id="methods">1. Spatial probability and methods</h2>
+<p>Let <span class="m"><var>X</var>(<var>s</var>, <var>t</var>)</span> be a latent geographic field at location <var>s</var> and time <var>t</var>. The target is the predictive distribution <span class="m"><var>p</var>(<var>X</var>(<var>s</var>, <var>t</var>+<var>h</var>) | <var>D</var><sub><var>t</var></sub>)</span>, where <span class="m"><var>D</var><sub><var>t</var></sub></span> holds the observations available when the forecast is issued. For discrete events, the target may instead be the joint distribution of the next event’s location and time.</p>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Method</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>Gaussian processes and kriging</td><td>Interpolate unsampled locations; quantify spatial covariance.</td></tr>
+<tr><td>Bayesian hierarchical models</td><td>Separate observation error, latent processes and parameter uncertainty.</td></tr>
+<tr><td>Point processes (Hawkes, ETAS)</td><td>Estimate event intensity and clustering across space and time.</td></tr>
+<tr><td>Survival and hazard models</td><td>Estimate time to failure or onset.</td></tr>
+<tr><td>State-space models and assimilation</td><td>Update evolving hidden geographic states.</td></tr>
+<tr><td>Graph neural networks</td><td>Model propagation along rivers, grids and transport networks.</td></tr>
+<tr><td>Neural operators and physics-informed learning</td><td>Approximate how physical fields evolve, under physical constraints.</td></tr>
+<tr><td>Diffusion ensembles</td><td>Generate coherent alternative future spatial fields.</td></tr>
+<tr><td>Geospatial foundation models</td><td>Learn representations from multimodal Earth observations.</td></tr>
+<tr><td>Spatial causal inference and design</td><td>Study interventions and optimize sampling.</td></tr>
+</tbody></table></div>
+<p>Kriging uses covariance to infer a field from sparse measurements. Point processes instead describe event rates <span class="m">λ(<var>s</var>, <var>t</var> | history)</span>. Integrating the conditional intensity over a region and a future interval, then taking the conditional expectation, gives the expected number of events. Clustering does not establish causality.</p>
+
+<h2 id="kalman">2. Kalman filtering</h2>
+<p>The filter combines a model’s prediction with a new measurement, weighting each by its uncertainty. In the linear Gaussian case it recursively computes the exact posterior mean and covariance under the specified model.</p>
+<h3>State-space model</h3>
+<div class="eq">
+  <span class="lbl">State</span><var>x</var><sub><var>t</var></sub> = <var>F</var><sub><var>t</var></sub><var>x</var><sub><var>t</var>−1</sub> + <var>B</var><sub><var>t</var></sub><var>u</var><sub><var>t</var></sub> + <var>w</var><sub><var>t</var></sub>,&ensp; <var>w</var><sub><var>t</var></sub> ~ N(0, <var>Q</var><sub><var>t</var></sub>)<br>
+  <span class="lbl">Observation</span><var>y</var><sub><var>t</var></sub> = <var>H</var><sub><var>t</var></sub><var>x</var><sub><var>t</var></sub> + <var>v</var><sub><var>t</var></sub>,&ensp; <var>v</var><sub><var>t</var></sub> ~ N(0, <var>R</var><sub><var>t</var></sub>)
+</div>
+<p><var>F</var> describes the dynamics, <var>H</var> maps the hidden state to observations, <var>Q</var> is process uncertainty and <var>R</var> is measurement uncertainty. The standard model assumes independent Gaussian noise and a Gaussian initial state.</p>
+<h3>Predict and update</h3>
+<div class="eq">
+  <span class="lbl">Predicted mean</span><var>x</var><sup>−</sup> = <var>F</var><var>x̂</var> + <var>B</var><var>u</var><br>
+  <span class="lbl">Predicted covariance</span><var>P</var><sup>−</sup> = <var>F</var><var>P</var><var>F</var><sup>⊤</sup> + <var>Q</var><br>
+  <span class="lbl">Innovation</span><var>e</var> = <var>y</var> − <var>H</var><var>x</var><sup>−</sup><br>
+  <span class="lbl">Kalman gain</span><var>K</var> = <var>P</var><sup>−</sup><var>H</var><sup>⊤</sup>(<var>H</var><var>P</var><sup>−</sup><var>H</var><sup>⊤</sup> + <var>R</var>)<sup>−1</sup><br>
+  <span class="lbl">Updated mean</span><var>x̂</var> = <var>x</var><sup>−</sup> + <var>K</var><var>e</var><br>
+  <span class="lbl">Updated covariance</span><var>P</var> = (<var>I</var> − <var>K</var><var>H</var>)<var>P</var><sup>−</sup>
+</div>
+<p>For numerical stability, use the Joseph form of the covariance update: <span class="m"><var>P</var> = (<var>I</var> − <var>K</var><var>H</var>)<var>P</var><sup>−</sup>(<var>I</var> − <var>K</var><var>H</var>)<sup>⊤</sup> + <var>K</var><var>R</var><var>K</var><sup>⊤</sup></span>.</p>
+
+<h3>Worked example: soil moisture</h3>
+<p>A model predicts 30% soil moisture with variance 4; a satellite observes 40% with variance 16 (both in squared percentage points). The gain is <span class="m"><var>K</var></span> = 4 / (4 + 16) = 0.2, so the updated estimate is 30 + 0.2 × (40 − 30) = 32%, with variance 3.2. The more precise model gets 80% of the weight. Move the sliders to see how the weights shift.</p>
+</div>
+
+<div class="kf" id="kf">
+  <div>
+    <label>Model prediction <b id="kf-m-v"></b><input type="range" id="kf-m" min="0" max="60" step="0.5" value="30"></label>
+    <label>Model variance <b id="kf-p-v"></b><input type="range" id="kf-p" min="0.5" max="40" step="0.5" value="4"></label>
+    <label>Satellite observation <b id="kf-y-v"></b><input type="range" id="kf-y" min="0" max="60" step="0.5" value="40"></label>
+    <label>Observation variance <b id="kf-r-v"></b><input type="range" id="kf-r" min="0.5" max="40" step="0.5" value="16"></label>
+  </div>
+  <div>
+    <p class="big" id="kf-big" aria-live="polite"></p>
+    <p class="out" id="kf-out"></p>
+    <ul class="legend" aria-hidden="true">
+      <li><i style="background:var(--series-1)"></i>Model prediction</li>
+      <li><i style="background:var(--series-2)"></i>Satellite observation</li>
+      <li><i style="background:var(--ink)"></i>Updated estimate</li>
+    </ul>
+    <div id="kf-chart"></div>
+  </div>
+</div>
+
+<div class="prose">
+<h3>Filtering, forecasting and smoothing</h3>
+<p>Filtering estimates <span class="m"><var>p</var>(<var>x</var><sub><var>t</var></sub> | <var>y</var><sub>1:<var>t</var></sub>)</span>. Forecasting estimates <span class="m"><var>p</var>(<var>x</var><sub><var>t</var>+<var>h</var></sub> | <var>y</var><sub>1:<var>t</var></sub>)</span>. Smoothing estimates past states using later observations. Never use smoothed estimates as real-time inputs in a backtest.</p>
+
+<h2 id="assimilation">3. Advanced assimilation and inversion</h2>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Approach</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td>EKF and UKF</td><td>Nonlinear dynamics via local linearization or sigma points.</td></tr>
+<tr><td>EnKF, LETKF and EAKF</td><td>Ensemble covariance, with localized or deterministic updates for large systems.</td></tr>
+<tr><td>Particle filters and hybrid methods</td><td>Non-Gaussian and possibly multimodal state distributions.</td></tr>
+<tr><td>Neural and differentiable assimilation</td><td>Learn operators, model corrections or covariance parameters.</td></tr>
+<tr><td>Latent-space and diffusion assimilation</td><td>Compress high-dimensional states or represent complex posteriors.</td></tr>
+<tr><td>Graph-based assimilation</td><td>Use physical network connectivity for updates.</td></tr>
+<tr><td>Ensemble Kalman inversion (EKI)</td><td>Derivative-free estimation of unknown physical parameters.</td></tr>
+</tbody></table></div>
+<h3>Localization</h3>
+<p><span class="m"><var>P</var><sub>loc</sub> = ρ ⊙ <var>P</var></span>. Localization suppresses unreliable sample correlations in finite ensembles. The taper can follow river connectivity or geological boundaries rather than distance alone, but it must keep the covariance valid. Inflation can counter an ensemble that is too narrow.</p>
+<h3>Geological inverse problems</h3>
+<p>The forward model is <span class="m"><var>y</var> = <var>G</var>(θ) + ε</span>, and inversion seeks information about θ given <var>y</var>. Gravity constrains density; magnetics constrain susceptibility; seismic data constrain velocity; resistivity constrains conductivity; boreholes constrain mineral grades; reservoir pressure constrains permeability and porosity. InSAR can constrain the sources of ground deformation. EKI does not in general sample the full posterior, and non-identifiability remains a central limitation.</p>
+
+<h2 id="timing">4. Predicting event location and timing</h2>
+<h3>First-passage time</h3>
+<p>Define <span class="m">τ(<var>s</var>)</span> as the first future time <span class="m"><var>X</var>(<var>s</var>, <var>t</var>)</span> crosses a critical threshold <span class="m"><var>b</var>(<var>s</var>)</span>. Estimate <span class="m"><var>P</var>(τ(<var>s</var>) ≤ <var>t</var>+<var>h</var> | <var>D</var><sub><var>t</var></sub>)</span> by propagating posterior ensembles and counting the trajectories that cross the threshold within the forecast window. The event definition may require the crossing to persist, not just happen once.</p>
+<p>Example: if five of eight equally weighted simulated trajectories cross a stress threshold by day 10, the illustrative event probability is 5/8 = 62.5%. That is a teaching example, not an empirical forecast; a real analysis needs larger ensembles and calibration.</p>
+<h3>Spatial event forecasts</h3>
+<p>For earthquakes, landslides and wildfires, conditional intensity models can estimate the expected number and distribution of future events. Predicting the exact time and place of an earthquake is not established. For continuous fields such as flood depth or soil moisture, threshold-crossing forecasts are often more natural.</p>
+<h3>Coupled Earth–economic systems</h3>
+<p>Earth observations → latent physical state → hazard probability and timing → production and transport exposure → inventories and trade flows → commodity price and risk distributions. Each link adds uncertainty and needs its own validation. Physical propagation and economic transmission are distinct mechanisms.</p>
+<h3>Physical constraints</h3>
+<p>Groundwater flow, for example, can be written <span class="m"><var>S</var> ∂<var>h</var>/∂<var>t</var> = ∇·(<var>K</var>∇<var>h</var>) + <var>q</var></span>. Neural operators can approximate the mapping between input and output fields, but conservation laws, boundary conditions and geological constraints still need checking.</p>
+
+<h2 id="research">5. Recent research and evidence leads</h2>
+<h3>Identifiable landmark studies</h3>
+<ul>
+  <li>Price et al., “Probabilistic weather forecasting with machine learning” (GenCast), <i>Nature</i> (2025). Conditional diffusion produces coherent weather ensembles with strong benchmark skill. <a href="https://doi.org/10.1038/s41586-024-08252-9">doi:10.1038/s41586-024-08252-9</a></li>
+  <li>Bodnar et al., “A foundation model for the Earth system” (Aurora), <i>Nature</i> (2025). Pretraining supports transfer across weather, air pollution, ocean waves and tropical cyclone forecasting. <a href="https://doi.org/10.1038/s41586-025-09005-y">doi:10.1038/s41586-025-09005-y</a></li>
+</ul>
+<h3>2026 leads, to verify</h3>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Research lead</th><th>Question to check in the original paper</th></tr></thead>
+<tbody>
+<tr><td>GRACE / GRACE-FO assimilation review</td><td>How do localization, correlated errors and bias correction affect water storage estimates?</td></tr>
+<tr><td>AlphaEarth catchment embeddings</td><td>Does representation learning improve generalization over time?</td></tr>
+<tr><td>Machine learning and data assimilation synthesis</td><td>Which learned operators and covariance methods improve inference?</td></tr>
+<tr><td>Neural correction of small EnKF ensembles</td><td>How much accuracy is gained at equal computational cost?</td></tr>
+<tr><td>GRACE / EAKF hydrology</td><td>Does assimilation improve runoff and ENSO responses?</td></tr>
+<tr><td>Ensemble Kalman climate inversion</td><td>Which parameters are identifiable?</td></tr>
+<tr><td>SWOT Ohio River assimilation</td><td>Does network localization improve estimates at unobserved gauges?</td></tr>
+<tr><td>SMAP / AMSR2 neural observation operators</td><td>Can microwave observations improve crop-state estimates?</td></tr>
+<tr><td>Landslide Bayesian geostatistics; neural seismicity; GeoAI reviews; WorldTensor</td><td>Publication details, benchmarks, resolution and limitations.</td></tr>
+</tbody></table></div>
+<p>These leads are not a systematic literature review, and no unverified performance number is presented here as an established result.</p>
+
+<h2 id="portfolio">6. Research portfolio and validation</h2>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Project</th><th>Methods and candidate data</th></tr></thead>
+<tbody>
+<tr><td>Crop stress and soybean supply</td><td>EnKF and first passage; Sentinel-2, SMAP, ERA5, USDA.</td></tr>
+<tr><td>Copper prospectivity</td><td>Bayesian geostatistics, EKI and active sampling; USGS, geological surveys, assays.</td></tr>
+<tr><td>Oil reservoir characterization</td><td>EKI; seismic and pressure measurements.</td></tr>
+<tr><td>Panama Canal water constraints</td><td>Hydrological assimilation and thresholds; SWOT, GRACE, rainfall.</td></tr>
+<tr><td>Inventory nowcasting</td><td>Dynamic state-space models; EIA, satellite proxies.</td></tr>
+<tr><td>Maritime disruptions</td><td>Kalman tracking and network hazards; AIS, weather, port data.</td></tr>
+</tbody></table></div>
+<h3>Commodity thesis extension</h3>
+<p>Estimate latent physical supply conditions with assimilation and feed their uncertainty into a Bayesian regime-switching model for crude oil, copper or soybeans. Compare against price-only and macro and geopolitical baselines. Propagate posterior uncertainty rather than treating filtered estimates as error-free regressors. (The <a href="/econometrics/">Model lab</a> fits the price-only regime-switching baseline.)</p>
+<h3>Validation protocol</h3>
+<p>Use spatial block cross-validation and rolling-origin backtests. Respect data release times, satellite processing latency and revisions. Assess the Brier score, log score, CRPS, calibration, location error and onset-time error. Include cases where nothing happens, and compare against persistence, climatology and classical statistical baselines. Report uncertainty and computational cost, not just average accuracy.</p>
+
+<h2 id="tools">7. Tools and reading roadmap</h2>
+<div class="tbl-wrap"><table class="text">
+<thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><a href="https://github.com/rlabbe/filterpy">FilterPy</a></td><td>Classical filtering</td></tr>
+<tr><td><a href="https://github.com/nansencenter/DAPPER">DAPPER</a></td><td>Data assimilation benchmarks</td></tr>
+<tr><td><a href="https://github.com/NCAR/DART">DART</a></td><td>Large-scale assimilation</td></tr>
+<tr><td><a href="https://github.com/CliMA/EnsembleKalmanProcesses.jl">EnsembleKalmanProcesses.jl</a></td><td>Inversion</td></tr>
+<tr><td><a href="https://github.com/dstl/Stone-Soup">Stone Soup</a></td><td>Tracking</td></tr>
+<tr><td><a href="https://github.com/statsmodels/statsmodels">statsmodels</a></td><td>Econometric state-space models</td></tr>
+<tr><td><a href="https://github.com/jax-ml/jax">JAX</a></td><td>Differentiable computing</td></tr>
+<tr><td><a href="https://github.com/GeoStat-Framework/GSTools">GSTools</a></td><td>Geostatistics</td></tr>
+</tbody></table></div>
+<h3>Core books</h3>
+<ul>
+  <li>Särkkä and Svensson, <i>Bayesian Filtering and Smoothing</i>, 2nd ed. (2023).</li>
+  <li>Evensen, <i>Data Assimilation: The Ensemble Kalman Filter</i>, 2nd ed. (2009).</li>
+  <li>Law, Stuart and Zygalakis, <i>Data Assimilation: A Mathematical Introduction</i> (2015).</li>
+  <li>Cressie and Wikle, <i>Statistics for Spatio-Temporal Data</i> (2011).</li>
+</ul>
+<h3>Study sequence</h3>
+<p>Probability and linear algebra → stochastic processes and random fields → Bayesian filtering and geostatistical inversion → remote sensing and observation physics → ensemble assimilation → first-passage times and spatial point processes → coupled physical and economic forecasts.</p>
+<p>Start with a scalar Kalman filter, extend it to a spatial grid, assimilate real satellite measurements, then evaluate calibrated event-onset probabilities. That makes a reproducible path from the mathematics to operational research.</p>
+</div>
+
+<p class="foot">Research synthesis, December 2026. See the <a href="/maps/">interactive maps</a> for the projects these methods feed.</p>
+
+<script>
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function $(id) { return document.getElementById(id); }
+  function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  function f(v, d) { return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function pdf(x, m, v) { return Math.exp(-0.5 * (x - m) * (x - m) / v) / Math.sqrt(2 * Math.PI * v); }
+  function update() {
+    var m = +$("kf-m").value, P = +$("kf-p").value, y = +$("kf-y").value, R = +$("kf-r").value;
+    var K = P / (P + R), xh = m + K * (y - m), Pn = (1 - K) * P;
+    $("kf-m-v").textContent = f(m, 1) + "%"; $("kf-p-v").textContent = f(P, 1);
+    $("kf-y-v").textContent = f(y, 1) + "%"; $("kf-r-v").textContent = f(R, 1);
+    $("kf-big").textContent = "Updated estimate " + f(xh, 1) + "%, variance " + f(Pn, 2);
+    $("kf-out").innerHTML = "<i>K</i> = " + f(P, 1) + " / (" + f(P, 1) + " + " + f(R, 1) + ") = " + f(K, 3) + ". Estimate = " + f(m, 1) + " + " + f(K, 3) + " × (" + f(y, 1) + " − " + f(m, 1) + ") = " + f(xh, 2) +
+      "%. Variance = (1 − " + f(K, 3) + ") × " + f(P, 1) + " = " + f(Pn, 2) + ". The model gets " + f(100 * (1 - K), 0) + "% of the weight, the satellite " + f(100 * K, 0) + "%.";
+    // the three densities
+    var box = $("kf-chart"); box.textContent = "";
+    var W = 560, H = 190, mg = { t: 8, r: 8, b: 24, l: 8 }, lo = 0, hi = 60;
+    var curves = [[m, P, "var(--series-1)"], [y, R, "var(--series-2)"], [xh, Pn, "var(--ink)"]];
+    var top = Math.max.apply(null, curves.map(function (c) { return pdf(c[0], c[0], c[1]); }));
+    var X = function (v) { return mg.l + (v - lo) / (hi - lo) * (W - mg.l - mg.r); }, Y = function (v) { return mg.t + (1 - v / top) * (H - mg.t - mg.b); };
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": "Model, observation and updated distributions" }, box);
+    for (var t = 0; t <= 60; t += 10) {
+      el("line", { x1: X(t), x2: X(t), y1: mg.t, y2: H - mg.b, class: "grid" }, svg);
+      el("text", { x: X(t), y: H - 6, "text-anchor": "middle", class: "tick" }, svg).textContent = t + "%";
+    }
+    curves.forEach(function (c, i) {
+      var d = "";
+      for (var k = 0; k <= 240; k++) { var x = lo + (hi - lo) * k / 240; d += (k ? "L" : "M") + X(x).toFixed(1) + "," + Y(pdf(x, c[0], c[1])).toFixed(1); }
+      el("path", { d: d, fill: "none", stroke: c[2], "stroke-width": i === 2 ? 2.4 : 1.8 }, svg);
+    });
+  }
+  ["kf-m", "kf-p", "kf-y", "kf-r"].forEach(function (id) { $(id).addEventListener("input", update); });
+  update();
+})();
+</script>
+</body>
+</html>

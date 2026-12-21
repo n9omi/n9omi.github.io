@@ -1198,9 +1198,9 @@
   let token = 0, observer = null, overview = null;
 
   function renderTabs() {
-    // Power and GIS are pages of their own, not map sections; Power sits right after Labor
+    // Power is a page of its own, not a map section; it sits right after Labor
     $('#tabs').innerHTML = SECTIONS.map((s) => `<a href="#section/${s.id}" data-section="${s.id}">${esc(s.name)}</a>` +
-      (s.id === 'labor' ? '<a href="mapping-power/">Power</a>' : '')).join('') + '<a href="gis/">GIS</a>';
+      (s.id === 'labor' ? '<a href="mapping-power/">Power</a>' : '')).join('');
   }
   function markTab() {
     document.querySelectorAll('#tabs a').forEach((a) => {

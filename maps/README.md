@@ -7,9 +7,10 @@ America), each on its own basemap. Within a tab, the text on the left scrolls th
 as steps and the map on the right follows the step in view, drawing its layers (sites, monitoring
 radii, choropleths, raster overlays) or opening static maps in a zoomable viewer. Each map has a
 shareable link, for example `#nola`, `#atlas:change-permian_tx` or `#borders:kachin`, and each
-tab one like `#section/labor`. Two tabs link to pages of their own: Power
-(`mapping-power/`, right after Labor), an interactive New York electricity atlas, and GIS (`gis/`), plain pages of notes and
-methods behind the maps (`gis/research-notes/`).
+tab one like `#section/labor`. One tab links to a page of its own: Power
+(`mapping-power/`, right after Labor), an interactive New York electricity atlas. The notes on
+methods behind the maps are their own section of the site, Geoinformatics (`/geoinformatics/`);
+`gis/` and `gis/research-notes/` only redirect there.
 
 ## What's here
 

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Amazon to Artificial Intelligence | Law | Naomi Luna-Tinga</title>
+<meta name="description" content="An interactive reading of Lina Khan's Amazon's Antitrust Paradox, U.S. competition law, capital endurance, concentration and AI infrastructure dependency.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+.article{max-width:940px}
+.article-head{max-width:850px;margin:24px 0 18px}
+.dash .article-head h2{font-size:clamp(28px,4.5vw,40px);line-height:1.18;margin:0 0 4px;letter-spacing:-.02em}
+.subtitle{font-size:clamp(18px,2.4vw,23px);line-height:1.4;margin:5px 0 15px;color:var(--ink-2)}
+.article p,.article dd,.article li{max-width:760px}
+.article section{scroll-margin-top:20px}
+.article section h2{font-size:25px;line-height:1.3;margin:48px 0 10px}
+.article h3{font-size:17px;margin:24px 0 5px}
+.article p{margin:10px 0}
+.article .published{margin:0;color:var(--ink-3)}
+.article .lede{max-width:740px}
+.article .source,.article .what,.article .scenario{font-size:14px;color:var(--ink-2)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:14px}
+.article .cite,.article .source a,.article .what a,.article .refs a{color:var(--ink-2);text-decoration:underline;text-underline-offset:2px;text-decoration-color:#aaa}
+.callout{border-left:3px solid var(--ink);padding:8px 16px;margin:22px 0;max-width:720px;background:#fafafa}
+.callout p{margin:4px 0}
+.comparison{border-collapse:collapse;width:100%;font-size:15px;text-align:left}
+.comparison th,.comparison td{text-align:left;vertical-align:top;border-bottom:1px solid var(--rule);padding:10px 16px 10px 0}
+.comparison thead th{font-size:13px;font-weight:400;color:var(--ink-2);border-bottom-color:var(--ink)}
+.comparison tbody th{font-weight:600;width:27%}
+.case-list{max-width:760px}
+.case-list dt{font-weight:600;margin:16px 0 2px}
+.case-list dd{margin:0 0 12px;color:var(--ink-2)}
+.evidence{border-left:3px solid var(--series-3);padding:12px 18px;background:#f8faf9;max-width:780px;margin:20px 0}
+.evidence h3,.lab h3{margin:0}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px 24px;margin:16px 0}
+.article .stat-grid .big{margin:0;overflow-wrap:anywhere;font-size:clamp(21px,3vw,28px)}
+.article .stat-grid .read{margin:2px 0 0}
+.scenario{font-weight:600}
+.lab{border:1px solid var(--rule);border-radius:6px;padding:18px;margin:14px 0 20px;max-width:800px}
+.control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 28px}
+.control-grid label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px;align-items:center}
+.control-grid output{font-weight:600;font-variant-numeric:tabular-nums}
+.control-grid input{grid-column:1/-1;width:100%;margin:3px 0;accent-color:var(--series-1);cursor:pointer}
+.control-grid input:focus-visible{outline:2px solid var(--series-1);outline-offset:4px}
+.sim-figure{margin:16px 0}
+.chart-legend{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--ink-2);font-size:13px}
+.chart-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+.small-key{background:var(--series-2)}
+.large-key{background:var(--series-1)}
+.model-chart{width:100%;height:auto;display:block;overflow:visible}
+.model-chart text{fill:var(--ink-2);font-family:inherit;font-size:12px}
+.sim-figure figcaption{font-size:13px;color:var(--ink-2);margin-top:0}
+.reset{font:inherit;font-size:14px;background:#fff;border:1px solid #bbb;border-radius:4px;padding:6px 12px;cursor:pointer}
+.reset:hover{border-color:var(--ink)}
+.share-bars{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px;font-size:14px}
+.share-bars li{display:grid;grid-template-columns:65px 1fr 62px;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.share-bars li>span:last-child{text-align:right}
+.share-bars .track{height:16px;background:var(--grid);border-radius:3px;overflow:hidden}
+.share-bars .fill{display:block;height:100%;background:#9aa7b5}
+.share-bars .fill.lead{background:var(--series-1)}
+.chain{list-style:none;padding:0;margin:20px 0;max-width:760px}
+.chain li{position:relative;max-width:none;padding:0 0 22px}
+.chain li:not(:last-child)::after{content:"↓";position:absolute;bottom:0;left:50%;color:var(--ink-3);line-height:22px}
+.chain details{padding:10px 14px;border:1px solid var(--rule);border-left:3px solid var(--series-1);border-radius:4px}
+.chain li:nth-child(-n+3) details{border-left-color:var(--series-3)}
+.chain summary{font-weight:600;cursor:pointer}
+.chain summary span{display:block;font-size:13px;font-weight:400;color:var(--ink-2);margin:1px 0 0 16px}
+.chain details p{font-size:14px;margin:8px 0 2px}
+.related,.refs{padding-left:24px}
+.related li,.refs li{margin-bottom:9px}
+.related a{font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.refs{font-size:15px;overflow-wrap:anywhere}
+.refs li:target{background:#fff6cc}
+@media(max-width:640px){.article section h2{font-size:22px}.lab{padding:12px}.control-grid{grid-template-columns:1fr}.comparison{font-size:13px}.comparison th,.comparison td{padding:8px 8px 8px 0}.stat-grid{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px}.model-chart text{font-size:15px}}
+@media print{.control-grid,.reset,.toc{display:none}.lab,.evidence,figure{break-inside:avoid}}
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a> / <a href="/law/">Law</a> / <a href="/law/notes/">Notes</a></p>
+<h1>Law</h1>
+<nav class="subnav" aria-label="Law sections">
+  <a href="/law/">Federal actions</a>
+  <a href="/law/legislation-tracker/">Legislation Tracker<span class="tag-ml">ML project</span></a>
+  <a href="/law/nyc-local-laws/">NYC Local Laws<span class="tag-ml">coming soon</span></a>
+  <a href="/law/ai-laws-and-cases/">AI Laws and Cases<span class="tag-ml">coming soon</span></a>
+  <a href="/law/notes/" aria-current="page">Notes</a>
+</nav>
+<main class="article">
+<p class="published">Published <time datetime="2026-12-21">December 21, 2026</time></p>
+<header class="article-head">
+<h2>From Amazon to Artificial Intelligence</h2>
+<p class="subtitle">Antitrust, Infrastructure and the Architecture of Market Power</p>
+<p class="lede">A first-principles reading of Lina M. Khan's <i>Amazon's Antitrust Paradox</i> (2017), and a framework for investigating the economic power of AI infrastructure.</p>
+<p class="source"><a href="https://yalelawjournal.org/pdf/e.710.Khan.805_zuvfyyeh.pdf">Lina M. Khan, 126 Yale L.J. 710 (2017) — original paper (PDF)</a></p>
+</header>
+<nav class="toc" aria-label="On this page">
+<a href="#paradox">The paradox</a><a href="#doctrine">Doctrine</a><a href="#cases">Case studies</a><a href="#pricing">Pricing simulation</a><a href="#concentration">HHI simulation</a><a href="#infrastructure">AI infrastructure</a><a href="#policy">Policy</a><a href="#research">Research</a><a href="#sources">Sources</a>
+</nav>
+<noscript><p class="note">JavaScript is disabled. The text, examples and initial model results remain available; enable JavaScript to adjust the simulations.</p></noscript>
+<section id="paradox">
+<h2>The paradox</h2>
+<p>Imagine a retailer that consistently lowers prices, delivers faster and offers more products. Consumers gain immediately. A conventional efficiency analysis might celebrate these results. But what if this retailer also operates the distribution system on which competing merchants depend?</p>
+<p>Competition is not simply a snapshot of the price consumers pay. It is also a dynamic process: the ability to enter a market, choose between suppliers, negotiate contracts and innovate independently. A price can fall while these possibilities shrink.</p>
+<div class="callout"><strong>Research question</strong><p>Can technological progress increase consumer surplus today while reducing the economic autonomy of the firms, workers and institutions that produce it tomorrow?</p></div>
+<p>Khan's 2017 intervention is that discounting and integration can reinforce platform dominance even when immediate consumer outcomes are favorable. Her focus is the structure of digital markets and the inadequacy of a price-centered assessment of power. <a class="cite" href="#ref-khan">[1, pp. 712–717]</a></p>
+</section>
+<section id="doctrine">
+<h2>How law came to measure competition</h2>
+<p>Part I (pp. 717–736) describes the shift toward Chicago School antitrust analysis; Part II (pp. 737–745) defends attention to market structure. <a class="cite" href="#ref-khan">[1]</a> The following table contrasts broad intellectual emphases, not every position held within either tradition.</p>
+<div class="tbl-wrap"><table class="comparison"><thead><tr><th scope="col">Question</th><th scope="col">Structural tradition</th><th scope="col">Efficiency-oriented tradition</th></tr></thead><tbody>
+<tr><th scope="row">What matters?</th><td>Competitive independence and dispersion of economic power</td><td>Welfare, efficiency and market outcomes</td></tr>
+<tr><th scope="row">A price reduction</th><td>Examine the mechanism and effects on entry</td><td>Generally favorable unless exclusion and harm are demonstrated</td></tr>
+<tr><th scope="row">Integration</th><td>Potential gatekeeper conflicts</td><td>Potential efficiencies and reduced transaction costs</td></tr>
+</tbody></table></div>
+<h3>The legal foundations</h3>
+<p>The Sherman Act addresses restraints of trade and monopolization. Section 7 of the Clayton Act addresses acquisitions whose effects may substantially reduce competition. Size or success alone is not a legal violation. <a class="cite" href="#ref-sherman">[2]</a> <a class="cite" href="#ref-clayton">[3]</a></p>
+<dl class="case-list">
+<dt><a href="#ref-standard"><i>Standard Oil Co. of New Jersey v. United States</i>, 221 U.S. 1 (1911)</a></dt><dd>An early landmark in monopolization doctrine and the history of structural relief.</dd>
+<dt><a href="#ref-matsushita"><i>Matsushita Electric Industrial Co. v. Zenith Radio Corp.</i>, 475 U.S. 574 (1986)</a></dt><dd>The Court expressed skepticism about alleged predatory-price conspiracies in assessing the evidence required at summary judgment.</dd>
+<dt><a href="#ref-brooke"><i>Brooke Group Ltd. v. Brown &amp; Williamson Tobacco Corp.</i>, 509 U.S. 209, 222–24 (1993)</a></dt><dd>Two central requirements for a predatory-pricing claim: pricing below an appropriate measure of cost and sufficient prospect of recouping the investment in below-cost prices. The decision concerned the Robinson–Patman Act and informed the Sherman Act framework.</dd>
+</dl>
+<p>Consumer surplus, often represented as the area between a demand curve and the market price, is informative. It is not an inventory of every social consequence of a market arrangement. Quality, innovation, output, labor-market power and entry conditions can matter in competition analysis; the historical price-centered account is a critique of emphasis, not a complete statement of current law.</p>
+</section>
+<section id="cases">
+<h2>Amazon as a case study</h2>
+<p>Part III (pp. 746–754) links Amazon's expansion to investor backing; Part IV (pp. 755–783) considers four mechanisms:</p>
+<div class="tbl-wrap"><table class="comparison"><thead><tr><th scope="col">Case in Khan's paper</th><th scope="col">Mechanism to investigate</th><th scope="col">Pages</th></tr></thead><tbody>
+<tr><th scope="row">Kindle and bestseller e-books</th><td>Discounting and ecosystem lock-in</td><td>756–767</td></tr>
+<tr><th scope="row">Quidsi / Diapers.com</th><td>Financial endurance, exit and acquisition</td><td>768–773</td></tr>
+<tr><th scope="row">Fulfillment and delivery</th><td>Control of a complementary input</td><td>774–779</td></tr>
+<tr><th scope="row">Marketplace</th><td>Information asymmetry between the intermediary and sellers</td><td>780–783</td></tr>
+</tbody></table></div>
+<p>These are historical examples analyzed by Khan, not judicial findings that each practice violated antitrust law. <a class="cite" href="#ref-khan">[1]</a> The FTC closed its investigation of the proposed Quidsi acquisition in March 2011. <a class="cite" href="#ref-quidsi">[7]</a></p>
+<div class="evidence panel">
+<h3>Historical evidence: scale before the paper</h3>
+<div class="stat-grid"><div><p class="big">$107.0B</p><p class="read">Amazon net sales, 2015</p></div><div><p class="big">$7.88B</p><p class="read">AWS net sales, 2015</p></div></div>
+<p class="what">Reported segment and consolidated sales, not market shares, economic profits or measures of anticompetitive conduct. Source: <a href="#ref-sec">Amazon 2016 Form 10-K, comparative 2015 figures [8]</a>.</p>
+</div>
+<p>Discounted cash flow valuation provides one possible explanation for investor patience: a firm's value reflects expectations of future cash flows, discounted for time and risk. Financing losses may fund legitimate innovation and efficiency, or it may help establish barriers to entry. Accounting losses do not reveal which mechanism is operating.</p>
+</section>
+<section id="pricing">
+<h2>Interactive model: predatory pricing and financial endurance</h2>
+<p class="scenario">Hypothetical simulation · No company data</p>
+<p>Suppose two firms face identical costs and sales volumes but start with unequal cash reserves. At a price below unit cost, the monthly cash burn is <strong>max(0, (cost − price) × units)</strong>. Holding all else constant, the runway is initial cash divided by that burn.</p>
+<div class="lab panel">
+<div class="control-grid">
+<label for="price">Sale price per unit <output id="price-val" for="price">$6.00</output><input id="price" type="range" min="4" max="10" step=".5" value="6"></label>
+<label for="capital">Larger firm's starting reserve <output id="capital-val" for="capital">$20M</output><input id="capital" type="range" min="2" max="50" step="1" value="20"></label>
+</div>
+<p class="read">Fixed inputs: $8 cost per unit; 100,000 units sold per firm per month; smaller firm starts with $1M.</p>
+<div class="stat-grid" aria-live="polite"><div><p class="big" id="burn">$200,000</p><p class="read">Monthly loss per firm</p></div><div><p class="big" id="small-runway">5 months</p><p class="read">Small firm runway</p></div><div><p class="big" id="large-runway">100 months</p><p class="read">Large firm runway</p></div></div>
+<figure class="sim-figure"><div class="chart-legend"><span><i class="small-key"></i> Smaller firm</span><span><i class="large-key"></i> Larger firm</span></div>
+<svg id="runway-chart" viewBox="0 0 680 300" role="img" aria-label="Illustrative cash reserves over 24 months, default values" class="model-chart">
+<path d="M62 16V258H660" fill="none" stroke="#999"/><path d="M62 245L187 258H660" fill="none" stroke="#f47230" stroke-width="3"/><path d="M62 16L660 74" fill="none" stroke="#257de0" stroke-width="3"/><text x="62" y="282" font-size="13">Month 0</text><text x="660" y="282" font-size="13" text-anchor="end">Month 24</text></svg>
+<figcaption>Cash remaining, millions of dollars; first 24 months. Curves stop at zero. Runway is shown even when it exceeds the chart horizon.</figcaption></figure>
+<button class="reset" type="button" id="price-reset">Reset assumptions</button>
+<p class="what">Assumes constant volume, unit cost and funding, no new capital, interest, fixed overhead or rival reactions. At or above cost, the model assumes reserves remain unchanged and shows no burn-related exhaustion. It does not predict actual exit or establish legal predation, intent or recoupment.</p>
+</div>
+</section>
+<section id="concentration">
+<h2>Interactive model: market concentration</h2>
+<p class="scenario">Hypothetical simulation · Equal residual market shares</p>
+<p>The Herfindahl–Hirschman Index sums squared firm market shares measured in percentage points: <strong>HHI = Σ sᵢ²</strong>. The effective number of equally sized firms is 10,000 / HHI. Explore how unequal shares change concentration even when the nominal number of competitors is constant.</p>
+<div class="lab panel">
+<div class="control-grid">
+<label for="firm-count">Number of firms <output id="firm-count-val" for="firm-count">5</output><input id="firm-count" type="range" min="2" max="10" step="1" value="5"></label>
+<label for="share">Largest firm's share <output id="share-val" for="share">40%</output><input id="share" type="range" min="20" max="100" step="1" value="40"></label>
+</div>
+<div class="stat-grid" aria-live="polite"><div><p class="big" id="hhi">2,500</p><p class="read">HHI (0–10,000)</p></div><div><p class="big" id="effective">4.00</p><p class="read">Effective firms</p></div></div>
+<ol class="share-bars" id="share-bars" aria-label="Model market shares"><li><span>Firm 1</span><span class="track"><span class="fill lead" style="width:40%"></span></span><span>40%</span></li><li><span>Firm 2</span><span class="track"><span class="fill" style="width:15%"></span></span><span>15%</span></li><li><span>Firm 3</span><span class="track"><span class="fill" style="width:15%"></span></span><span>15%</span></li><li><span>Firm 4</span><span class="track"><span class="fill" style="width:15%"></span></span><span>15%</span></li><li><span>Firm 5</span><span class="track"><span class="fill" style="width:15%"></span></span><span>15%</span></li></ol>
+<button class="reset" id="hhi-reset" type="button">Reset assumptions</button>
+<p class="what">A 100% share is a limiting case: all other modeled firms have zero share. The DOJ/FTC 2023 Merger Guidelines use a post-merger HHI above 1,800 together with a rise above 100 points as one rebuttable structural presumption. This model has no merger or defined real market and does not apply that legal presumption. <a href="#ref-hhi">[9]</a></p>
+</div>
+</section>
+<section id="infrastructure">
+<h2>From e-commerce to AI infrastructure</h2>
+<p>Part V of Khan's paper (pp. 784–789) examines reinforcing platform advantages and the role of capital markets. <a class="cite" href="#ref-khan">[1]</a> The extension here is a research hypothesis: compute-dependent businesses may face similar conflicts when their suppliers also compete with them.</p>
+<p class="scenario">Conceptual dependency diagram · Not a measured ownership network</p>
+<ol class="chain" aria-label="AI infrastructure dependency layers">
+<li><details open><summary>Energy and materials <span>Power, water, minerals</span></summary><p>Electricity supply, transmission access, water and materials constrain physical deployment. Measure interconnection queues, energy consumption, and contracted capacity. <a href="/maps/mapping-power/">Power maps</a>.</p></details></li>
+<li><details><summary>Semiconductors <span>Fabrication, accelerators, memory</span></summary><p>Fabrication and chip availability can constrain model training. Examine supply concentration, lead times, export rules, substitution and allocation contracts.</p></details></li>
+<li><details><summary>Data centers <span>Facilities, cooling, networking</span></summary><p>Facility location, infrastructure cost and power contracts shape access. Study siting, construction, local employment and environmental effects.</p></details></li>
+<li><details><summary>Cloud and compute <span>Capacity, contracts, orchestration</span></summary><p>Cloud providers allocate computing resources to developers. Examine contract restrictions, switching costs, credits and the portability of workloads.</p></details></li>
+<li><details><summary>Foundation models <span>Training, inference, APIs</span></summary><p>Model developers mediate access to trained systems. Study token prices, performance, license terms and access to alternatives.</p></details></li>
+<li><details><summary>Applications and labor <span>Firms, workers, consumers</span></summary><p>Downstream users transform AI capabilities into products or services. Measure entry, labor demand, wages, productivity and the distribution of gains. <a href="/labor/">Labor</a>.</p></details></li>
+</ol>
+<p class="what">Select any layer to reveal the dependency and a measurement strategy. The diagram simplifies a branched, bidirectional system; it does not assert common ownership or monopoly across any layer.</p>
+<div class="evidence panel">
+<h3>Documented contemporary evidence</h3>
+<p>A January 2025 FTC staff report investigated partnerships involving major cloud providers and generative AI developers. It identified possible effects on access to compute and talent, developer switching costs, and flows of commercially sensitive information. <a href="#ref-ftc-ai">[10]</a></p>
+<p class="what">This is a staff study identifying potential competitive implications, not a finding that the partnerships are unlawful or proof of the effects hypothesized above.</p>
+</div>
+</section>
+<section id="policy">
+<h2>Competition or regulated infrastructure?</h2>
+<p>Part VI (pp. 790–801) considers stronger competition safeguards and utility-like obligations as alternatives for platform governance. <a class="cite" href="#ref-khan">[1]</a></p>
+<div class="tbl-wrap"><table class="comparison"><thead><tr><th scope="col">Instrument</th><th scope="col">Potential benefit</th><th scope="col">Tradeoff to test</th></tr></thead><tbody>
+<tr><th scope="row">Structural separation</th><td>Reduce intermediary–competitor conflicts</td><td>Loss of coordination efficiencies</td></tr>
+<tr><th scope="row">Nondiscrimination and access duties</th><td>Maintain fair infrastructure access</td><td>Monitoring costs and capacity allocation</td></tr>
+<tr><th scope="row">Portability and interoperability</th><td>Lower switching costs and encourage entry</td><td>Security, standards and compliance burdens</td></tr>
+<tr><th scope="row">Merger and contract scrutiny</th><td>Identify exclusionary dependencies</td><td>False positives and uncertainty for beneficial partnerships</td></tr>
+</tbody></table></div>
+<p>Electricity transmission offers an instructive analogy, not a legal classification for cloud computing. If a bottleneck is efficiently supplied at scale, access rules may be preferable to duplicating the network. If entry is viable, preserving competition may be better. Determining which situation applies requires evidence of cost structure, substitutability and actual access constraints.</p>
+</section>
+<section id="research">
+<h2>Research agenda: who captures the gains?</h2>
+<p>To move from a legal hypothesis to empirical work, define the relevant product and geographic market, identify a mechanism, and design a counterfactual that does not confuse scale with exclusion.</p>
+<div class="tbl-wrap"><table class="comparison"><thead><tr><th scope="col">Testable question</th><th scope="col">Method and data</th></tr></thead><tbody>
+<tr><th scope="row">Do contract restrictions affect developer entry?</th><td>Event study or matched panel, using contract dates and entry/exit data; test pre-trends and confounders.</td></tr>
+<tr><th scope="row">Can a few suppliers control multiple inputs?</th><td>Multilayer ownership and dependency networks, mapped from public filings and contracts.</td></tr>
+<tr><th scope="row">Does local infrastructure expansion alter labor outcomes?</th><td>Spatial panel or difference-in-differences, with employment, wages and power capacity; address site selection.</td></tr>
+<tr><th scope="row">Are price declines explained by genuine efficiency?</th><td>Analyze unit costs, quality-adjusted prices, utilization and funding; distinguish innovation from exclusion.</td></tr>
+</tbody></table></div>
+<p>These are proposed tests, not completed estimates. Market definition, confidentiality, data gaps and endogenous investment decisions could materially affect the conclusions.</p>
+<h3>Related research</h3>
+<ul class="related">
+<li><a href="/econometrics/">Econometrics</a> — identification, forecasting and model evaluation.</li>
+<li><a href="/maps/mapping-power/">Power maps</a> — spatial infrastructure, electricity and capacity.</li>
+<li><a href="/labor/">Labor</a> — jobs and the distribution of productivity gains; see also <a href="/labor/market-value/">Market value and social value</a>.</li>
+<li><a href="/means-of-prediction/">Means of Prediction</a> — the broader political economy of AI bottlenecks.</li>
+</ul>
+</section>
+<section id="sources">
+<h2>Sources and legal authorities</h2>
+<ol class="refs">
+<li id="ref-khan"><a href="https://yalelawjournal.org/pdf/e.710.Khan.805_zuvfyyeh.pdf">Lina M. Khan, <i>Amazon's Antitrust Paradox</i>, 126 Yale L.J. 710–805 (2017)</a>. Reading map: introduction 712; Parts I–VI 717, 737, 746, 755, 784, 790; conclusion 802.</li>
+<li id="ref-sherman"><a href="https://www.law.cornell.edu/wex/Sherman_Antitrust_Act">Sherman Antitrust Act, 15 U.S.C. §§ 1–2</a>.</li>
+<li id="ref-clayton"><a href="https://www.law.cornell.edu/uscode/text/15/18">Clayton Act § 7, 15 U.S.C. § 18</a>.</li>
+<li id="ref-standard"><a href="https://www.law.cornell.edu/supremecourt/text/221/1"><i>Standard Oil Co. of New Jersey v. United States</i>, 221 U.S. 1 (1911)</a>.</li>
+<li id="ref-matsushita"><a href="https://www.law.cornell.edu/supremecourt/text/475/574"><i>Matsushita Electric Industrial Co. v. Zenith Radio Corp.</i>, 475 U.S. 574 (1986)</a>.</li>
+<li id="ref-brooke"><a href="https://www.law.cornell.edu/supremecourt/text/509/209"><i>Brooke Group Ltd. v. Brown &amp; Williamson Tobacco Corp.</i>, 509 U.S. 209 (1993)</a>.</li>
+<li id="ref-quidsi"><a href="https://www.ftc.gov/legal-library/browse/cases-proceedings/closing-letters/amazoncom-inc-quidsi-inc">FTC, Amazon.com, Inc. / Quidsi, Inc., closing letters (Mar. 23, 2011)</a>.</li>
+<li id="ref-sec"><a href="https://www.sec.gov/Archives/edgar/data/1018724/000101872417000011/R19.htm">Amazon.com, Inc., 2016 Form 10-K, net sales by product/service (comparative 2015 figures)</a>.</li>
+<li id="ref-hhi"><a href="https://www.ftc.gov/system/files/ftc_gov/pdf/2023_merger_guidelines_final_12.18.2023.pdf">U.S. DOJ &amp; FTC, <i>Merger Guidelines</i>, § 2.1 (2023)</a>; <a href="https://www.justice.gov/atr/herfindahl-hirschman-index">DOJ explanation of HHI</a>.</li>
+<li id="ref-ftc-ai"><a href="https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-issues-staff-report-ai-partnerships-investments-study">FTC, staff report on AI partnerships and investments (Jan. 2025)</a>.</li>
+<li>Robert H. Bork, <i>The Antitrust Paradox: A Policy at War with Itself</i> (1978); further intellectual context.</li>
+</ol>
+<p class="note">Educational commentary, not legal advice. The article separates historical sources, illustrative economic simulations and proposed empirical research. It does not provide a comprehensive account of subsequent antitrust jurisprudence.</p>
+</section>
+</main>
+<script>
+"use strict";
+function priceModel(price,cost,units,small,large){
+  const burn=Math.max(0,(cost-price)*units/1e6);
+  const reserve=(capital,month)=>Math.max(0,capital-month*burn);
+  return {burn,smallMonths:burn?small/burn:Infinity,largeMonths:burn?large/burn:Infinity,smallSeries:Array.from({length:25},(_,i)=>reserve(small,i)),largeSeries:Array.from({length:25},(_,i)=>reserve(large,i))};
+}
+function concentrationModel(share,n){
+  const shares=[share,...Array(n-1).fill((100-share)/(n-1))];
+  const hhi=shares.reduce((a,b)=>a+b*b,0);
+  return {shares,hhi,effective:10000/hhi};
+}
+
+(function(){
+  const el=id=>document.getElementById(id);
+  const fmt=(v,d=0)=>v.toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
+  const price=el("price"),capital=el("capital"),count=el("firm-count"),share=el("share");
+  function drawPrice(){
+    const p=Number(price.value), c=Number(capital.value);
+    const m=priceModel(p,8,100000,1,c);
+    el("price-val").textContent="$"+fmt(p,2);
+    el("capital-val").textContent="$"+fmt(c)+"M";
+    el("burn").textContent="$"+fmt(m.burn*1e6);
+    const runway=v=>Number.isFinite(v)?fmt(v,Number.isInteger(v)?0:1)+" months":"No burn";
+    el("small-runway").textContent=runway(m.smallMonths);
+    el("large-runway").textContent=runway(m.largeMonths);
+    const svg=el("runway-chart"), W=680,L=62,R=660,T=16,B=255;
+    const x=t=>L+(R-L)*t/24, y=v=>B-(B-T)*v/c;
+    let markup="";
+    for(let j=0;j<=4;j++){
+      const v=c*j/4, yy=y(v);
+      markup+='<line x1="'+L+'" y1="'+yy+'" x2="'+R+'" y2="'+yy+'" stroke="#e4e4e4"/><text x="'+(L-8)+'" y="'+(yy+4)+'" text-anchor="end">$'+fmt(v, v%1===0?0:2)+'M</text>';
+    }
+    for(let t=0;t<=24;t+=6){
+      markup+='<text x="'+x(t)+'" y="278" text-anchor="middle">'+t+'</text>';
+    }
+    markup+='<text x="361" y="296" text-anchor="middle">Month</text>';
+    const line=(arr,color)=>'<polyline points="'+arr.map((v,i)=>x(i)+","+y(v)).join(" ")+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+    markup+=line(m.largeSeries,"#257de0")+line(m.smallSeries,"#f47230");
+    svg.innerHTML=markup;
+    svg.setAttribute("aria-label","Cash reserve chart, 24 months. Small firm runway "+runway(m.smallMonths)+", large firm runway "+runway(m.largeMonths)+".");
+  }
+  function drawHHI(){
+    const n=Number(count.value);
+    share.min=String(Math.ceil(100/n));
+    if(Number(share.value)<Number(share.min)) share.value=share.min;
+    const s=Number(share.value), m=concentrationModel(s,n);
+    el("firm-count-val").textContent=n;
+    el("share-val").textContent=s+"%";
+    el("hhi").textContent=fmt(m.hhi);
+    el("effective").textContent=fmt(m.effective,2);
+    el("share-bars").innerHTML=m.shares.map((v,i)=>'<li><span>Firm '+(i+1)+'</span><span class="track"><span class="fill '+(i===0?"lead":"")+'" style="width:'+v+'%"></span></span><span>'+fmt(v,Number.isInteger(v)?0:1)+'%</span></li>').join("");
+  }
+  [price,capital].forEach(input=>input.addEventListener("input",drawPrice));
+  [count,share].forEach(input=>input.addEventListener("input",drawHHI));
+  el("price-reset").addEventListener("click",()=>{price.value="6";capital.value="20";drawPrice();});
+  el("hhi-reset").addEventListener("click",()=>{count.value="5";share.min="20";share.value="40";drawHHI();});
+  drawPrice();drawHHI();
+})();
+
+</script>
+</body>
+</html>

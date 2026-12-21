@@ -9,7 +9,7 @@ import type { Route } from "./router";
 
 type Nav = { go(r: Route, replace?: boolean): void; up(): void };
 
-const TAB_IDS = ["cv", "publications", "labor", "means-of-prediction", "econometrics", "law", "maps", "geoinformatics", "energy", "commodities", "ml", "math-notes", "35mm", "contact"];
+const TAB_IDS = ["cv", "publications", "econometrics", "maps", "labor", "law", "commodities", "energy", "geoinformatics", "means-of-prediction", "ml", "math-notes", "35mm", "contact"];
 const FRAME_CSS = import.meta.env.BASE_URL + "frame-theme.css";
 
 export class Reader {

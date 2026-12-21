@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market value and social value | Labor | Naomi Luna-Tinga</title>
+<meta name="description" content="What a stock price, a paycheck and the income from an invention measure, and what they leave out: who owns US shares, labor's share, executive pay and oil, unpaid care work, research spillovers and AI at work.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<style>
+  .toc { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; font-size: 14px; }
+  .toc a { color: var(--ink-3); }
+  .toc a:hover { color: var(--ink); }
+  .kicker { margin: 56px 0 0; color: var(--ink-3); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  .dash .kicker + h2 { margin-top: 2px; scroll-margin-top: 16px; }
+  .panel p { margin: 6px 0 0; max-width: 680px; }
+  .panel .src { margin: 8px 0 0; font-size: 13px; line-height: 1.5; }
+  .panel .src a { color: var(--ink-2); text-decoration: underline; text-decoration-color: #bbb; text-underline-offset: 2px; }
+  .panel .src a:hover { color: var(--ink); text-decoration-color: currentColor; }
+  .lede .src { display: block; margin-top: 4px; font-size: 13px; }
+  .lede .src a { color: var(--ink-2); text-decoration: underline; text-decoration-color: #bbb; text-underline-offset: 2px; }
+  .wide { margin-top: 16px; max-width: 760px; }
+  .hbars { list-style: none; margin: 12px 0 10px; padding: 0; max-width: 760px; }
+  .hbars li { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; padding: 3px 0; font-size: 14px; }
+  .hbars .track { position: relative; height: 16px; margin-right: 4.5em; }
+  .hbars .fill { position: absolute; left: 0; top: 2px; bottom: 2px; min-width: 2px; background: var(--series-1); border-radius: 0 4px 4px 0; }
+  .hbars .val { position: absolute; top: -2px; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13px; white-space: nowrap; }
+  .ask { margin: 36px 0 0; padding-left: 16px; border-left: 2px solid var(--rule); font-style: italic; color: var(--ink-2); max-width: 680px; }
+  .lede.ask { margin: 0 0 16px; }
+  @media (max-width: 640px) { .hbars li { grid-template-columns: 96px 1fr; } }
+</style>
+</head>
+<body class="dash">
+<p class="home"><a href="/">Naomi Luna-Tinga</a> / <a href="/labor/">Labor</a></p>
+
+<h1>Labor</h1>
+<nav class="subnav" aria-label="Labor sections">
+  <a href="/labor/">US labor market</a>
+  <a href="/labor/nyc-jobs/">NYC job market</a>
+  <a href="/labor/inequity/">Wealth and income inequity</a>
+  <a href="/labor/poverty/">Poverty</a>
+  <a href="/labor/minimum-wage/">Minimum wage</a>
+  <a href="/labor/market-value/" aria-current="page">Market value and social value</a>
+  <a href="/labor/ofw/">After Empire, the Visa<span class="tag-ml">research project</span></a>
+  <a href="/labor/nyc/">Who Gets to Work in New York?<span class="tag-ml">research project</span></a>
+</nav>
+<p class="published">Published <time datetime="2026-12-21">December 21, 2026</time></p>
+<nav class="toc" aria-label="On this page">
+  <a href="#markets">Markets</a>
+  <a href="#work">Work and income</a>
+  <a href="#technology">Technology</a>
+</nav>
+
+<p class="kicker">Political economy / Markets</p>
+<h2 id="markets">What does a stock price measure?</h2>
+<p class="lede">Investors buy a claim on a company’s future payouts. A higher share price can reflect a useful invention, a change in interest rates or a shift in who receives the income a business generates.
+  <span class="src"><a href="https://www.nobelprize.org/uploads/2018/06/popular-economicsciences2013.pdf">Royal Swedish Academy of Sciences (2013), Trendspotting in asset markets</a></span></p>
+
+<div class="panel wide">
+  <h3>Who owns shares in the United States?</h3>
+  <p class="read">U.S. household holdings of corporate equities and mutual fund shares by wealth group, third quarter of 2026.</p>
+  <ul class="hbars" aria-label="Share of U.S. household holdings of corporate equities and mutual fund shares by wealth group, third quarter of 2026">
+    <li><span>Wealthiest 1%</span><span class="track"><span class="fill" style="width:100%"></span><span class="val" style="left:calc(100% + 6px)">46.8%</span></span></li>
+    <li><span>Next 9%</span><span class="track"><span class="fill" style="width:88.9%"></span><span class="val" style="left:calc(88.9% + 6px)">41.6%</span></span></li>
+    <li><span>Next 40%</span><span class="track"><span class="fill" style="width:23.9%"></span><span class="val" style="left:calc(23.9% + 6px)">11.2%</span></span></li>
+    <li><span>Bottom 50%</span><span class="track"><span class="fill" style="width:0.9%"></span><span class="val" style="left:calc(0.9% + 6px)">0.4%</span></span></li>
+  </ul>
+  <p>The richest 10% held <strong>88.4%</strong> of this category. The Fed reports pension entitlements separately. Ownership shows who holds claims on gains. It cannot tell us how everyone feels about a company’s decisions.</p>
+  <p class="src"><a href="https://fred.stlouisfed.org/release/tables?eid=813804&amp;rid=453">Federal Reserve, Distributional Financial Accounts (2026 Q3)</a></p>
+</div>
+
+<div class="grid two">
+  <div class="panel">
+    <h3>Can shares rise when labor’s share falls?</h3>
+    <p>Greenwald, Lettau and Ludvigson estimate that <strong>40%</strong> of the growth in U.S. corporate equity value per person, after inflation, came from income shifting toward shareholders, mostly at labor’s expense, between 1989 and 2017. Their model attributes <strong>25%</strong> to growth in output. The rest came from changes in risk pricing and interest rates.</p>
+    <p class="src"><a href="https://www.nber.org/papers/w25769">How the Wealth Was Won (Journal of Political Economy, 2025)</a></p>
+  </div>
+  <div class="panel">
+    <h3>What if investors care about more than profits?</h3>
+    <p>Hart and Zingales show why even shareholders may prefer a cleaner production process that earns less when they care about harm they cannot undo on their own.</p>
+    <p class="src"><a href="https://hart.scholars.harvard.edu/publications/companies-should-maximize-shareholder-welfare-not-market-value">Companies Should Maximize Shareholder Welfare Not Market Value (2017)</a></p>
+  </div>
+</div>
+
+<p class="kicker">Political economy / Work and income</p>
+<h2 id="work">What does a paycheck measure?</h2>
+<p class="lede">In a competitive labor market, a firm hires up to the point where an extra hour of work adds as much revenue as it costs. The calculation leaves out benefits and harms that fall outside the firm.
+  <span class="src"><a href="https://openstax.org/books/principles-microeconomics-2e/pages/14-key-concepts-and-summary">OpenStax, Principles of Microeconomics, chapter 14</a></span></p>
+
+<div class="grid">
+  <div class="panel">
+    <h3>Executive pay moves with the price of oil</h3>
+    <p>Across <strong>78 U.S. oil and gas companies</strong> over 24 years, Davis and Hausman found that a 10% increase in oil prices was associated with about 2% higher executive compensation. The link was stronger at firms with more insiders on the board.</p>
+    <p class="src"><a href="https://www.nber.org/papers/w25391">Davis &amp; Hausman, Are Energy Executives Rewarded for Luck? (2020)</a><br>
+      <a href="https://doi.org/10.1162/00335530152466269">Bertrand &amp; Mullainathan, Are CEOs Rewarded for Luck? (2001)</a></p>
+  </div>
+  <div class="panel">
+    <h3>Who gets paid when a patent succeeds?</h3>
+    <p>Aghion and colleagues traced income around inventions in Finland from 1988 to 2012. Inventors received about <strong>8%</strong> of estimated private gains and entrepreneurs over <strong>44%</strong>. Entrepreneurs also bore early losses. The split tells us who earned income. Judging each person’s contribution requires evidence about their work and risk.</p>
+    <p class="src"><a href="https://doi.org/10.1257/pandp.20181108">Aghion et al., On the Returns to Invention within Firms (2018)</a></p>
+  </div>
+  <div class="panel">
+    <h3>Care has value even when no money changes hands</h3>
+    <p>Abrigo and Francisco-Abrigo assigned wage equivalents to time spent on unpaid tasks such as childcare and eldercare in the Philippines. They valued this work at <strong>2.5 trillion pesos</strong> in 2015. Women contributed about three quarters of that amount.</p>
+    <p class="src"><a href="https://pidswebs.pids.gov.ph/CDN/PUBLICATIONS/pidsdps1902.pdf#page=13">Counting Women’s Work in the Philippines (PIDS, 2019), table 2</a></p>
+  </div>
+</div>
+<p class="ask">If a grandmother in Cebu starts receiving pay for the same hours of childcare, what changed about the care her family received?</p>
+
+<p class="kicker">Political economy / Technology</p>
+<h2 id="technology">Who gains from innovation?</h2>
+<p class="lede ask">Suppose an engineer invents a cooling system that saves water. She can license it to ten data centers or publish it free for a hundred to use. With equal savings per site, the second option saves ten times as much water, even if she earns nothing from licenses.</p>
+
+<div class="grid two">
+  <div class="panel">
+    <h3>When money and impact move together</h3>
+    <p>Across 1.2 million U.S. inventors, Bell and colleagues found a strong link between income and patent citations. Those citations show an invention’s influence on later patents. Its effects on people’s lives are harder to count.</p>
+    <p class="src"><a href="https://www.nber.org/papers/w25493">Bell et al., Do Tax Cuts Produce More Einsteins? (NBER, 2019)</a></p>
+  </div>
+  <div class="panel">
+    <h3>When benefits and costs reach other people</h3>
+    <p>Bloom, Schankerman and Van Reenen estimated that U.S. firms’ research generated gross benefits for society <strong>at least twice</strong> the returns to the firms because knowledge spread. The reverse can happen with pollution. Muller, Mendelsohn and Nordhaus estimated that air pollution damage exceeded value added in several U.S. industries.</p>
+    <p class="src"><a href="https://doi.org/10.3982/ECTA9466">Identifying Technology Spillovers and Product Market Rivalry (2013)</a><br>
+      <a href="https://doi.org/10.1257/aer.101.5.1649">Environmental Accounting for Pollution in the United States Economy (2011)</a></p>
+  </div>
+  <div class="panel">
+    <h3>What did AI change for support workers?</h3>
+    <p>Of 5,172 support agents studied, <strong>80% worked in the Philippines</strong>. Across the sample, AI access increased issues resolved per hour by <strong>15%</strong> on average. Customers were also more polite. The researchers lacked the pay data needed to tell whether agents earned more.</p>
+    <p class="src"><a href="https://doi.org/10.1093/qje/qjae044">Brynjolfsson, Li &amp; Raymond, Generative AI at Work (2025)</a></p>
+  </div>
+  <div class="panel">
+    <h3>Two perspectives on value</h3>
+    <p>Hayek distinguishes market rewards from moral merit. Mazzucato asks how to tell who created value and who collected the proceeds.</p>
+    <p class="src"><a href="https://press.uchicago.edu/ucp/books/book/chicago/C/bo9253956.html">Hayek, The Constitution of Liberty, ch. 6</a> / <a href="https://marianamazzucato.com/books/the-value-of-everything/value-of-everything-us/">Mazzucato, The Value of Everything</a></p>
+  </div>
+</div>
+
+</body>
+</html>

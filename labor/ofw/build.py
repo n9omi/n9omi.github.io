@@ -298,6 +298,7 @@ def shell(title, desc, body, current, extra_style="", script=""):
   <a href="/labor/inequity/">Wealth and income inequity</a>
   <a href="/labor/poverty/">Poverty</a>
   <a href="/labor/minimum-wage/">Minimum wage</a>
+  <a href="/labor/market-value/">Market value and social value</a>
   <a href="{BASE}" {sub_cur}>{NAME}<span class="tag-ml">research project</span></a>
   <a href="/labor/nyc/">Who Gets to Work in New York?<span class="tag-ml">research project</span></a>
 </nav>

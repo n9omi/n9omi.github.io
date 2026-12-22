@@ -1320,6 +1320,44 @@
 "title": "",
 "url": "https://www.congress.gov/bill/119th-congress/house-bill/8454"
 },
+"PLAW-119publ157.xml": {
+"area": "Taxation",
+"bill": "H.R. 1155",
+"date": "2026-12-09",
+"law": "Public Law 119–157",
+"n": 157,
+"name": "Recovery of Stolen Checks Act",
+"official": "To amend the Internal Revenue Code of 1986 to allow taxpayers to elect to receive certain replacement refunds electronically.Dec. 9, 2026[H.R. 1155]",
+"sponsor": "Rep. Malliotakis, Nicole [R-NY-11]",
+"subjects": [
+"Bank accounts, deposits, capital",
+"Tax administration and collection, taxpayers"
+],
+"summary": "Recovery of Stolen Checks Act This bill requires the Department of the Treasury to establish procedures that allow an eligible taxpayer to elect to receive by direct deposit a replacement of a federal tax refund amount that was originally issued as a paper check and was lost or stolen. (Currently, taxpayers eligible to receive a replacement of a lost or stolen federal tax refund check are generally issued another paper check.)",
+"text": "https://www.govinfo.gov/app/details/PLAW-119publ157",
+"title": "",
+"url": "https://www.congress.gov/bill/119th-congress/house-bill/1155"
+},
+"PLAW-119publ158.xml": {
+"area": "Finance and Financial Sector",
+"bill": "H.R. 1190",
+"date": "2026-12-09",
+"law": "Public Law 119–158",
+"n": 158,
+"name": "Expanding Access to Capital for Rural Job Creators Act",
+"official": "To amend the Securities Exchange Act of 1934 to expand access to capital for rural-area small businesses, and for other purposes.Dec. 9, 2026[H.R. 1190]",
+"sponsor": "Rep. Downing, Troy [R-MT-2]",
+"subjects": [
+"Business investment and capital",
+"Rural conditions and development",
+"Securities and Exchange Commission (SEC)",
+"Small business"
+],
+"summary": "Expanding Access to Capital for Rural Job Creators Act This act requires the Office of the Advocate for Small Business Capital Formation within the Securities and Exchange Commission to report on issues encountered by rural-area small businesses.",
+"text": "https://www.govinfo.gov/app/details/PLAW-119publ158",
+"title": "",
+"url": "https://www.congress.gov/bill/119th-congress/house-bill/1190"
+},
 "PLAW-119publ16.xml": {
 "area": "Environmental Protection",
 "bill": "H.J. Res. 88",
@@ -1344,6 +1382,25 @@
 "text": "https://www.govinfo.gov/app/details/PLAW-119publ16",
 "title": "",
 "url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/88"
+},
+"PLAW-119publ160.xml": {
+"area": "Government Operations and Politics",
+"bill": "H.R. 5235",
+"date": "2026-12-09",
+"law": "Public Law 119–160",
+"n": 160,
+"name": "Skills-Based Federal Contracting Act of 2025",
+"official": "To amend title 41, United States Code, to prohibit minimum educational requirements for proposed contractor personnel in certain contract solicitations, and for other purposes.Dec. 9, 2026[H.R. 5235]",
+"sponsor": "Rep. Mace, Nancy [R-SC-1]",
+"subjects": [
+"Congressional oversight",
+"Government information and archives",
+"Public contracts and procurement"
+],
+"summary": "Skills-Based Federal Contracting Act This bill prohibits federal contract bid solicitations for contractor personnel from including minimum educational requirements unless the contracting officer justifies the requirements. The prohibition applies to educational requirements that may be met through education alone, education or experience, or a combination of education and experience. The bill also requires the Office of Management and Budget to issue implementing guidance to federal agencies, including instructions for contracting officers that encourage using alternatives to education requirements.",
+"text": "https://www.govinfo.gov/app/details/PLAW-119publ160",
+"title": "",
+"url": "https://www.congress.gov/bill/119th-congress/house-bill/5235"
 },
 "PLAW-119publ17.xml": {
 "area": "Environmental Protection",

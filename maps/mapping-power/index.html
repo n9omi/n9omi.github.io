@@ -72,11 +72,19 @@
 
   <div class="workspace" id="workspace">
     <section class="mapcol" aria-label="Map">
+      <div class="basemap-row" id="basemap-row" hidden>
+        <div class="basemap" role="group" aria-label="Basemap for both maps">
+          <button type="button" data-basemap="counties" aria-pressed="true">Counties</button>
+          <button type="button" data-basemap="satellite" aria-pressed="false">Satellite</button>
+          <button type="button" data-basemap="night" aria-pressed="false">Night Lights</button>
+        </div>
+        <p id="basemap-note" role="status"></p>
+      </div>
       <div class="mapbox" id="mapbox">
-        <div id="map" role="region" aria-label="Map of New York State"></div>
+        <div id="map" role="region" aria-label="Map of New York State" aria-describedby="map-credits"></div>
         <div class="inset" id="inset-wrap">
           <p class="inset-title">New York City, Westchester and Long Island</p>
-          <div id="inset" role="region" aria-label="Inset map of zones H to K"></div>
+          <div id="inset" role="region" aria-label="Inset map of zones H to K" aria-describedby="map-credits"></div>
         </div>
         <div class="map-tools">
           <button type="button" id="legend-toggle" aria-expanded="true" aria-controls="legend">Hide legend</button>
@@ -84,8 +92,17 @@
         </div>
         <div class="legend" id="legend"></div>
         <p class="map-fail" id="map-fail" hidden>The map needs WebGL, which this browser didn’t provide. Every control and value on this page still works through the selectors and tables.</p>
+        <div id="map-credits" role="group" aria-label="Sources for the state map and New York City inset" hidden></div>
       </div>
       <p class="map-note" id="map-note"></p>
+      <details class="method">
+        <summary>How this was made</summary>
+        <p id="base-method"></p>
+        <p><strong>Market.</strong> Each letter marks an approximate location in one of New York’s eleven electricity zones. The <a href="https://mis.nyiso.com/public/P-2Alist.htm">NYISO day-ahead market files</a> give an hourly wholesale price for each zone. The comparison subtracts the second zone’s value from the first for the same measure and delivery hour. Daily averages use hours with values in both zones.</p>
+        <p><strong>Grid.</strong> The map groups operating New York generators from the <a href="https://www.eia.gov/electricity/data/eia860/">2025 EIA-860 survey</a> by plant code. A larger circle indicates more installed nameplate capacity in megawatts. Actual output varies by hour.</p>
+        <p><strong>Projects.</strong> The five highlighted counties come from the <a href="https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=24-T-0446">Propel NY Energy filing</a>. The shaded area shows which counties the project would cross. The map omits the line’s exact path.</p>
+        <p>See the <a href="https://github.com/n9omi/n9omi.github.io/tree/main/maps/power-build">build code and data checks</a> and the <a id="release-link" href="data/manifest.json">release manifest</a> for source dates and file details.</p>
+      </details>
     </section>
 
     <aside class="inspector" id="inspector" aria-label="Details">
@@ -101,6 +118,7 @@
 </main>
 
 <script src="../assets/maplibre-gl/maplibre-gl.js"></script>
+<script src="../basemaps.js"></script>
 <script src="power.js"></script>
 </body>
 </html>

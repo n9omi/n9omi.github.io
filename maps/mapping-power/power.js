@@ -78,8 +78,8 @@
   const FUEL_NAME = Object.fromEntries(FUELS);
 
   // ---------------------------------------------------------------- state
-  const DEFAULTS = { view: 'market', p: 'J', c: 'A', m: 'lbmp', fuel: 'all' };
-  const st = { view: 'market', p: 'J', c: 'A', m: 'lbmp', t: null, s: null, fuel: 'all', plant: null };
+  const DEFAULTS = { basemap: 'counties', view: 'market', p: 'J', c: 'A', m: 'lbmp', fuel: 'all' };
+  const st = { ...DEFAULTS, t: null, s: null, plant: null };
   let manifest = null, zones = [], zoneById = {}, sample = false;
   const months = {};          // ym -> parsed month
   const series = {};          // zone -> utc -> {lbmp, loss, cong, q}
@@ -152,6 +152,8 @@
   function readURL() {
     const q = new URLSearchParams(location.search);
     const out = {}, bad = [];
+    const base = q.get('basemap');
+    if (base) (['counties', 'night', 'satellite'].includes(base) ? (out.basemap = base) : bad.push('basemap'));
     const view = q.get('view');
     if (view) (['market', 'grid', 'projects', 'sources'].includes(view) ? (out.view = view) : bad.push('view'));
     ['p', 'c'].forEach((k) => { const v = q.get(k); if (v) (/^[A-K]$/.test(v) ? (out[k] = v) : bad.push(k === 'p' ? 'primary zone' : 'comparison zone')); });
@@ -165,14 +167,7 @@
   }
   let pushTimer = null;
   function writeURL(mode = 'push') {
-    const q = new URLSearchParams();
-    q.set('view', st.view);
-    q.set('p', st.p); q.set('c', st.c); q.set('m', st.m);
-    if (st.t) q.set('t', st.t);
-    if (st.s) q.set('s', st.s);
-    if (st.fuel !== 'all') q.set('fuel', st.fuel);
-    if (st.plant) q.set('plant', st.plant);
-    const url = `${location.pathname}?${q}`;
+    const url = urlNow();
     if (url === location.pathname + location.search) return;
     clearTimeout(pushTimer);
     if (mode === 'replace') history.replaceState(null, '', url);
@@ -186,6 +181,7 @@
     const q = new URLSearchParams({ view: st.view, p: st.p, c: st.c, m: st.m });
     if (st.t) q.set('t', st.t); if (st.s) q.set('s', st.s);
     if (st.fuel !== 'all') q.set('fuel', st.fuel); if (st.plant) q.set('plant', st.plant);
+    if (st.basemap !== DEFAULTS.basemap) q.set('basemap', st.basemap);
     return `${location.pathname}?${q}`;
   }
 
@@ -288,7 +284,7 @@
     $('#zone-c').addEventListener('change', (e) => { const v = e.target.value; setZones(v === st.p ? st.c : st.p, v); });
     $('#swap').addEventListener('click', () => setZones(st.c, st.p));
     $('#reset').addEventListener('click', () => {
-      st.p = DEFAULTS.p; st.c = DEFAULTS.c; st.m = DEFAULTS.m; st.fuel = 'all'; st.plant = null;
+      st.basemap = DEFAULTS.basemap; st.p = DEFAULTS.p; st.c = DEFAULTS.c; st.m = DEFAULTS.m; st.fuel = 'all'; st.plant = null;
       $('#metric').value = st.m; syncZoneSelects();
       gotoDate(manifest.prices.latest_complete_day, false).then((u) => { setHour(u); resetExtent(); }).catch(monthError);
     });
@@ -358,6 +354,79 @@
     m.addLayer({ id: 'proj-line', type: 'line', source: 'counties', filter: ['in', ['get', 'geoid'], ['literal', []]], paint: { 'line-color': '#1757ac', 'line-width': 1.6 } });
     m.addLayer({ id: 'state-line', type: 'line', source: 'state', paint: { 'line-color': '#7c7c72', 'line-width': 1.1 } });
   }
+  // Only request imagery when selected. Both maps keep county fills underneath
+  // and all research layers above, including during tile loading.
+  let drawnBase = null;
+  // One source line covers both maps. Keep it outside the canvases so credits can wrap.
+  function describeMap() {
+    const img = window.MAP_IMAGERY?.[drawnBase];
+    const credits = [
+      link('https://maplibre.org/maplibre-gl-js/docs/', 'MapLibre GL JS'),
+      link('https://www2.census.gov/geo/tiger/GENZ2025/shp/', 'U.S. Census Bureau 2025'),
+    ];
+    if (st.view === 'market') credits.push(sample ? link('test/sample-manifest.json', 'Sample prices') : link(manifest.prices.index_url, 'NYISO P-2A'));
+    if (st.view === 'grid' || st.view === 'projects') credits.push(link(manifest.zones.placement_reference, 'NYISO zones'));
+    if (st.view === 'grid') credits.push(link('https://www.eia.gov/electricity/data/eia860/', 'EIA-860 2025'));
+    if (st.view === 'projects') credits.push(link('https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=24-T-0446', 'NY PSC 24-T-0446'));
+    if (img) credits.push(img.attribution);
+    $('#map-credits').hidden = !mapOK;
+    const html = credits.join(' · ');
+    if ($('#map-credits').innerHTML !== html) $('#map-credits').innerHTML = html;
+    const context = {
+      counties: 'The inset enlarges the New York City region so the four downstate labels fit.',
+      night: 'NASA’s Black Marble combines VIIRS observations of outdoor lighting from 2016. Brightness reflects the light reaching the satellite. It cannot tell us how much power a zone used in a given hour.',
+      satellite: 'Esri World Imagery combines satellite and aerial images taken on different dates. Selecting a delivery hour leaves those images unchanged.',
+    };
+    $('#base-method').innerHTML = '<strong>Map.</strong> Both maps use 2025 U.S. Census Bureau boundaries. Combining New York’s 62 counties gives the state outline. ' + context[drawnBase || 'counties'] + (img ? '<br>' + img.attribution : '');
+  }
+
+  function initBasemaps() {
+    if (!window.MAP_IMAGERY) return;
+    $('#basemap-row').hidden = false;
+    document.querySelectorAll('[data-basemap]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        st.basemap = btn.dataset.basemap;
+        writeURL();
+        paintBasemap();
+        describeMap();
+        paintLayers();
+      });
+    });
+    [map, inset].forEach((m) => m.on('error', (e) => {
+      if (e.sourceId !== st.basemap || st.basemap === DEFAULTS.basemap) return;
+      st.basemap = DEFAULTS.basemap;
+      writeURL('replace');
+      paintBasemap();
+      describeMap();
+      paintLayers();
+      $('#basemap-note').textContent = 'Imagery could not load. Showing counties.';
+    }));
+  }
+
+  function paintBasemap() {
+    if (!mapOK || !window.MAP_IMAGERY || drawnBase === st.basemap) return;
+    const id = st.basemap, img = window.MAP_IMAGERY[id];
+    [map, inset].forEach((m) => {
+      if (drawnBase && m.getLayer(drawnBase)) {
+        m.removeLayer(drawnBase);
+        m.removeSource(drawnBase);
+      }
+      if (img) {
+        m.addSource(id, { type: 'raster', tiles: [img.url], tileSize: 256, maxzoom: img.maxNativeZoom, attribution: img.attribution });
+        m.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 0.94 } }, 'proj-fill');
+      }
+      m.setPaintProperty('county-line', 'line-color', img ? 'rgba(255,255,255,0.45)' : '#d6d6ca');
+      m.setPaintProperty('state-line', 'line-color', img ? '#fff' : '#7c7c72');
+      m.setPaintProperty('proj-line', 'line-color', img ? '#8ee5ff' : '#1757ac');
+      m.setPaintProperty('proj-fill', 'fill-opacity', img ? 0.52 : 0.18);
+    });
+    drawnBase = id;
+    $('#mapbox').classList.toggle('with-imagery', !!img);
+    document.querySelectorAll('[data-basemap]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.basemap === id)));
+    $('#basemap-note').textContent = id === 'night' ? 'VIIRS recorded outdoor light in 2016. Brightness alone cannot measure electricity demand.'
+      : id === 'satellite' ? 'Imagery dates vary by location and are independent of the delivery date.' : '';
+  }
+
   function addPlantLayers(m) {
     if (m.getSource('plants')) return;
     m.addSource('plants', { type: 'geojson', data: plants });
@@ -396,7 +465,7 @@
     const touch = window.matchMedia('(pointer: coarse)').matches;
     map = new maplibregl.Map({
       container: 'map', style: baseStyle(), bounds: NY_BOUNDS, fitBoundsOptions: { padding: fitPad() },
-      attributionControl: { compact: false, customAttribution: 'Boundaries: U.S. Census Bureau · Prices: NYISO · Plants: EIA-860' },
+      attributionControl: false,
       dragRotate: false, pitchWithRotate: false, cooperativeGestures: touch, maxZoom: 13, minZoom: 4, renderWorldCopies: false,
     });
     map.touchZoomRotate.disableRotation();
@@ -418,9 +487,12 @@
       };
       map.getCanvasContainer().appendChild(box);
       map.on('move', placeBox); placeBox();
-      new ResizeObserver(() => { map.resize(); inset.resize(); inset.fitBounds(INSET_BOUNDS, { padding: 8, duration: 0 }); }).observe($('#mapbox'));
+      const resize = new ResizeObserver(() => { map.resize(); inset.resize(); inset.fitBounds(INSET_BOUNDS, { padding: 8, duration: 0 }); });
+      resize.observe($('#map'));
+      resize.observe($('#inset'));
       map.on('zoomend', () => { if (st.view === 'grid') renderLegend(); });
       mapOK = true;
+      initBasemaps();
       if (plants) { addPlantLayers(map); addPlantLayers(inset); }
     });
   }
@@ -455,7 +527,9 @@
         m.setLayoutProperty('plants', 'visibility', grid ? 'visible' : 'none');
         m.setLayoutProperty('plant-sel', 'visibility', grid ? 'visible' : 'none');
         const on = st.fuel === 'all' ? true : ['in', `,${st.fuel},`, ['get', 'fuel_key']];
-        m.setPaintProperty('plants', 'circle-color', st.fuel === 'all' ? '#5f5f58' : ['case', on, '#1757ac', '#bdbdb5']);
+        const photo = drawnBase && drawnBase !== DEFAULTS.basemap;
+        m.setPaintProperty('plants', 'circle-color', st.fuel === 'all' ? (photo ? '#e3edf4' : '#5f5f58') : ['case', on, photo ? '#65dafa' : '#1757ac', '#bdbdb5']);
+        m.setPaintProperty('plant-sel', 'circle-stroke-color', photo ? '#ffe46c' : '#111');
         m.setPaintProperty('plants', 'circle-opacity', st.fuel === 'all' ? 0.45 : ['case', on, 0.75, 0.25]);
         m.setFilter('plant-sel', ['==', ['get', 'plant_id'], st.plant || '']);
       }
@@ -641,7 +715,7 @@
       renderMarket();
       $(`#below [data-sort="${key}"]`).focus();
     }));
-    $('#map-note').textContent = 'Zone letters mark approximate market locations, not boundaries. H, I, J and K are in the inset. Select a marker, or use the lists above, to choose the primary zone.';
+    $('#map-note').textContent = 'The inset shows zones H, I, J and K. Select a marker or use the lists above to choose the primary zone.';
   }
   function monthNote(d) {
     const m = months[d.slice(0, 7)];
@@ -765,7 +839,7 @@
       <p class="status">Each change to this record is added as a new dated entry in <a href="data/projects.json">projects.json</a>.</p></div>
       <div class="context"><b>${esc(r.context.label)}</b><ul>${r.context.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       <p>None of these numbers makes the line a power plant: it adds transfer capability, not generation. More in <a href="/energy/">Transmission 101</a>.</p></div></div>`;
-    $('#map-note').textContent = 'Shaded: the five counties the Article VII application names. The route itself is not drawn.';
+    $('#map-note').textContent = 'The shading marks the five counties in the Propel NY Energy application.';
   }
 
   // ---------------------------------------------------------------- sources view
@@ -790,6 +864,10 @@
         ['Counts', `${nf(pl.generators)} generators, ${nf(pl.plants)} plants, ${nf(pl.nameplate_mw_total)} MW (generator sum ${nf(pl.filtered_generator_mw_total)} MW)`], ['Fuel groups', esc(pl.fuel_rule)], ['County codes', `${esc(pl.county_fips_rule)} ${pl.county_unmatched.length} plants keep EIA’s county name only.`],
         ['Location review', pl.shoreline_exceptions.map((x) => `${esc(x.name)}: ${esc(x.note)}`).join('<br>')], ['Zones', esc(pl.zone_assignment)], ['License', esc(pl.license_review)]])}
       ${srcBlock('Boundaries', [['Source', esc(bd.source)], ['Files', bd.files.map((f) => `${link(f.url, f.file)} (SHA-256 ${short(f.sha256)})`).join('<br>')], ['Processing', `${esc(bd.filter)}; ${esc(bd.crs_in)} to ${esc(bd.crs_out)}; ${esc(bd.simplification)}. Outline vs the state polygon: ${esc(bd.outline_vs_state_polygon)}.`], ['License', esc(bd.license_review)]])}
+      ${window.MAP_IMAGERY ? srcBlock('Optional basemaps', ['night', 'satellite'].map((k) => {
+        const bg = window.MAP_IMAGERY[k];
+        return [bg.name, bg.description + '<br>' + bg.attribution];
+      })) : ''}
       ${srcBlock('Transmission lines', [['Status', esc(M.lines.reason)]])}
       ${srcBlock('Projects', [['Records', `${M.projects.records} (${M.projects.verified_filings} with a verified filing)`], ['License', esc(M.projects.license_review)]])}
       </div>
@@ -816,7 +894,7 @@
     $('#title').textContent = t; $('#dek').textContent = d;
     document.title = `${t} | Power | Maps | Naomi Luna-Tinga`;
     syncTimeControls(); syncZoneSelects(); $('#metric').value = st.m;
-    paintMarkers(); renderLegend(); paintLayers();
+    paintBasemap(); describeMap(); paintMarkers(); renderLegend(); paintLayers();
     if (st.view === 'market') renderMarket();
     else if (st.view === 'grid') renderGrid();
     else if (st.view === 'projects') renderProjects();
@@ -854,6 +932,7 @@
     const q = new URLSearchParams(location.search);
     sample = q.get('s') === 'sample';
     const mUrl = sample ? 'test/sample-manifest.json' : DATA + 'manifest.json';
+    $('#release-link').href = mUrl;
     Promise.all([getJSON(mUrl), getJSON(DATA + 'zones.geojson'), getJSON(DATA + 'ny_state.geojson'), getJSON(DATA + 'ny_counties.geojson')])
       .then(([m, z, s, c]) => {
         manifest = m; stateGeo = s; counties = c;

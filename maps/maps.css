@@ -105,10 +105,36 @@ button { font: inherit; color: inherit; }
 .leaflet-control-scale-line { font-family: inherit; font-size: var(--fs-caption); border-color: var(--ink-2); color: var(--ink-2); background: rgba(255, 255, 255, .8); }
 
 /* basemap switch: a segmented control, as on FieldMaps */
-.basemap { display: inline-flex; background: #fff; border: 1px solid var(--ink); }
+.basemap { display: grid; justify-items: end; }
+.basemap-options { display: inline-flex; background: #fff; border: 1px solid var(--ink); }
 .basemap button { border: 0; background: #fff; padding: 4px 11px; cursor: pointer; font-size: var(--fs-small); color: var(--ink); }
 .basemap button + button { border-left: 1px solid var(--ink); }
 .basemap button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.basemap button:focus-visible { outline: 2px solid #329fea; outline-offset: -3px; }
+.basemap button:hover:not([aria-pressed="true"]) { background: var(--paper-2); }
+#basemap-note:not(:empty) {
+  padding: 3px 8px; background: rgba(255,255,255,.94); color: var(--ink);
+  font-size: var(--fs-caption); line-height: 1.35; border: 1px solid var(--ink); border-top: 0;
+}
+#map .leaflet-bottom.leaflet-right { max-width: calc(100% - 120px); }
+#map .leaflet-control-attribution, #viewer-map .leaflet-control-attribution {
+  max-width: 100%; padding: 2px 6px; line-height: 1.35; font-size: var(--fs-caption);
+  text-align: right; overflow-wrap: anywhere; color: var(--ink); background: rgba(255,255,255,.94);
+}
+#viewer-map .leaflet-bottom.leaflet-right { max-width: 100%; }
+.leaflet-container .leaflet-control-attribution a { color: #195e89; }
+@media (max-width: 520px), (min-width: 821px) and (max-width: 930px) {
+  #map .leaflet-bottom.leaflet-right { max-width: calc(100% - 98px); }
+  #map .leaflet-control-attribution { font-size: 11px; line-height: 1.25; }
+}
+@media (max-width: 460px), (min-width: 821px) and (max-width: 880px) {
+  .basemap button { padding: 7px 6px; font-size: var(--fs-caption); }
+}
+@media (max-width: 376px) {
+  .basemap-options:has(button:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
+  .basemap-options button:nth-child(3) { border-left: none; }
+  .basemap-options button:nth-child(n+3) { border-top: 1px solid var(--ink); }
+}
 .swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
 /* A map step: title, finding as headline, dek, then the chart that controls the map */
@@ -180,6 +206,10 @@ details[open] > summary::before { transform: rotate(45deg); }
 details.more { margin: 2px 0 14px; }
 details.method { margin-top: 20px; padding-top: 8px; border-top: 1px solid var(--rule); }
 details.method p { font-size: var(--fs-ui); }
+details.method .method-base { border-top: 1px solid var(--rule); margin-top: 14px; }
+details.method .source-line { color: var(--ink-2); font-size: var(--fs-small); }
+details.method .links { margin-top: 4px; }
+details.method .links, details.method .facts dd { min-width: 0; overflow-wrap: anywhere; }
 .legend { list-style: none; margin: 0; padding: 0; }
 .legend > li { padding: 3px 0; }
 .legend label { display: flex; align-items: center; gap: 9px; font-size: var(--fs-ui); cursor: pointer; }

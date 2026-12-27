@@ -94,9 +94,9 @@
       where: '22 constrained grid networks, 13,080 city-owned lots',
       year: '2026',
       basemap: 'map',
-      facts: [['Made with', 'Python (GeoPandas), Leaflet'], ['Data', 'Con Edison network capacity (September 2026), City Owned and Leased Property (April 2026), PLUTO 26v3, NYS Disadvantaged Communities (2023)'], ['Year', '2026']],
-      body: `<p>A public-data version of a grid screen I ran at DCAS. It finds the city-owned lots inside Con Edison networks with less than 25 MW of estimated available capacity, then checks each one twice: does it have at least 2,500 sq ft of unbuilt area outside parkland, roads and rail, where a battery could go, and is it in a state-designated disadvantaged community?</p>`,
-      note: 'Capacity ranges are Con Edison estimates and change over time. Open area is lot area minus building footprints, a first screen rather than a siting study.',
+      facts: [['Made with', 'Python (GeoPandas), Leaflet'], ['Data', 'Con Edison network capacity (September 2026), City Owned and Leased Property (April 2026), PLUTO 26v3, NYC building footprints, NYS Disadvantaged Communities (2023)'], ['Year', '2026']],
+      body: `<p>For this public-data version of my DCAS grid screen, I grouped 14,894 property records into 13,080 distinct city-owned tax lots. I matched each lot’s location to a Con Edison network and a census tract. A network counts as constrained if Con Edison estimated less than 25 MW of spare capacity in September 2026.</p>`,
+      note: 'The battery screen looks for at least 2,500 sq ft of open space outside parkland, roads and rail. I subtracted building footprints from lot area, using floor area divided by floor count where footprints were missing. I then checked the state’s 2023 disadvantaged community designations. A site still needs an engineering review.',
       links: [[CITY_BUILD, 'Analysis code on GitHub']],
       async dots() { const o = await load('city/overview.json'); return o.coned.map(([la, lo, t]) => ({ ll: [la, lo], label: t })); },
       async layers() {
@@ -177,8 +177,8 @@
       year: '2026',
       basemap: 'map',
       facts: [['Made with', 'Python (GeoPandas), Leaflet'], ['Data', 'Con Edison network capacity, City Owned and Leased Property, PLUTO, building footprints, FEMA and DEP flood maps, NYS Disadvantaged Communities'], ['Year', '2026']],
-      body: `<p>A public-data version of the siting screen I use at DCAS to rank capital projects. Every city-owned building inside a Con Edison network gets a score from four factors. Buildings leased to private tenants are left out.</p>`,
-      note: 'Grid fit uses Con Edison’s network capacity ranges. Electrification adds load, so it favors networks with room to spare; solar and storage relieve the grid, so they favor constrained networks. Size is roof area for solar and floor area for electrification.',
+      body: `<p>I adapted my DCAS siting screen to public data for 3,422 city-owned lots with buildings in Con Edison networks. I excluded sites leased to private tenants. The score is a weighted average on a 0–100 scale. By default, grid fit and flood safety each count twice as much as size or disadvantaged community status.</p>`,
+      note: 'Electrification favors networks with spare capacity and ranks sites by floor area. Solar and storage favor constrained networks and use roof area. Moving a slider changes the rankings for the same set of sites.',
       links: [[CITY_BUILD, 'Analysis code on GitHub']],
       async dots() { const o = await load('city/overview.json'); return o.suit.map(([la, lo, t]) => ({ ll: [la, lo], label: t || 'Top-scoring site' })); },
       async layers() {
@@ -266,8 +266,8 @@
       year: '2026',
       basemap: 'map',
       facts: [['Made with', 'Python (GeoPandas), Leaflet'], ['Data', '2015 Preliminary FIRM (FEMA), 2080s 100-year floodplain (NYC), DEP Stormwater Flood Maps (2024), City Owned and Leased Property, PLUTO, building footprints'], ['Year', '2026']],
-      body: `<p>A public-data version of the flood-vulnerability screen I run at DCAS. Each city-owned lot is tagged with its most immediate flood exposure: inside today’s coastal floodplains, inside the floodplain projected for the 2080s, or in an area DEP maps as flooding from heavy rain.</p>`,
-      note: 'A lot counts as exposed when any of its building footprints, or its mapped point if it has no buildings, touches the flood zone. PLUTO’s own lot-level floodplain flag is added for large lots.',
+      body: `<p>I checked city building footprints against each flood zone, using the property’s mapped point where footprints were missing. I also included PLUTO’s floodplain flag. Of 3,828 city-owned lots with buildings, 1,629 overlap at least one zone.</p>`,
+      note: 'Each lot gets the first matching category, starting with FEMA’s 2015 preliminary 1% and 0.2% annual chance zones, then the projected 2080s coastal floodplain, then DEP’s moderate 2050 and extreme 2080 storm scenarios. The map shows modeled exposure. It cannot tell you whether a building flooded.',
       links: [[CITY_BUILD, 'Analysis code on GitHub']],
       async dots() { const o = await load('city/overview.json'); return o.flood.map(([la, lo, t]) => ({ ll: [la, lo], label: t })); },
       async layers() {
@@ -334,7 +334,7 @@
       basemap: 'map',
       facts: [['Made with', 'Python (GeoPandas), Leaflet'], ['Data', 'City Owned and Leased Property (April 2026), PLUTO 26v3, NYC building footprints, Borough Boundaries'], ['Year', '2026']],
       body: `<p>The Comptroller’s report <em>Meeting New York City’s Energy Demand Challenge</em> says the City owns about 14,900 parcels covering roughly 14% of the city. This map recounts that from public data, then narrows city-owned lots down to rooftops big enough for solar and to parking and unused lots that could take canopies or batteries.</p>`,
-      note: 'The solar estimate assumes half of each roof is usable at about 10 W per sq ft of panel. It ignores shading, roof condition and structure, so treat it as a ceiling for a first screen.',
+      note: 'I summed building footprints on each tax lot and kept lots with at least 2,500 sq ft of roof area, excluding landmarks and historic districts. Assuming panels cover half the area at 10 watts per sq ft gives about 64 MW across 1,355 lots. Shading, roof condition and structural limits could reduce that estimate.',
       links: [[CITY_BUILD, 'Analysis code on GitHub'], ['https://comptroller.nyc.gov/reports/meeting-new-york-citys-energy-demand-challenge/', 'The Comptroller’s report']],
       async dots() { const o = await load('city/overview.json'); return o.solar.map(([la, lo, t]) => ({ ll: [la, lo], label: t })); },
       async layers() {
@@ -433,10 +433,10 @@
     where: '52 disputed areas, 7 border hotspots, 8 sea routes and 16 minerals',
     year: '2026',
     basemap: 'map',
-    facts: [['Made with', 'Python (GeoPandas, DuckDB), Leaflet'], ['Boundaries', 'FieldMaps international and subnational boundaries, built on the US State Department’s LSIB (February 2025)'], ['Data', 'USGS Mineral Commodity Summaries 2026; EIA Short-Term Energy Outlook, November 2026'], ['Year', '2026']],
-    body: `<p>Where commodity supply runs into contested ground. The base layer is the US State Department’s Large Scale International Boundaries as FieldMaps packages them: the 50 areas whose sovereignty LSIB leaves undetermined, two disputed non-self-governing territories, and every armistice, claim or administrative line that differs from an ordinary border.</p>
-           <p>On top sit seven producing regions on a contested or fragile border, cut from FieldMaps’ subnational boundaries, and the eight sea routes EIA tracks for oil, coloured by how their oil flows changed after the 2026 war cut traffic through the Strait of Hormuz. Pick a mineral to size each country by its share of 2025 mine output and see how concentrated supply is.</p>`,
-    note: 'Lines and areas follow the US Government’s LSIB, not a judgement on any claim. Disputes LSIB doesn’t mark, such as Essequibo, appear only as hotspots. Chokepoint flows are EIA estimates from tanker tracking, which EIA says has been especially unreliable around Hormuz since February 2026.',
+    facts: [['Made with', 'Python (GeoPandas, DuckDB), Leaflet'], ['Boundaries', 'FieldMaps international boundaries from the U.S. Department of State’s LSIB (February 2025) and FieldMaps subnational boundaries'], ['Data', 'USGS Mineral Commodity Summaries 2026; EIA Short-Term Energy Outlook, November 2026'], ['Year', '2026']],
+    body: `<p>I used the U.S. Department of State’s Large Scale International Boundaries (LSIB) via FieldMaps to show 50 areas of undetermined sovereignty and two disputed non-self-governing territories. I used FieldMaps administrative boundaries to outline seven producing regions. These outlines describe the source classifications and imply no position on sovereignty.</p>
+           <p>For each sea route, circle area shows EIA’s estimate of oil flow in the fourth quarter of 2025. Color shows the change from that quarter to the third quarter of 2026. At Hormuz, traffic fell 76% by the second quarter and was still down 58% in the third.</p>`,
+    note: 'EIA reports that tanker tracking near Hormuz became less reliable in February 2026. The mineral layer uses each country’s share of 2025 world mine production from USGS. Switching the background leaves those dates and values unchanged.',
     links: [[BORDERS_BUILD, 'Build code and sources on GitHub'], ['https://fieldmaps.io/international/', 'FieldMaps international boundaries'], ['https://fieldmaps.io/subnational/', 'FieldMaps subnational boundaries'],
       ['https://doi.org/10.5066/P1WKQ63T', 'USGS Mineral Commodity Summaries 2026 data release'], ['https://www.eia.gov/outlooks/steo/report/energysecurity/article.php', 'EIA global energy security data']],
     async dots() {
@@ -607,9 +607,9 @@
     basemap: 'map',
     facts: [['Made with', 'Python (GeoPandas), Leaflet'], ['Data', 'Census Bureau American Community Survey 2024 5-year estimates (2020–2024); Felten, Raj and Seamans (2021) AI exposure'], ['Boundaries', 'Census cartographic boundary files 2024, 1:20 million'], ['Year', '2026']],
     body: `<p>County estimates from the Census Bureau’s American Community Survey, pooled over 2020 to 2024: the Gini index of household income (table B19083), employment status (B23025), median earnings by sex for full-time, year-round workers (B20017), median earnings of all workers (B20002) and the ratio of income to poverty (C17002).</p>
-           <p>Rates are computed from the counts, and their margins of error follow the Census Bureau’s formulas for derived estimates. Every ACS figure is a survey estimate: the tooltip gives its 90% margin of error and flags estimates whose coefficient of variation is above 30%. The lists of extremes leave those out.</p>
+           <p>Rates are computed from the counts, and their margins of error follow the Census Bureau’s formulas for derived estimates. Hover over a county to see the 90% margin of error. The map flags estimates with a coefficient of variation of 30% or more. The highest and lowest county lists use only ACS estimates below 10%.</p>
            <p>AI exposure is Felten, Raj and Seamans’ county AI Geographic Exposure score, which weights each occupation’s exposure to AI applications by its 2019 employment in the county. It uses 2019 county lines, so Connecticut’s new planning regions have no score.</p>`,
-    note: 'Colors split counties into seven groups with equal numbers of counties. Gray means the Census Bureau could not compute an estimate.',
+    note: 'I divided the available county values into seven roughly equal groups by rank. Gray means the selected measure is unavailable. The AI score measures occupational exposure to AI applications. It cannot tell us how many jobs have changed or disappeared.',
     links: [[LABOR_BUILD, 'Build code on GitHub'], ['https://www.census.gov/programs-surveys/acs/data/summary-file.html', 'ACS summary files'],
       ['https://github.com/AIOE-Data/AIOE', 'AI Occupational Exposure data (Felten, Raj and Seamans)'], ['/labor/', 'Labor dashboard']],
     async dots() { return [{ ll: [39.5, -98.35], label: 'Labor inequality by county' }]; },
@@ -720,9 +720,9 @@
     where: 'Every county, ACS 2020–2024 microdata',
     year: '2026',
     basemap: 'map',
-    facts: [['Made with', 'Python (pandas, PyArrow), Leaflet'], ['Data', 'Census Bureau American Community Survey 2020–2024 5-year Public Use Microdata Sample'], ['Based on', 'Measure of America, A Decade Undone (2020)'], ['Year', '2026']],
+    facts: [['Made with', 'Python (pandas, PyArrow), Leaflet'], ['Data', 'Census Bureau American Community Survey 2020–2024 5-year Public Use Microdata Sample'], ['Boundaries', 'U.S. Census Bureau, 2024 county cartographic boundaries'], ['Based on', 'Measure of America, A Decade Undone (2020)'], ['Year', '2026']],
     body: `<p>A national, county-level remake of the youth disconnection map in Measure of America’s <a href="${DECADE_UNDONE}"><em>A Decade Undone: Youth Disconnection in the Age of Coronavirus</em></a> (2020), which I worked on at the Social Science Research Council. It follows the report’s definition: disconnected youth are people aged 16 to 24 who are neither working nor in school.</p>
-           <p>The estimates come from 2.3 million microdata records for young people in the American Community Survey, pooled over 2020 to 2024. The microdata identify Public Use Microdata Areas of about 100,000 people or more, not counties. Where a county holds one or more whole areas, the map shows that county’s own rate; where an area spans several rural counties, those counties are pooled and share one rate. Margins of error use the survey’s 80 replicate weights.</p>`,
+           <p>The estimates come from 2.3 million microdata records for young people in the American Community Survey, pooled over 2020 to 2024. I weighted each person’s response and used 80 replicate weights to calculate 90% margins of error. Because the survey reports Public Use Microdata Areas, I grouped the 3,222 counties and equivalents into 1,030 areas. Only 448 counties have their own estimates. The others share a rate with neighboring counties.</p>`,
     note: 'Members of the armed forces count as working. Young people living in group quarters, including college dorms and prisons, are included, as in the report.',
     links: [[DECADE_UNDONE, 'A Decade Undone (Measure of America, 2020)'], [YOUTH_BUILD, 'Build code on GitHub'],
       ['https://www.census.gov/programs-surveys/acs/microdata.html', 'ACS microdata (PUMS)']],
@@ -805,11 +805,11 @@
       title: 'Metals satellite monitor',
       where: '15 sites and 5 supply regions in 8 countries',
       year: '2026',
-      basemap: 'satellite',
+      basemap: 'blue',
       facts: [['Made with', 'Python, Google Earth Engine'], ['Signals', 'Sentinel-1, Sentinel-2, Sentinel-5P, VIIRS, FIRMS, Dynamic World'], ['Year', '2026']],
       body: `<p>The watchlist behind my metals satellite monitor: copper, nickel, lithium, iron-ore and bauxite mines, smelters, industrial parks, brine ponds and export ports. Each site has a monitoring radius and its own set of Earth-observation signals, from smelter SO₂ to night lights at the port.</p>
              <p>The shaded boxes are supply regions where weather drives output: drought that curtails hydro-powered smelting, or rain and cyclones that stop haulage and loading.</p>`,
-      note: 'Site centers are approximate.',
+      note: 'I marked the approximate centers of 15 facilities and assigned each a monitoring radius. The five boxes outline regions where weather can disrupt supply. Select a site to see which signals to track. The map shows where to look, without reporting current production or sensor readings.',
       links: [['https://github.com/n9omi/metals-satellite-monitor', 'metals-satellite-monitor on GitHub']],
       async dots() {
         const g = await load('metals_sites.geojson');
@@ -858,11 +858,11 @@
       title: 'GIS-ML commodities network',
       where: 'Copper mines and smelters, corn counties, the Permian Basin',
       year: '2026',
-      basemap: 'satellite',
+      basemap: 'blue',
       facts: [['Made with', 'Python, Planetary Computer STAC, Earth Engine'], ['Signals', 'Sentinel-2 NDVI/EVI and SWIR, VIIRS Nightfire'], ['Year', '2026']],
       body: `<p>Areas of interest for the observation layer of my GIS-ML commodities network prototype. Copper mines and smelters are scanned for SWIR hot pixels, 10 km boxes in the corn belt for crop vigor, and the Permian Basin for gas flaring.</p>
              <p>Those signals feed a production nowcast, a trade-network model of US import concentration, and event studies such as the 2025 Grasberg disruption.</p>`,
-      note: 'Outlines and site centers are approximate.',
+      note: 'I mapped six mines, five smelters, three 10 km crop sampling boxes and an approximate Permian Basin outline. The project uses VIIRS Nightfire to study gas flaring. The Night Lights background is a separate annual composite and cannot identify individual flaring events.',
       links: [['https://github.com/n9omi/GIS-ML-Commodities-Network', 'GIS-ML-Commodities-Network on GitHub']],
       async dots() {
         const g = await load('gmcn_aois.geojson');
@@ -910,11 +910,12 @@
       title: 'Commodity geospatial atlas',
       where: 'Six energy, mining and farm sites in the US',
       year: '2026',
-      basemap: 'satellite',
+      basemap: 'blue',
       demo: true,
-      facts: [['Made with', 'Python, Leaflet'], ['Sources', 'Sentinel-1, Sentinel-2, MODIS, USGS 3DEP lidar'], ['Year', '2026']],
-      body: `<p>Three methods, each checked against an independent reference: change detection at a Permian well-pad field, Bingham Canyon and Thacker Pass; lidar stockpile volumes at two coal yards; and a kriged crop-condition surface with hotspot clusters over eastern Iowa and western Illinois.</p>`,
+      facts: [['Made with', 'Python, Leaflet'], ['Demo inputs', 'Synthetic rasters at six real U.S. sites'], ['Year', '2026']],
+      body: `<p>The atlas demonstrates change detection at a Permian well-pad field, Bingham Canyon and Thacker Pass, stockpile volume estimates at two coal yards and a crop-condition map across eastern Iowa and western Illinois.</p>`,
       notice: '<strong>Synthetic demo layers.</strong> The rasters are synthetic scenes placed at the real sites. They show the method working, not real ground conditions.',
+      note: 'I compared pairs of simulated images to find change, summed heights above a reference surface to estimate volume and used kriging to estimate crop conditions between samples. The layers and their statistics describe the simulations. The basemap supplies geographic context only.',
       links: [['https://github.com/n9omi/commodity-geospatial-atlas', 'commodity-geospatial-atlas on GitHub']],
       async dots() {
         const v = await load('atlas_views.json');
@@ -962,13 +963,14 @@
       title: 'Land-cover segmentation sites',
       where: '11 image-chip sites in 9 states',
       year: '2026',
-      basemap: 'satellite',
+      basemap: 'blue',
       facts: [['Made with', 'Python, PyTorch (U-Net), scikit-learn'], ['Classes', 'Cropland, open-pit mine, stockpile and spoil'], ['Year', '2026']],
       body: `<p>Where the vision lab in my commodity deep learning lab cuts its image chips: copper and gold pits, iron-range stockpiles, coal mines and corn-soy farmland. Sites are split so that no test pixel sits near a training pixel.</p>
              <p>The figure compares U-Net and random-forest land-cover maps against the labels at the three test sites.</p>`,
       notice: '<strong>The figure is from a demo build</strong> on synthetic scenes. The site locations are real.',
+      note: 'I split the 11 locations by site, using six for training, two for validation and three for testing. The figure compares each model’s predicted land cover with known labels on synthetic scenes. It illustrates how to check the predictions before testing on observed imagery.',
       links: [['https://github.com/n9omi/commodity-deep-learning-lab', 'commodity-deep-learning-lab on GitHub']],
-      statics: [{ src: 'img/dl/test-maps.jpg', thumb: 'img/dl/test-maps-thumb.jpg', caption: 'Test sites: labels vs U-Net and random-forest predictions (synthetic demo scenes)' }],
+      statics: [{ credit: '<a href="https://github.com/n9omi/commodity-deep-learning-lab">Commodity Deep Learning Lab</a> · Synthetic test scenes', src: 'img/dl/test-maps.jpg', thumb: 'img/dl/test-maps-thumb.jpg', caption: 'Test sites: labels vs U-Net and random-forest predictions (synthetic demo scenes)' }],
       async dots() {
         const g = await load('dl_sites.geojson');
         return g.features.map((f) => ({ ll: [f.geometry.coordinates[1], f.geometry.coordinates[0]], label: f.properties.label }));
@@ -998,6 +1000,7 @@
       basemap: 'map',
       facts: [['Maps', 'Census-tract choropleths'], ['Data', 'American Community Survey 5-year estimates, 2013 and 2018'], ['Year', '2020']],
       body: `<p>Spatial analysis notes I made for Box 9, “A Tale of Two Neighborhoods,” in Measure of America’s <a href="https://ssrc-static.s3.amazonaws.com/moa/A_Portrait_of_Louisiana_2020.pdf"><em>A Portrait of Louisiana 2020</em></a>. Each map shows how a tract’s racial composition, household income or housing value changed between 2013 and 2018, tracing uneven post-Katrina recovery in Tremé, the Lower Ninth Ward and the tracts around them.</p>`,
+      note: 'I compared tract estimates from two five-year American Community Survey periods, 2009–2013 and 2014–2018. The seven original maps show changes by tract. The three points on the interactive locator help you find the neighborhoods. Changing its background leaves the original maps intact.',
       links: [['https://ssrc-static.s3.amazonaws.com/moa/A_Portrait_of_Louisiana_2020.pdf', 'A Portrait of Louisiana 2020 (Box 9 is on pages 110–111)']],
       statics: [
         ['white-increase', 'Increase in percent white population by tract, 2013 to 2018'],
@@ -1007,7 +1010,7 @@
         ['income-increase', 'Percent increase in median household income by tract, 2013 to 2018'],
         ['income-decrease', 'Percent decrease in median household income by tract, 2013 to 2018'],
         ['house-value-change', 'Percent change in median housing unit value by tract, 2013 to 2018'],
-      ].map(([f, caption]) => ({ src: `img/nola/${f}.jpg`, thumb: `img/nola/${f}-thumb.jpg`, caption })),
+      ].map(([f, caption]) => ({ credit: 'Naomi Luna-Tinga · U.S. Census Bureau, ACS 2013 and 2018', src: `img/nola/${f}.jpg`, thumb: `img/nola/${f}-thumb.jpg`, caption })),
       async dots() { return [{ ll: this.coord, label: 'New Orleans' }]; },
       async layers() {
         const places = [['Tremé', [29.9662, -90.0705]], ['Lower Ninth Ward', [29.9655, -90.0085]], ['French Quarter', [29.9584, -90.0644]]];
@@ -1031,6 +1034,7 @@
       basemap: 'map',
       facts: [['Role', 'Data consultant, Measure of America (Social Science Research Council)'], ['Year', '2019–2020']],
       body: `<p>Measure of America’s free, interactive map and data tools for New York City neighborhoods, which I worked on at the Social Science Research Council: <a href="https://data2go.nyc">DATA2GO.NYC</a> for well-being, <a href="https://data2gohealth.nyc">DATA2GOHEALTH.NYC</a> for health, and <a href="https://ourhome.nyc">OurHome.NYC</a> for housing and community data.</p>`,
+      note: 'The point locates New York City. Open each tool to explore its neighborhood indicators. Check the geographic unit, year and source in that tool before comparing values across the three projects.',
       links: [['https://data2go.nyc', 'DATA2GO.NYC'], ['https://data2gohealth.nyc', 'DATA2GOHEALTH.NYC'], ['https://ourhome.nyc', 'OurHome.NYC']],
       async dots() { return [{ ll: this.coord, label: 'Measure of America data tools' }]; },
       async layers() {
@@ -1049,7 +1053,7 @@
     { id: 'labor', name: 'Labor', basemap: 'boundaries-us', projects: ['labor', 'youth'], view: [[49.5, -125], [24.5, -66.5]], published: '2026-12-12',
       title: 'Labor and inequality',
       lede: 'County maps from the American Community Survey: what people earn, who works, and which young people are neither working nor in school.' },
-    { id: 'earth', name: 'Earth observation', basemap: 'satellite', projects: ['metals', 'gmcn', 'atlas', 'dl'], published: '2026-12-11',
+    { id: 'earth', name: 'Earth observation', basemap: 'blue', projects: ['metals', 'gmcn', 'atlas', 'dl'], published: '2026-12-11',
       title: 'Earth observation and supply chains',
       lede: 'Satellite watchlists for mines, smelters, ports and farmland, and the machine-learning work that reads them.' },
     { id: 'nyc', name: 'New York City', basemap: 'streets', projects: ['coned', 'suitability', 'flood', 'solar'], published: '2026-12-11',
@@ -1077,10 +1081,10 @@
   const FM_ADM1_LINES = `${FM}/subnational/global/adm1-lines/adm1_lines.pmtiles`;
   const WATER = '#77b4d5', LAND = '#efefe6', FOCUS = '#ffffff', LINE = '#4f4f49';
   const FM_CREDIT = 'Boundaries &copy; <a href="https://fieldmaps.io">FieldMaps</a>, U.S. Department of State';
-  function fieldmaps({ focus = null, adm1 = false, linesOnly = false, lineColor = LINE } = {}) {
+  function fieldmaps({ focus = null, adm1 = false, linesOnly = false, lineColor = LINE, lineMinZoom = 0 } = {}) {
     const P = window.protomapsL;
-    const sources = { a0: { url: FM_ADM0, maxDataZoom: 8 },
-      l0: { url: FM_ADM0_LINES, maxDataZoom: 8 } };
+    const sources = { l0: { url: FM_ADM0_LINES, maxDataZoom: 8 } };
+    if (!linesOnly) sources.a0 = { url: FM_ADM0, maxDataZoom: 8 };
     if (adm1) sources.l1 = { url: FM_ADM1_LINES, maxDataZoom: 8 };
     const rules = [];
     if (!linesOnly) {
@@ -1091,31 +1095,49 @@
       rules.push({ dataSource: 'l1', dataLayer: 'adm1_lines', minzoom: 2,
         symbolizer: new P.LineSymbolizer({ color: '#bdbdb0', width: (z) => (z < 4 ? 0.4 : 0.7) }) });
     }
-    rules.push({ dataSource: 'l0', dataLayer: 'adm0_lines', filter: (z, f) => f.props.line_type === 'international',
+    rules.push({ dataSource: 'l0', dataLayer: 'adm0_lines', minzoom: lineMinZoom, filter: (z, f) => f.props.line_type === 'international',
       symbolizer: new P.LineSymbolizer({ color: lineColor, width: (z) => (z < 3 ? 0.5 : z < 6 ? 0.8 : 1.2), opacity: linesOnly ? 0.75 : 1 }) });
-    rules.push({ dataSource: 'l0', dataLayer: 'adm0_lines', filter: (z, f) => f.props.line_type !== 'international',
+    rules.push({ dataSource: 'l0', dataLayer: 'adm0_lines', minzoom: lineMinZoom, filter: (z, f) => f.props.line_type !== 'international',
       symbolizer: new P.LineSymbolizer({ color: lineColor, width: (z) => (z < 3 ? 0.5 : 0.9), dash: [3, 2], opacity: linesOnly ? 0.75 : 1 }) });
-    return P.leafletLayer({ sources, paintRules: rules, labelRules: [],
-      attribution: adm1 ? `${FM_CREDIT}, OCHA COD-AB, &copy; OpenStreetMap contributors` : FM_CREDIT, maxDataZoom: 8 });
+    return P.leafletLayer({ sources, paintRules: rules, labelRules: [], maxDataZoom: 8, attribution: '' });
   }
   const esriGray = () => L.layerGroup([
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 16, maxNativeZoom: 16, attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
+      maxZoom: 16, maxNativeZoom: 16,
     }),
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 16, maxNativeZoom: 16, pane: 'shadowPane',
     }),
   ]);
-  const imagery = () => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
-  });
+  const imagery = window.MAP_IMAGERY;
+  function imageBase(name) {
+    const { url, maxNativeZoom } = imagery[name];
+    const tiles = L.tileLayer(url, { maxNativeZoom, maxZoom: 19 });
+    // A single missing tile shouldn't hide all the imagery. If an entire request
+    // batch fails, keep the project's vectors usable and let the reader retry.
+    let loaded = 0, failed = 0;
+    tiles.on('loading', () => { loaded = failed = 0; });
+    tiles.on('tileload', () => loaded++);
+    tiles.on('tileerror', () => failed++);
+    tiles.on('load', () => {
+      // Leaflet finishes its fade bookkeeping after the load event returns.
+      if (failed && !loaded) queueMicrotask(() => {
+        if (map.hasLayer(tiles) && basemap === name) fallbackBasemap(name);
+      });
+    });
+    return L.layerGroup([tiles, fieldmaps({
+      linesOnly: true, lineColor: '#ffffff', lineMinZoom: name === 'blue' ? 3 : 0,
+    })]);
+  }
   const BASEMAP_MAKERS = {
     boundaries: () => fieldmaps({ adm1: true }),
     'boundaries-us': () => fieldmaps({ focus: 'USA' }),
-    satellite: () => L.layerGroup([imagery(), fieldmaps({ linesOnly: true, lineColor: '#ffffff' })]),
+    satellite: () => imageBase('satellite'),
+    blue: () => imageBase('blue'),
+    night: () => imageBase('night'),
     streets: esriGray,
   };
-  const BG = { boundaries: WATER, 'boundaries-us': WATER, satellite: '#1d2a33', streets: '#e8e8e6' };
+  const BG = { boundaries: WATER, 'boundaries-us': WATER, satellite: '#1d2a33', blue: '#102f53', night: '#0c1521', streets: '#e8e8e6' };
   const basemaps = {};
   const getBasemap = (name) => (basemaps[name] ||= BASEMAP_MAKERS[name]());
 
@@ -1125,11 +1147,13 @@
   map.createPane('pts').style.zIndex = 450;
   map.createPane('annot').style.zIndex = 460;
   if (new URLSearchParams(location.search).has('thumb')) window.__map = map; // used only to render thumbnails
-  L.control.attribution({ position: 'bottomright', prefix: '<a href="https://leafletjs.com">Leaflet</a>' }).addTo(map);
-  L.control.scale({ imperial: true, metric: false, maxWidth: 110, position: 'bottomleft' }).addTo(map);
+  const LEAFLET = '<a href="https://leafletjs.com">Leaflet</a>';
+  const credits = L.control.attribution({ position: 'bottomright', prefix: LEAFLET }).addTo(map);
+  credits.getContainer().setAttribute('aria-label', 'Map credits');
+  L.control.scale({ imperial: true, metric: false, maxWidth: 84, position: 'bottomleft' }).addTo(map);
   const BasemapControl = L.Control.extend({
     options: { position: 'topright' },
-    onAdd() { const el = document.querySelector('.basemap'); L.DomEvent.disableClickPropagation(el); return el; },
+    onAdd() { const el = document.querySelector('.basemap'); L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el); return el; },
   });
   new BasemapControl().addTo(map);
 
@@ -1163,8 +1187,49 @@
     if (!show && map.hasLayer(annot)) map.removeLayer(annot);
   }
 
-  // each section has its own basemap; the switch on the map trades it for satellite imagery
-  let basemap = null, choice = 'default';
+  // Keep a separate choice per tab. Only Blue Marble follows the zoom level.
+  const choices = new Map();
+  const labels = { blue: 'Blue Marble', satellite: 'Satellite', boundaries: 'Boundaries', night: 'Night Lights' };
+  const buttons = $('.basemap-options');
+  const note = $('#basemap-note');
+  // Cite the layer in view, including automatic zoom changes and service fallbacks.
+  // Keep the credits in the same order after repeated switches.
+  const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>';
+  const GRAY_CREDIT = 'Tiles &copy; <a href="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer">Esri</a>, HERE, Garmin, ' + OSM + ', GIS User Community';
+  const SUBNATIONAL = '<a href="https://source.coop/fieldmaps/subnational">OCHA COD-AB, geoBoundaries</a>, ' + OSM;
+  const backgrounds = {
+    ...imagery,
+    streets: { name: 'Light Gray Canvas', attribution: GRAY_CREDIT,
+      description: 'Esri’s street map and place labels provide geographic context. The project data supply the locations and dates.' },
+    boundaries: { name: 'Boundaries', attribution: FM_CREDIT + ', ' + SUBNATIONAL,
+      description: 'FieldMaps supplies country outlines and internal administrative lines. Solid and dashed borders follow its boundary classifications.' },
+    'boundaries-us': { name: 'Boundaries', attribution: FM_CREDIT,
+      description: 'FieldMaps supplies the national outline. County colors show the selected measure within 2024 U.S. Census Bureau boundaries.' },
+  };
+  let basemap = null, lastCredit = '', sourceHTML = '';
+  function updateSources(active, detail) {
+    const source = backgrounds[active];
+    const parts = [source.attribution];
+    const borders = state.section.id === 'borders';
+    if (imagery[active] && (active !== 'blue' || Math.round(map.getZoom()) >= 3 || borders)) {
+      parts.push(borders ? FM_CREDIT + ', ' + SUBNATIONAL : FM_CREDIT);
+    }
+    if (state.section.id === 'labor') {
+      parts.push('<a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html">U.S. Census Bureau · 2024 counties</a>');
+    }
+    const credit = parts.join(' · ');
+    if (credit !== lastCredit) {
+      if (lastCredit) credits.removeAttribution(lastCredit);
+      credits.addAttribution(credit);
+      lastCredit = credit;
+    }
+    const auto = detail ? 'Blue Marble switches to satellite detail at this scale. ' : '';
+    const html = `<h3>Current basemap · ${source.name}</h3>
+      <p>${auto}${source.description}</p><p class="source-line">${LEAFLET} · ${credit}</p>`;
+    if (sourceHTML === html) return;
+    sourceHTML = html;
+    document.querySelectorAll('#rail .method-base').forEach((el) => { el.innerHTML = html; });
+  }
   function setBasemap(name) {
     if (basemap === name) return;
     if (basemap) map.removeLayer(getBasemap(basemap));
@@ -1174,16 +1239,54 @@
     basemap = name;
     $('#map').style.background = BG[name];
   }
-  function applyBasemap() {
+  function selection() {
     const s = state.section;
-    const def = s.basemap, alt = def === 'satellite' ? 'boundaries' : 'satellite';
-    const btns = document.querySelectorAll('[data-basemap]');
-    btns[0].textContent = def === 'satellite' ? 'Satellite' : 'Map';
-    btns[1].textContent = def === 'satellite' ? 'Boundaries' : 'Satellite';
-    btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.basemap === choice)));
-    setBasemap(choice === 'default' ? def : alt);
+    return choices.get(s.id) || s.basemap;
   }
-  document.querySelectorAll('[data-basemap]').forEach((b) => b.addEventListener('click', () => { choice = b.dataset.basemap; applyBasemap(); }));
+  function applyBasemap() {
+    const choice = selection();
+    // Leaflet rounds fractional display zooms to the nearest integer tile level.
+    const detail = choice === 'blue' && Math.round(map.getZoom()) > imagery.blue.maxNativeZoom;
+    const active = detail ? 'satellite' : choice;
+    for (const b of buttons.children) b.setAttribute('aria-pressed', String(b.dataset.basemap === choice));
+    setBasemap(active);
+    updateSources(active, detail);
+    const message = detail ? 'Satellite detail · Zoom out for Blue Marble'
+      : choice === 'blue' ? 'August 2004 · Zoom in for satellite detail'
+      : choice === 'night' ? 'VIIRS · 2016 annual composite' : '';
+    if (note.textContent !== message) note.textContent = message;
+  }
+  function fallbackBasemap(name) {
+    const s = state.section;
+    const next = name !== 'satellite' ? 'satellite' : s.id === 'earth' ? 'boundaries' : s.basemap;
+    selectBasemap(next);
+    note.textContent = labels[name] + ' unavailable · Try again';
+  }
+  function selectBasemap(id) {
+    const s = state.section;
+    choices.set(s.id, id);
+    applyBasemap();
+    const url = new URL(location.href);
+    if (id === s.basemap) url.searchParams.delete('basemap');
+    else url.searchParams.set('basemap', id);
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }
+  function renderBasemaps(s) {
+    const opts = s.id === 'earth' ? ['blue', 'satellite', 'boundaries', 'night']
+      : s.id === 'borders' ? ['boundaries', 'satellite', 'blue'] : [s.basemap, 'satellite'];
+    const requested = new URLSearchParams(location.search).get('basemap');
+    if (!choices.size && opts.includes(requested)) choices.set(s.id, requested);
+    buttons.replaceChildren(...opts.map((id) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.basemap = id;
+      b.textContent = id === s.basemap && s.id !== 'earth' ? 'Map' : labels[id];
+      b.addEventListener('click', () => selectBasemap(id));
+      return b;
+    }));
+    selectBasemap(selection());
+  }
+  map.on('zoomend', () => { if (state.section && selection() === 'blue') applyBasemap(); });
 
   const move = (target, opts = {}) => {
     const pad = { padding: mobile ? [20, 20] : [48, 48], maxZoom: 13, ...opts };
@@ -1238,7 +1341,9 @@
       <div class="layer-slot"><p class="loading">The map loads when you reach this step</p></div>
       <details class="method"><summary>How this was made</summary>
         ${p.headline ? p.body : ''}${p.note ? `<p>${esc(p.note)}</p>` : ''}
-        <dl class="facts">${facts}</dl>${links}
+        <dl class="facts">${facts}</dl>
+        <div class="method-base">${sourceHTML}</div>
+        ${links ? '<h3>Project sources</h3>' + links : ''}
       </details>
       ${stepNav(i, n)}
     </article>`;
@@ -1265,7 +1370,9 @@
     if (observer) observer.disconnect();
     state.section = s; state.step = null; state.project = null;
     markTab();
-    applyBasemap();
+    // Fit the full spread of supply-chain sites on narrow phones.
+    map.setMinZoom(mobile && s.id === 'earth' ? 0 : 1);
+    renderBasemaps(s);
     const projects = s.projects.map((id) => byId[id]);
     const withIntro = projects.length > 1;
     const n = projects.length + (withIntro ? 1 : 0);
@@ -1319,7 +1426,7 @@
       .on('click', () => scrollToStep(document.getElementById(`step-${p.id}`)))))).addTo(map);
     showAnnotations([]);
     if (s.view) move(L.latLngBounds(s.view));
-    else if (overview.getLayers().length) move(overview.getBounds(), { padding: [60, 60], maxZoom: 11 });
+    else if (overview.getLayers().length) move(overview.getBounds(), { padding: mobile && s.id === 'earth' ? [12, 60] : [60, 60], maxZoom: 11 });
   }
 
   // ---------------------------------------------------------------- project step
@@ -1422,6 +1529,7 @@
   const viewer = (() => {
     const dlg = $('#viewer');
     let vmap = null, overlay = null, items = [], idx = 0;
+    let figureCredit = null;
     function show(i) {
       idx = i;
       const it = items[i];
@@ -1447,7 +1555,11 @@
     function open(list, i = 0) {
       items = list;
       dlg.showModal();
-      if (!vmap) vmap = L.map('viewer-map', { crs: L.CRS.Simple, zoomSnap: 0.25, minZoom: -4, maxZoom: 3, attributionControl: false });
+      if (!vmap) {
+        vmap = L.map('viewer-map', { crs: L.CRS.Simple, zoomSnap: 0.25, minZoom: -4, maxZoom: 3, attributionControl: false });
+        figureCredit = L.control.attribution({ position: 'bottomright', prefix: LEAFLET }).addTo(vmap);
+      }
+      figureCredit.setPrefix([LEAFLET, list[0].credit].filter(Boolean).join(' · '));
       show(i);
     }
     $('#viewer-prev').addEventListener('click', () => idx > 0 && show(idx - 1));

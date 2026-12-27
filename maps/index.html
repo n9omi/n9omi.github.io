@@ -18,9 +18,9 @@
   <section class="rail" id="rail" aria-live="polite"></section>
   <main class="stage">
     <div id="map" aria-label="Interactive map"></div>
-    <div class="basemap" role="group" aria-label="Basemap">
-      <button type="button" data-basemap="default" aria-pressed="true">Map</button>
-      <button type="button" data-basemap="satellite" aria-pressed="false">Satellite</button>
+    <div class="basemap">
+      <div class="basemap-options" role="group" aria-label="Basemap" aria-describedby="basemap-note"></div>
+      <div id="basemap-note" role="status"></div>
     </div>
   </main>
 </div>
@@ -41,6 +41,7 @@
 
 <script src="assets/leaflet/leaflet.js"></script>
 <script src="assets/protomaps-leaflet/protomaps-leaflet.js"></script>
+<script src="basemaps.js"></script>
 <script src="maps.js"></script>
 </body>
 </html>

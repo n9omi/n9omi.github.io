@@ -3,7 +3,7 @@
 An interactive index of maps I've made, served at <https://n9omi.github.io/maps/>.
 
 The page has one tab per section (Borders, Labor, Earth observation, New York City, Measure of
-America), each on its own basemap. Within a tab, the text on the left scrolls through the maps
+America), each with a default basemap. Within a tab, the text on the left scrolls through the maps
 as steps and the map on the right follows the step in view, drawing its layers (sites, monitoring
 radii, choropleths, raster overlays) or opening static maps in a zoomable viewer. Each map has a
 shareable link, for example `#nola`, `#atlas:change-permian_tx` or `#borders:kachin`, and each
@@ -47,10 +47,31 @@ methods behind the maps are their own section of the site, Geoinformatics (`/geo
    list of images, or both.
 3. Add its `id` to a section in `SECTIONS`.
 
-Basemaps, one per section:
+## Basemaps
 
 - Borders and Labor: [FieldMaps](https://fieldmaps.io) boundaries, read from their public
   PMTiles on Source Cooperative (country polygons and lines, CC0, U.S. Department of State; Borders
-  also draws FieldMaps' first-level subnational lines, ODbL, from OCHA COD-AB and OpenStreetMap).
-- Earth observation: Esri World Imagery with FieldMaps country lines.
+  also draws FieldMaps' first-level subnational lines, ODbL, from OCHA COD-AB, geoBoundaries and OpenStreetMap).
+- [Earth observation](https://n9omi.github.io/maps/#section/earth) opens with NASA Blue Marble
+  (August 2004, MODIS, shaded relief and bathymetry). FieldMaps country lines appear from tile
+  level 3. From tile level 9, the map switches to Esri World Imagery for local detail. Zooming
+  back out restores Blue Marble. Borders also offers [Blue Marble](https://n9omi.github.io/maps/?basemap=blue#section/borders).
+- Earth observation also offers Satellite, Boundaries and [Night Lights](https://n9omi.github.io/maps/?basemap=night#section/earth).
+  These selections stay fixed through zoom changes. Each tab remembers its own choice while the
+  page is open. A link with a basemap query parameter opens that view directly.
+- Power keeps its county map by default. Both the statewide map and its downstate inset can
+  switch together to [Satellite](https://n9omi.github.io/maps/mapping-power/?basemap=satellite)
+  or [Night Lights](https://n9omi.github.io/maps/mapping-power/?basemap=night).
 - New York City and Measure of America: Esri World Light Gray Canvas, for streets and place names.
+
+The shared `basemaps.js` file defines the tile URLs, maximum native zoom and credits.
+[NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/) imagery comes from
+[NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) in Web Mercator. Night Lights uses
+the 2016 annual VIIRS Black Marble composite. It shows outdoor illumination. Electricity
+demand, prices and current conditions require independent observations. Esri imagery dates
+vary by location. Switching backgrounds leaves the research layers and their dates intact.
+
+The lower-right attribution and **How this was made** reflect the active basemap, including
+automatic switches to satellite detail or a fallback. The gallery uses Leaflet. Mapping Power
+uses MapLibre GL JS with one credit line for its state map and inset. Add a `credit` to each
+new group of static figures so the zoom viewer identifies the original figure.

@@ -1,0 +1,24 @@
+{
+  "name": "n9omi-cinema",
+  "version": "1.0.0",
+  "description": "Cinema rooms for n9omi.github.io: walk-in Gaussian rooms and 360° sets",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "splats": "python3 tools/make_splats.py && node tools/build-rooms.mjs",
+    "build:first": "CINEMA_SET=first vite build && node tools/prune-first.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "gaussian-splat-lite": "1.11.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  },
+  "private": true,
+  "type": "module"
+}

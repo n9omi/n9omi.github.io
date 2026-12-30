@@ -257,3 +257,22 @@ table.data button.rowpick { background: none; border: 0; padding: 0; color: var(
   .diff { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+/* transmission lines (Grid view) */
+.legend h2.lg-2 { margin-top: 8px; }
+.legend ul.kv2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+.legend ul.kv2 li { white-space: nowrap; }
+.legend i.ln { height: 4px; width: 18px; border: 0; border-radius: 2px; }
+.legend i.ln.dash { background: repeating-linear-gradient(90deg, #6f6f66 0 6px, transparent 6px 10px); }
+.legend i.sq { width: 9px; height: 9px; border-radius: 0; background: #6f6f66; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #6f6f66; margin: 0 4px; }
+.lines-sec .check { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.lines-sec .check input { width: 18px; height: 18px; }
+.kv-table { margin-top: 4px; }
+.kv-key { display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin-right: 8px; vertical-align: middle; }
+.grid-pop .maplibregl-popup-content { padding: 10px 12px; font-size: var(--fs-small); border-radius: 4px; }
+.grid-pop h3 { margin: 0 18px 6px 0; font-size: var(--fs-ui); }
+.grid-pop dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 0; }
+.grid-pop dt { color: var(--ink-2); }
+.grid-pop dd { margin: 0; }
+.grid-pop .pop-src { margin: 6px 0 0; }
+.grid-pop .maplibregl-popup-close-button { width: 32px; height: 32px; font-size: 20px; }

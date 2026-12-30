@@ -1,4 +1,4 @@
-/* Mapping Power: New York day-ahead zonal prices, plants and a transmission project record.
+/* Mapping Power: New York day-ahead zonal prices, plants, transmission lines and a transmission project record.
    Data: ./data/ (built by ../power-build/build.py). Every control works without the map. */
 (() => {
   'use strict';
@@ -76,9 +76,17 @@
     ['wind', 'Wind'], ['solar', 'Solar'], ['storage', 'Batteries and flywheels'], ['bio', 'Biomass and waste'], ['other', 'Other'],
   ];
   const FUEL_NAME = Object.fromEntries(FUELS);
+  // Voltage colours follow Open Infrastructure Map's scale (openinframap/openinframap, style_oim_power.ts).
+  const KV = [
+    ['v100', '#B59F10', 1], ['v132', '#B55D00', 1.2], ['v220', '#C73030', 1.5], ['v310', '#B54EB2', 1.9], ['v550', '#00C1CF', 2.4], ['hvdc', '#4E01B5', 1.9],
+  ];
+  const KV_SHORT = { v100: '100 to 131', v132: '132 to 219', v220: '220 to 309', v310: '310 to 549', v550: '550 and up', hvdc: 'HVDC' };
+  const KV_COLOR = ['match', ['get', 'cls'], ...KV.flatMap(([k, c]) => [k, c]), '#7A7A85'];
+  const KV_WIDTH = (z) => ['*', z, ['match', ['get', 'cls'], ...KV.flatMap(([k, , w]) => [k, w]), 1]];
+  const kvText = (p) => { const all = typeof p.kv_all === 'string' ? JSON.parse(p.kv_all) : p.kv_all; return `${(all || [p.kv]).map((v) => nf(v)).join(' and ')} kV`; };
 
   // ---------------------------------------------------------------- state
-  const DEFAULTS = { basemap: 'counties', view: 'market', p: 'J', c: 'A', m: 'lbmp', fuel: 'all' };
+  const DEFAULTS = { basemap: 'counties', view: 'market', p: 'J', c: 'A', m: 'lbmp', fuel: 'all', lines: 'on' };
   const st = { ...DEFAULTS, t: null, s: null, plant: null };
   let manifest = null, zones = [], zoneById = {}, sample = false;
   const months = {};          // ym -> parsed month
@@ -87,6 +95,9 @@
   const hoursByDate = {};     // date -> [utc]
   let availableDates = [];    // every date the manifest lists
   let plants = null, projects = null, counties = null, stateGeo = null;
+  let lines = null, subs = null, linesFailed = false, popup = null;
+  const linesPublished = () => !!(manifest && manifest.lines && manifest.lines.published);
+  const linesShown = () => st.view === 'grid' && st.lines === 'on' && linesPublished();
   let map = null, inset = null, mapOK = false;
   const markers = { main: {}, inset: {} };
   let tableSort = { key: 'zone', dir: 1 };
@@ -161,6 +172,7 @@
     const t = q.get('t'); if (t) (/^\d{4}-\d\d-\d\dT\d\d:00Z$/.test(t) ? (out.t = t) : bad.push('hour'));
     const s = q.get('s'); if (s) out.s = s;
     const fuel = q.get('fuel'); if (fuel) (fuel === 'all' || FUEL_NAME[fuel] ? (out.fuel = fuel) : bad.push('fuel'));
+    const ln = q.get('lines'); if (ln) (ln === 'on' || ln === 'off' ? (out.lines = ln) : bad.push('lines'));
     const plant = q.get('plant'); if (plant) (/^\d{1,6}$/.test(plant) ? (out.plant = plant) : bad.push('plant'));
     if (out.p && out.c && out.p === out.c) { bad.push('zones (the two were the same)'); delete out.c; }
     return { out, bad };
@@ -182,6 +194,7 @@
     if (st.t) q.set('t', st.t); if (st.s) q.set('s', st.s);
     if (st.fuel !== 'all') q.set('fuel', st.fuel); if (st.plant) q.set('plant', st.plant);
     if (st.basemap !== DEFAULTS.basemap) q.set('basemap', st.basemap);
+    if (st.lines !== DEFAULTS.lines) q.set('lines', st.lines);
     return `${location.pathname}?${q}`;
   }
 
@@ -367,6 +380,7 @@
     if (st.view === 'market') credits.push(sample ? link('test/sample-manifest.json', 'Sample prices') : link(manifest.prices.index_url, 'NYISO P-2A'));
     if (st.view === 'grid' || st.view === 'projects') credits.push(link(manifest.zones.placement_reference, 'NYISO zones'));
     if (st.view === 'grid') credits.push(link('https://www.eia.gov/electricity/data/eia860/', 'EIA-860 2025'));
+    if (linesShown()) credits.push('Lines © ' + link('https://www.openstreetmap.org/copyright', 'OpenStreetMap contributors') + ', colours after ' + link('https://openinframap.org/', 'Open Infrastructure Map'));
     if (st.view === 'projects') credits.push(link('https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=24-T-0446', 'NY PSC 24-T-0446'));
     if (img) credits.push(img.attribution);
     $('#map-credits').hidden = !mapOK;
@@ -459,6 +473,56 @@
   }
   const DOWNSTATE = ['H', 'I', 'J', 'K'];
 
+  // Transmission lines and substations from OpenStreetMap, drawn under the plants.
+  function addLineLayers(m) {
+    if (m.getSource('lines') || !lines) return;
+    const under = m.getLayer('plants') ? 'plants' : undefined;
+    const zw = (k) => ['interpolate', ['linear'], ['zoom'], 5, KV_WIDTH(0.55 * k), 8, KV_WIDTH(1 * k), 12, KV_WIDTH(2.2 * k)];
+    const hide = { visibility: 'none' };
+    m.addSource('lines', { type: 'geojson', data: lines });
+    m.addSource('subs', { type: 'geojson', data: subs });
+    m.addLayer({ id: 'lines-halo', type: 'line', source: 'lines', layout: { ...hide, 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-opacity': 0.75, 'line-width': zw(1.9) } }, under);
+    m.addLayer({ id: 'lines', type: 'line', source: 'lines', filter: ['!', ['has', 'buried']], layout: { ...hide, 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'kv'] }, paint: { 'line-color': KV_COLOR, 'line-width': zw(1) } }, under);
+    m.addLayer({ id: 'lines-buried', type: 'line', source: 'lines', filter: ['has', 'buried'], layout: { ...hide, 'line-sort-key': ['get', 'kv'] }, paint: { 'line-color': KV_COLOR, 'line-width': zw(1), 'line-dasharray': [2.2, 1.6] } }, under);
+    m.addLayer({ id: 'lines-hit', type: 'line', source: 'lines', layout: hide, paint: { 'line-color': '#000', 'line-opacity': 0, 'line-width': 14 } }, under);
+    if (!m.hasImage('sq')) { const n = 16, px = new Uint8Array(n * n * 4).fill(255); m.addImage('sq', { width: n, height: n, data: px }, { sdf: true }); }
+    m.addLayer({ id: 'subs', type: 'symbol', source: 'subs', minzoom: 7, layout: { ...hide, 'icon-image': 'sq', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': ['get', 'kv'],
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 7, 0.3, 10, 0.55, 13, 0.85] },
+      paint: { 'icon-color': KV_COLOR, 'icon-halo-color': '#ffffff', 'icon-halo-width': 1.5 } }, under);
+    if (m !== map) return;
+    const tell = (e, html) => {
+      if (m.queryRenderedFeatures(e.point, { layers: ['plants'] }).length) return; // a plant under the pointer wins
+      if (popup) popup.remove();
+      popup = new maplibregl.Popup({ maxWidth: '260px', className: 'grid-pop' }).setLngLat(e.lngLat).setHTML(html).addTo(m);
+    };
+    const osm = (path) => `<p class="pop-src">${link(`https://www.openstreetmap.org/${path}`, 'OpenStreetMap record')}</p>`;
+    m.on('click', 'lines-hit', (e) => {
+      if (m.queryRenderedFeatures(e.point, { layers: ['subs'] }).length) return;
+      const f = e.features.slice().sort((a, b) => b.properties.kv - a.properties.kv)[0], p = f.properties;
+      const how = p.buried ? (p.buried === 'underwater' ? 'Underwater cable' : 'Underground cable') : 'Overhead line';
+      tell(e, `<h3>${esc(p.name || 'Unnamed line')}</h3><dl><dt>Voltage</dt><dd>${esc(kvText(p))}${p.cls === 'hvdc' ? ', direct current' : ''}</dd>
+        <dt>Type</dt><dd>${how}</dd>${p.op ? `<dt>Operator</dt><dd>${esc(p.op)}</dd>` : ''}${p.circuits ? `<dt>Circuits</dt><dd>${esc(p.circuits)}</dd>` : ''}
+        <dt>Mapped length</dt><dd>${nf(p.km)} km</dd></dl>${osm(`way/${p.id}`)}`);
+    });
+    m.on('click', 'subs', (e) => {
+      const p = e.features[0].properties;
+      tell(e, `<h3>${esc(p.name || 'Unnamed substation')}</h3><dl><dt>Highest voltage</dt><dd>${nf(p.kv)} kV</dd>${p.kind ? `<dt>Role</dt><dd>${esc(String(p.kind).replace(/_/g, ' '))}</dd>` : ''}${p.op ? `<dt>Operator</dt><dd>${esc(p.op)}</dd>` : ''}</dl>${osm(p.id)}`);
+    });
+    ['lines-hit', 'subs'].forEach((id) => {
+      m.on('mouseenter', id, () => { m.getCanvas().style.cursor = 'pointer'; });
+      m.on('mouseleave', id, () => { m.getCanvas().style.cursor = ''; });
+    });
+  }
+  function loadLines() {
+    if (lines) return Promise.resolve(lines);
+    if (!linesPublished()) return Promise.reject(new Error('not published'));
+    return Promise.all([getJSON(DATA + 'lines.geojson'), getJSON(DATA + 'substations.geojson')]).then(([l, sb]) => {
+      lines = l; subs = sb; linesFailed = false;
+      if (mapOK) { addLineLayers(map); addLineLayers(inset); }
+      return l;
+    });
+  }
+
   function initMaps() {
     const probe = document.createElement('canvas');
     if (!window.maplibregl || !(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('no WebGL');
@@ -494,6 +558,7 @@
       mapOK = true;
       initBasemaps();
       if (plants) { addPlantLayers(map); addPlantLayers(inset); }
+      if (lines) { addLineLayers(map); addLineLayers(inset); }
     });
   }
 
@@ -533,6 +598,14 @@
         m.setPaintProperty('plants', 'circle-opacity', st.fuel === 'all' ? 0.45 : ['case', on, 0.75, 0.25]);
         m.setFilter('plant-sel', ['==', ['get', 'plant_id'], st.plant || '']);
       }
+      if (m.getLayer('lines')) {
+        const show = linesShown() ? 'visible' : 'none';
+        ['lines-halo', 'lines', 'lines-buried', 'lines-hit', 'subs'].forEach((id) => m.setLayoutProperty(id, 'visibility', show));
+        const photo = drawnBase && drawnBase !== DEFAULTS.basemap;
+        m.setPaintProperty('lines-halo', 'line-color', photo ? '#000000' : '#ffffff');
+        m.setPaintProperty('lines-halo', 'line-opacity', photo ? 0.55 : 0.75);
+      }
+      if (popup && !linesShown()) { popup.remove(); popup = null; }
       const ids = proj && projects ? latestProject().counties : [];
       m.setFilter('proj-fill', ['in', ['get', 'geoid'], ['literal', ids]]);
       m.setFilter('proj-line', ['in', ['get', 'geoid'], ['literal', ids]]);
@@ -555,7 +628,10 @@
       const d = (mw) => Math.max(3.2, 2 * k * Math.sqrt(mw)).toFixed(1);
       lg.innerHTML = `<h2>Operating power plants, 2025</h2><ul>
         ${[50, 500, 2000].map((mw) => `<li><i class="circ" style="width:${d(mw)}px;height:${d(mw)}px"></i>${nf(mw)} MW</li>`).join('')}</ul>
-        <p>Circle area follows nameplate capacity. ${st.fuel === 'all' ? 'Pick a fuel beside the map to pick its plants out.' : `Blue: plants with ${esc(FUEL_NAME[st.fuel].toLowerCase())} units.`}</p>`;
+        <p>Circle area follows nameplate capacity. ${st.fuel === 'all' ? 'Pick a fuel beside the map to pick its plants out.' : `Blue: plants with ${esc(FUEL_NAME[st.fuel].toLowerCase())} units.`}</p>
+        ${linesShown() && lines ? `<h2 class="lg-2">Transmission lines, kV</h2><ul class="kv2">
+        ${manifest.lines.classes.filter((c) => c.lines).map((c) => `<li><i class="ln" style="background:${KV.find(([k]) => k === c.key)[1]}"></i>${KV_SHORT[c.key]}</li>`).join('')}
+        <li><i class="ln dash"></i>Buried</li><li><i class="sq"></i>Substation</li></ul>` : ''}`;
     } else if (st.view === 'projects') {
       lg.innerHTML = `<h2>Propel NY Energy</h2><ul><li><i style="background:rgba(37,125,224,.25);border-color:#1757ac"></i>Counties named in the application</li></ul><p>No route is drawn: none is documented here as approved.</p>`;
     } else {
@@ -752,8 +828,18 @@
       loadPlants().then(() => { if (st.view === 'grid') render(); }).catch((e) => { $('#sheet-body').innerHTML = `<div class="err" role="alert">The plants didn’t load (${esc(e.message)}). <button type="button" class="reset" id="retry">Retry</button></div>`; $('#retry').onclick = () => renderGrid(); });
       return;
     }
+    if (linesShown() && !lines && !linesFailed) loadLines().then(() => { if (st.view === 'grid') render(); }).catch(() => { linesFailed = true; if (st.view === 'grid') render(); });
     paintLayers();
-    const P = manifest.plants;
+    const P = manifest.plants, L = manifest.lines;
+    const lineBlock = !linesPublished() ? '' : `<div class="insp-sec lines-sec">
+        <p class="insp-head">How does it connect?</p>
+        <label class="check"><input type="checkbox" id="lines-on"${st.lines === 'on' ? ' checked' : ''}> Show transmission lines and substations</label>
+        ${linesFailed ? '<div class="err" role="alert">The lines didn’t load. <button type="button" class="reset" id="retry-lines">Retry</button></div>' : ''}
+        <table class="data kv-table"><caption>${nf(Math.round(L.route_km_total))} route km of line at 100 kV and up, and ${nf(L.substations.points)} substations, as mapped in OpenStreetMap on ${esc(fmtDate(L.osm_data_as_of.slice(0, 10)))}.</caption>
+        <thead><tr><th scope="col" class="l">Voltage</th><th scope="col">Route km</th><th scope="col">Segments</th></tr></thead>
+        <tbody>${L.classes.filter((c) => c.lines).map((c) => `<tr><th scope="row" class="l"><i class="kv-key" style="background:${KV.find(([k]) => k === c.key)[1]}" aria-hidden="true"></i>${esc(c.label.replace(' (frequency tagged 0)', ''))}</th><td>${nf(Math.round(c.route_km))}</td><td>${nf(c.lines)}</td></tr>`).join('')}</tbody></table>
+        <p class="status">Volunteers map OpenStreetMap; it is not a utility or NYISO record, and a line can be missing or carry the wrong voltage. Route km counts a double-circuit line once. Select a line or substation on the map for its record.</p>
+      </div>`;
     const tot = fuelTotals(), max = Math.max(...tot.map((x) => x.mw));
     const sel = st.plant && plants.features.find((f) => f.properties.plant_id === st.plant);
     const p = sel && sel.properties;
@@ -776,6 +862,7 @@
           ${p.location_check === 'reviewed_offshore' ? '<p class="status">Offshore: plotted where EIA places it, outside the state outline.</p>' : ''}
           <button type="button" class="linkbtn" id="clear-plant">Clear selection</button></div>` : '<p class="status">Select a plant on the map, or in the table below, to see its fuels, size and years.</p>'}
       </div>
+      ${lineBlock}
       <div class="insp-sec insp-rest foot"><p>EIA-860, final ${P.year} data, released ${esc(fmtDate(P.source.match(/released (\d{4}-\d\d-\d\d)/)[1]))}. Market prices are dated separately: release ${esc(manifest.release_id)}.</p>
         <p>Plants are not added up by market zone: a zone label point can’t place a plant in a zone.</p>
         <p class="status" id="share-status" aria-live="polite"></p><div class="acts"><button type="button" class="linkbtn" id="share">Share</button></div></div>`;
@@ -783,10 +870,12 @@
       st.fuel = st.fuel === bt.dataset.fuel ? 'all' : bt.dataset.fuel; writeURL(); plantShowAll = false; render();
       $(`#sheet-body [data-fuel="${bt.dataset.fuel}"]`).focus();
     }));
+    const lo = $('#lines-on'); if (lo) lo.addEventListener('change', () => { st.lines = lo.checked ? 'on' : 'off'; writeURL(); render(); $('#lines-on').focus(); });
+    const rl = $('#retry-lines'); if (rl) rl.addEventListener('click', () => { linesFailed = false; render(); });
     const cp = $('#clear-plant'); if (cp) cp.addEventListener('click', () => { st.plant = null; writeURL(); render(); });
     $('#share').addEventListener('click', share);
     renderPlantTable();
-    $('#map-note').textContent = 'Circles are power plants, sized by nameplate MW. Select one for details. Zone letters stay as they were on the Market view.';
+    $('#map-note').textContent = `Circles are power plants, sized by nameplate MW. Select one for details. ${linesShown() ? 'Colored lines are transmission lines by voltage; squares are substations, which appear as you zoom in. ' : ''}Zone letters stay as they were on the Market view.`;
   }
   function renderPlantTable() {
     let list = plants.features.map((f) => f.properties);
@@ -868,7 +957,12 @@
         const bg = window.MAP_IMAGERY[k];
         return [bg.name, bg.description + '<br>' + bg.attribution];
       })) : ''}
-      ${srcBlock('Transmission lines', [['Status', esc(M.lines.reason)]])}
+      ${M.lines.published ? srcBlock('Transmission lines and substations', [['Source', `${link('https://www.openstreetmap.org/', 'OpenStreetMap')}, through the ${link('https://wiki.openstreetmap.org/wiki/Overpass_API', 'Overpass API')}; data as of ${esc(M.lines.osm_data_as_of)}`],
+        ['File', `${esc(M.lines.file.file)} from ${esc(M.lines.file.url)}, retrieved ${esc(M.lines.file.retrieved_utc)}, SHA-256 ${short(M.lines.file.sha256)}`], ['Filter', esc(M.lines.filter)], ['Voltage', esc(M.lines.voltage_rule)],
+        ['Counts', `${nf(M.lines.lines)} line segments, ${nf(M.lines.route_km_total)} route km, ${nf(M.lines.buried)} underground or underwater; ${nf(M.lines.substations.points)} substations. Left out below 100 kV: ${nf(Object.values(M.lines.left_out_below_100kv).reduce((a, b) => a + b, 0))}. Rejected: ${nf(Object.values(M.lines.rejected).reduce((a, b) => a + b, 0))}.`],
+        ['Length', esc(M.lines.length_rule)], ['Processing', `${esc(M.lines.clip)} Simplified by ${esc(M.lines.simplification)}.`], ['Substations', esc(M.lines.substations.rule)],
+        ['Limits', esc(M.lines.caveat)], ['Colors', `Voltage bands and colors follow ${link('https://openinframap.org/', 'Open Infrastructure Map')} (${link('https://github.com/openinframap/openinframap', 'code')}).`], ['License', esc(M.lines.license_review)]])
+        : srcBlock('Transmission lines', [['Status', esc(M.lines.reason)]])}
       ${srcBlock('Projects', [['Records', `${M.projects.records} (${M.projects.verified_filings} with a verified filing)`], ['License', esc(M.projects.license_review)]])}
       </div>
       <div class="methods"><h2>Reading the numbers</h2>
@@ -883,7 +977,7 @@
   // ---------------------------------------------------------------- render
   const COPY = {
     market: ['Where does power get expensive?', 'Day-ahead wholesale prices for New York’s eleven market zones, hour by hour. Pick two zones to compare the same delivery hour.'],
-    grid: ['What is built here?', 'Operating power plants from EIA-860, sized by nameplate capacity. Your zones and hour are kept for when you go back to Market.'],
+    grid: ['What is built here?', 'Operating power plants from EIA-860, sized by nameplate capacity, and the transmission lines that connect them, colored by voltage. Your zones and hour are kept for when you go back to Market.'],
     projects: ['What might change?', 'A transmission project followed through its public record: the documented need, the decision stage, who sponsors it and what is known about who pays.'],
     sources: ['Sources and methods', 'Where every layer comes from, when it was retrieved, and the checks it passed.'],
   };

@@ -385,13 +385,83 @@
   "rule": "Delivery days up to today (New York time) whose files pass every check. The latest complete calendar month comes from NYISO's corrected monthly archive; the current month is refreshed each weekday."
  },
  "schema": "mapping-power/1",
- "version": "2026.12.30.0335",
- "release_id": "r20261230T0335Z",
- "built_utc": "2026-12-30T03:35:53Z",
- "build_commit": "60946f5",
+ "version": "2026.12.30.2016",
+ "release_id": "r20261230T2016Z",
+ "built_utc": "2026-12-30T20:16:16Z",
+ "build_commit": "94b1099",
  "lines": {
-  "published": false,
-  "reason": "Transmission lines are a conditional layer. The distributor, reuse terms, coverage, voltage units and vintage were not confirmed for this release, so no lines are drawn."
+  "published": true,
+  "source": "OpenStreetMap, through the Overpass API",
+  "file": {
+   "url": "https://overpass.kumi.systems/api/interpreter",
+   "file": "osm_power_ny.json",
+   "retrieved_utc": "2026-12-30T20:12:34Z",
+   "bytes": 27225715,
+   "sha256": "d56d45af46b7ee3029529977997d525f03cc1a6026de592aa285a207feb770de"
+  },
+  "osm_data_as_of": "2026-12-30T20:10:40Z",
+  "query": "[out:json][timeout:240][bbox:40.40,-79.90,45.10,-71.70];\n(\n  way[\"power\"~\"^(line|cable)$\"][\"voltage\"];\n  nwr[\"power\"=\"substation\"][\"voltage\"];\n);\nout tags geom qt;\n",
+  "filter": "Ways tagged power=line or power=cable with a voltage tag that touch the New York outline, highest voltage 100 kV or more. Proposed and under-construction lines carry other tags and are not in the query.",
+  "voltage_rule": "OSM records voltage in volts, one value per circuit. A line is classed by its highest value. HVDC means the frequency tag is 0.",
+  "clip": "A kept line is cut off 0.25 degrees beyond the outline. A cable segment that never touches New York land (open water) is left out.",
+  "simplification": "0.0002 degrees, coordinates to 5 decimals; lengths are measured before simplifying",
+  "length_rule": "Route kilometres of mapped line (WGS84 geodesic). A double-circuit line counts once, so this is not circuit length.",
+  "classes": [
+   {
+    "key": "v100",
+    "label": "100 to under 132 kV",
+    "lines": 3538,
+    "route_km": 8049.2
+   },
+   {
+    "key": "v132",
+    "label": "132 to under 220 kV",
+    "lines": 258,
+    "route_km": 555.1
+   },
+   {
+    "key": "v220",
+    "label": "220 to under 310 kV",
+    "lines": 320,
+    "route_km": 1130.0
+   },
+   {
+    "key": "v310",
+    "label": "310 to under 550 kV",
+    "lines": 874,
+    "route_km": 4326.5
+   },
+   {
+    "key": "v550",
+    "label": "550 kV and up",
+    "lines": 31,
+    "route_km": 254.2
+   },
+   {
+    "key": "hvdc",
+    "label": "HVDC (frequency tagged 0)",
+    "lines": 11,
+    "route_km": 376.8
+   }
+  ],
+  "lines": 5032,
+  "route_km_total": 14691.8,
+  "buried": 149,
+  "left_out_below_100kv": {
+   "under 1 kV (may be tagged in the wrong unit)": 83,
+   "1 to under 100 kV": 2412
+  },
+  "rejected": {},
+  "substations": {
+   "points": 884,
+   "rule": "power=substation with a highest voltage of 100 kV or more, plotted at the centre of its mapped outline, inside the New York outline",
+   "rejected": {
+    "voltage tag not numeric": 1
+   }
+  },
+  "caveat": "OpenStreetMap is mapped by volunteers from imagery, surveys and public documents. It is not a utility or NYISO record: a line can be missing, out of date or carry the wrong voltage.",
+  "style_credit": "Voltage colour bands after Open Infrastructure Map (openinframap.org), BSD-3-Clause code, CC BY 4.0 design",
+  "license_review": "OpenStreetMap data, (c) OpenStreetMap contributors, Open Database License 1.0 (openstreetmap.org/copyright). lines.geojson and substations.geojson are extracts of that database and stay under the ODbL: credit OpenStreetMap contributors and keep the license with any copy. The voltage colour scale follows Open Infrastructure Map, whose map design is CC BY 4.0 (openinframap.org/copyright)."
  },
  "assets": {
   "prices/2026-11.json": {
@@ -405,6 +475,11 @@
   "projects.json": {
    "bytes": 3088,
    "sha256": "4252819ea6fa75ebc750c57d1b66c20ad4bf5215c00a23193d9b6ae8fa8f6336"
+  },
+  "lines.geojson": {
+   "bytes": 1200055,
+   "sha256": "61bddc5027d019686a05327535f7b8172d57901fe6988c5db23767e0ffa19167",
+   "features": 5032
   },
   "ny_counties.geojson": {
    "bytes": 104566,
@@ -420,6 +495,11 @@
    "bytes": 413594,
    "sha256": "279619f744ff5115afae916afb1e58a0cd4be5e8620889253fdda258bdb4bb7e",
    "features": 1081
+  },
+  "substations.geojson": {
+   "bytes": 169284,
+   "sha256": "2d6033087cb2c34323be71ed8cc8f506304b5a633f076f4e573d52538c336b50",
+   "features": 884
   },
   "zones.geojson": {
    "bytes": 2862,

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Power | Maps | Naomi Luna-Tinga</title>
-<meta name="description" content="Mapping Power: an interactive New York electricity atlas. Compare day-ahead wholesale prices across NYISO's eleven zones hour by hour, see where the state's power plants are, and follow the record for a transmission project.">
+<meta name="description" content="Mapping Power: an interactive New York electricity atlas. Compare day-ahead wholesale prices across NYISO's eleven zones hour by hour, see where the state's power plants and transmission lines are, and follow the record for a transmission project.">
 <link rel="stylesheet" href="../assets/maplibre-gl/maplibre-gl.css">
 <link rel="stylesheet" href="power.css">
 </head>
@@ -24,7 +24,7 @@
   <div class="intro">
     <h1 id="title">Where does power get expensive?</h1>
     <p class="dek" id="dek">Day-ahead wholesale prices for New York’s eleven market zones, hour by hour. Pick two zones to compare the same delivery hour.</p>
-    <p class="published">Published <time datetime="2026-12-15">December 15, 2026</time></p>
+    <p class="published">Published <time datetime="2026-12-15">December 15, 2026</time>. Updated <time datetime="2026-12-30">December 30, 2026</time></p>
     <p class="notice" id="notice" hidden></p>
   </div>
 
@@ -99,7 +99,7 @@
         <summary>How this was made</summary>
         <p id="base-method"></p>
         <p><strong>Market.</strong> Each letter marks an approximate location in one of New York’s eleven electricity zones. The <a href="https://mis.nyiso.com/public/P-2Alist.htm">NYISO day-ahead market files</a> give an hourly wholesale price for each zone. The comparison subtracts the second zone’s value from the first for the same measure and delivery hour. Daily averages use hours with values in both zones.</p>
-        <p><strong>Grid.</strong> The map groups operating New York generators from the <a href="https://www.eia.gov/electricity/data/eia860/">2025 EIA-860 survey</a> by plant code. A larger circle indicates more installed nameplate capacity in megawatts. Actual output varies by hour.</p>
+        <p><strong>Grid.</strong> The map groups operating New York generators from the <a href="https://www.eia.gov/electricity/data/eia860/">2025 EIA-860 survey</a> by plant code. A larger circle indicates more installed nameplate capacity in megawatts. Actual output varies by hour. Transmission lines and substations of 100 kV and up come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, which volunteers map, so a line can be missing or carry the wrong voltage. The voltage colors follow <a href="https://openinframap.org/">Open Infrastructure Map</a>.</p>
         <p><strong>Projects.</strong> The five highlighted counties come from the <a href="https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=24-T-0446">Propel NY Energy filing</a>. The shaded area shows which counties the project would cross. The map omits the line’s exact path.</p>
         <p>See the <a href="https://github.com/n9omi/n9omi.github.io/tree/main/maps/power-build">build code and data checks</a> and the <a id="release-link" href="data/manifest.json">release manifest</a> for source dates and file details.</p>
       </details>

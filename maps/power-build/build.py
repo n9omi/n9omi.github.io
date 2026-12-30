@@ -2,6 +2,7 @@
 
     python build.py            # everything: boundaries, zones, plants, projects, prices, manifest
     python build.py prices     # prices only (the weekday refresh); keeps every other layer as it is
+    python build.py lines      # transmission lines and substations only (OpenStreetMap)
 
 Every download is saved under raw/ with its retrieval time and SHA-256, and those go into
 manifest.json. A layer is only written after it passes its checks; if a check fails the script
@@ -12,6 +13,8 @@ Sources
   Census cartographic boundaries 2025  https://www2.census.gov/geo/tiger/GENZ2025/shp/  (1:500,000)
   EIA-860 final 2025                   https://www.eia.gov/electricity/data/eia860/
   Project records                      projects_src.json (each claim with a dated source)
+  Transmission lines, substations      OpenStreetMap through the Overpass API (ODbL); voltage colours
+                                       after Open Infrastructure Map (github.com/openinframap/openinframap)
 """
 import csv
 import hashlib
@@ -21,6 +24,8 @@ import json
 import re
 import subprocess
 import sys
+import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from collections import Counter, defaultdict
@@ -46,6 +51,7 @@ LICENSES = {
     "nyiso": "NYISO's legal notice (nyiso.com/legal-notice) grants no license to site content and bars republishing its images; it says nothing specific about market data. This release republishes numeric prices, which are facts, with attribution and links to the source files, and reproduces no NYISO images or maps. Review before any commercial use.",
     "census": "U.S. Census Bureau cartographic boundary files: U.S. government work, public domain.",
     "eia": "U.S. Energy Information Administration data: U.S. government work, public domain; EIA asks to be cited as the source.",
+    "osm": "OpenStreetMap data, (c) OpenStreetMap contributors, Open Database License 1.0 (openstreetmap.org/copyright). lines.geojson and substations.geojson are extracts of that database and stay under the ODbL: credit OpenStreetMap contributors and keep the license with any copy. The voltage colour scale follows Open Infrastructure Map, whose map design is CC BY 4.0 (openinframap.org/copyright).",
     "projects": "Links to public filings and reports; short factual summaries only, no documents reproduced.",
 }
 
@@ -60,13 +66,13 @@ def check(ok, msg):
 
 
 # ------------------------------------------------------------------ downloads
-def fetch(url, name, refresh=True):
+def fetch(url, name, refresh=True, timeout=180):
     """Save url to raw/name; return (bytes, record for the manifest)."""
     RAW.mkdir(exist_ok=True)
     path, meta = RAW / name, RAW / (name + ".json")
     if refresh or not path.exists():
         req = urllib.request.Request(url, headers=UA)
-        with urllib.request.urlopen(req, timeout=180) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             body = r.read()
         path.write_bytes(body)
         meta.write_text(json.dumps({"url": url, "retrieved_utc": now_utc(), "bytes": len(body)}))
@@ -506,6 +512,195 @@ def build_plants(counties, manifest):
     }
 
 
+# ------------------------------------------------------------------ transmission lines (OpenStreetMap)
+# The query takes a box around New York; the state outline then decides what is kept.
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+            "https://overpass.private.coffee/api/interpreter"]
+OSM_QUERY = """[out:json][timeout:240][bbox:40.40,-79.90,45.10,-71.70];
+(
+  way["power"~"^(line|cable)$"]["voltage"];
+  nwr["power"="substation"]["voltage"];
+);
+out tags geom qt;
+"""
+MIN_KV = 100          # NERC's bulk electric system line: 100 kV and up
+MAX_KV = 800          # nothing in North America runs above 765 kV; a larger value is a tagging error
+CLIP_DEG = 0.25       # a kept line is cut off this far beyond the outline (about 20 to 28 km)
+SIMPLIFY_DEG = 0.0002  # about 20 m, under two pixels at the map's closest zoom
+# Open Infrastructure Map's voltage bands (web/src/style/style_oim_power.ts, voltage_scale), from 100 kV up
+LINE_CLASSES = [("v100", "100 to under 132 kV", 100, 132), ("v132", "132 to under 220 kV", 132, 220),
+                ("v220", "220 to under 310 kV", 220, 310), ("v310", "310 to under 550 kV", 310, 550),
+                ("v550", "550 kV and up", 550, MAX_KV + 1)]
+
+
+def parse_kv(tag):
+    """OSM voltage tag: volts, one value per circuit, split by ';'. Returns the known kV values or None."""
+    out = []
+    for part in tag.split(";"):
+        part = part.strip()
+        if part in ("", "?"):  # a circuit whose voltage the mapper left unknown
+            continue
+        if not re.fullmatch(r"\d+(\.\d+)?", part):
+            return None
+        out.append(float(part) / 1000)
+    return out or None
+
+
+def line_class(kv, dc):
+    if dc:
+        return "hvdc"
+    return next(k for k, _, lo, hi in LINE_CLASSES if lo <= kv < hi)
+
+
+def fetch_osm():
+    name, last = "osm_power_ny.json", None
+    if (RAW / name).exists():  # cached: report the server it actually came from
+        return fetch(json.loads((RAW / (name + ".json")).read_text())["url"], name, refresh=False)
+    for base in OVERPASS:
+        try:
+            body, rec = fetch(base + "?data=" + urllib.parse.quote(OSM_QUERY), name, timeout=300)
+            json.loads(body)["osm3s"]
+            rec["url"] = base
+            (RAW / (name + ".json")).write_text(json.dumps({"url": base, "retrieved_utc": rec["retrieved_utc"], "bytes": rec["bytes"]}))
+            return body, rec
+        except (urllib.error.URLError, TimeoutError, ValueError, KeyError) as e:
+            last = e
+            (RAW / name).unlink(missing_ok=True)
+    raise CheckFailed(f"no Overpass server answered the lines query ({last})")
+
+
+def build_lines(manifest):
+    import shapely
+    from pyproj import Geod
+
+    staged = STAGE / "ny_state.geojson"
+    outline = shapely.from_geojson(json.dumps(json.loads((staged if staged.exists() else OUT / "ny_state.geojson").read_text())["features"][0]["geometry"]))
+    shapely.prepare(outline)
+    clip = outline.buffer(CLIP_DEG)
+    geod = Geod(ellps="WGS84")
+
+    body, rec = fetch_osm()
+    doc = json.loads(body)
+    check("remark" not in doc, f"Overpass returned a partial answer: {doc.get('remark')}")
+    osm_base = doc["osm3s"]["timestamp_osm_base"]
+    els = doc["elements"]
+    ways = [e for e in els if e["type"] == "way" and e["tags"].get("power") in ("line", "cable")]
+    check(len(ways) > 10000, f"only {len(ways)} line ways in the box; the answer looks cut short")
+    check(len({e["id"] for e in ways}) == len(ways), "duplicate way ids")
+
+    rej = Counter()
+    below = Counter()
+    feats, km = [], Counter()
+    n_class = Counter()
+    for e in ways:
+        t = e["tags"]
+        pts = [(p["lon"], p["lat"]) for p in e.get("geometry", [])]
+        if len(pts) < 2:
+            rej["no geometry"] += 1
+            continue
+        geom = shapely.LineString(pts)
+        if not outline.intersects(geom):
+            continue
+        volts = parse_kv(t["voltage"])
+        if volts is None:
+            rej["voltage tag not numeric"] += 1
+            continue
+        kv = max(volts)
+        if kv > MAX_KV:
+            rej["voltage above 800 kV"] += 1
+            continue
+        if kv < MIN_KV:
+            below["under 1 kV (may be tagged in the wrong unit)" if kv < 1 else "1 to under 100 kV"] += 1
+            continue
+        dc = t.get("frequency", "").strip() == "0"
+        cls = line_class(kv, dc)
+        cut = geom.intersection(clip)
+        length = geod.geometry_length(cut) / 1000
+        if cut.is_empty or length <= 0:
+            rej["empty after clipping"] += 1
+            continue
+        simple = shapely.set_precision(cut.simplify(SIMPLIFY_DEG), 0.00001)
+        if simple.is_empty:
+            simple = shapely.set_precision(cut, 0.00001)
+        buried = t["power"] == "cable" or t.get("location") in ("underground", "underwater")
+        prop = {"id": e["id"], "kv": round(kv, 1), "cls": cls, "km": round(length, 2)}
+        if len(set(volts)) > 1:
+            prop["kv_all"] = sorted({round(v, 1) for v in volts}, reverse=True)
+        if buried:
+            prop["buried"] = t.get("location") if t.get("location") in ("underground", "underwater") else "underground"
+        for key, tag in (("name", "name"), ("op", "operator"), ("circuits", "circuits")):
+            if t.get(tag):
+                prop[key] = t[tag][:120]
+        feats.append({"type": "Feature", "geometry": json.loads(shapely.to_geojson(simple)), "properties": prop})
+        km[cls] += length
+        n_class[cls] += 1
+    check(len(feats) > 3000, f"only {len(feats)} lines kept")
+    check(all(-80.2 < x < -71.4 and 40.1 < y < 45.4 for f in feats for x, y in
+              (c for part in ([f["geometry"]["coordinates"]] if f["geometry"]["type"] == "LineString" else f["geometry"]["coordinates"]) for c in part)),
+          "a line leaves the clip box")
+    for k, _, _, _ in LINE_CLASSES[:4]:
+        check(n_class[k] > 0, f"no lines in class {k}")
+    feats.sort(key=lambda f: (f["properties"]["kv"], f["properties"]["id"]))
+
+    subs, sub_rej = [], Counter()
+    for e in els:
+        t = e["tags"]
+        if t.get("power") != "substation":
+            continue
+        if e["type"] == "node":
+            pt = shapely.Point(e["lon"], e["lat"])
+        elif e.get("geometry"):
+            pt = shapely.MultiPoint([(p["lon"], p["lat"]) for p in e["geometry"]]).centroid
+        elif e.get("bounds"):
+            b = e["bounds"]
+            pt = shapely.Point((b["minlon"] + b["maxlon"]) / 2, (b["minlat"] + b["maxlat"]) / 2)
+        else:
+            sub_rej["no geometry"] += 1
+            continue
+        if not outline.intersects(pt):
+            continue
+        volts = parse_kv(t["voltage"])
+        if volts is None:
+            sub_rej["voltage tag not numeric"] += 1
+            continue
+        kv = max(volts)
+        if kv > MAX_KV:
+            sub_rej["voltage above 800 kV"] += 1
+            continue
+        if kv < MIN_KV:
+            continue
+        prop = {"id": f"{e['type']}/{e['id']}", "kv": round(kv, 1), "cls": line_class(kv, False)}
+        for key, tag in (("name", "name"), ("op", "operator"), ("kind", "substation")):
+            if t.get(tag):
+                prop[key] = t[tag][:120]
+        subs.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [round(pt.x, 5), round(pt.y, 5)]}, "properties": prop})
+    check(len(subs) > 200, f"only {len(subs)} substations kept")
+    subs.sort(key=lambda f: (f["properties"]["kv"], f["properties"]["id"]))
+
+    write_json("lines.geojson", {"type": "FeatureCollection", "features": feats})
+    write_json("substations.geojson", {"type": "FeatureCollection", "features": subs})
+    labels = dict((k, lab) for k, lab, _, _ in LINE_CLASSES) | {"hvdc": "HVDC (frequency tagged 0)"}
+    order = [k for k, _, _, _ in LINE_CLASSES] + ["hvdc"]
+    manifest["lines"] = {
+        "published": True,
+        "source": "OpenStreetMap, through the Overpass API",
+        "file": rec, "osm_data_as_of": osm_base, "query": OSM_QUERY,
+        "filter": f"Ways tagged power=line or power=cable with a voltage tag that touch the New York outline, highest voltage {MIN_KV} kV or more. Proposed and under-construction lines carry other tags and are not in the query.",
+        "voltage_rule": "OSM records voltage in volts, one value per circuit. A line is classed by its highest value. HVDC means the frequency tag is 0.",
+        "clip": f"A kept line is cut off {CLIP_DEG} degrees beyond the outline. A cable segment that never touches New York land (open water) is left out.",
+        "simplification": f"{SIMPLIFY_DEG} degrees, coordinates to 5 decimals; lengths are measured before simplifying",
+        "length_rule": "Route kilometres of mapped line (WGS84 geodesic). A double-circuit line counts once, so this is not circuit length.",
+        "classes": [{"key": k, "label": labels[k], "lines": n_class[k], "route_km": round(km[k], 1)} for k in order],
+        "lines": len(feats), "route_km_total": round(sum(km.values()), 1),
+        "buried": sum(1 for f in feats if "buried" in f["properties"]),
+        "left_out_below_100kv": dict(below), "rejected": dict(rej),
+        "substations": {"points": len(subs), "rule": f"power=substation with a highest voltage of {MIN_KV} kV or more, plotted at the centre of its mapped outline, inside the New York outline", "rejected": dict(sub_rej)},
+        "caveat": "OpenStreetMap is mapped by volunteers from imagery, surveys and public documents. It is not a utility or NYISO record: a line can be missing, out of date or carry the wrong voltage.",
+        "style_credit": "Voltage colour bands after Open Infrastructure Map (openinframap.org), BSD-3-Clause code, CC BY 4.0 design",
+        "license_review": LICENSES["osm"],
+    }
+
+
 # ------------------------------------------------------------------ projects
 def build_projects(manifest):
     src = json.loads((HERE / "projects_src.json").read_text())
@@ -531,7 +726,7 @@ def finish(manifest):
     manifest.update({"schema": SCHEMA, "version": stamp.strftime("%Y.%m.%d.%H%M"), "release_id": stamp.strftime("r%Y%m%dT%H%MZ"),
                      "built_utc": now_utc(), "build_commit": commit})
     publish_stage()
-    manifest["lines"] = {"published": False, "reason": "Transmission lines are a conditional layer. The distributor, reuse terms, coverage, voltage units and vintage were not confirmed for this release, so no lines are drawn."}
+    manifest.setdefault("lines", {"published": False, "reason": "Transmission lines were not built for this release, so no lines are drawn."})
     assets = {}
     for f in sorted(OUT.rglob("*.json")) + sorted(OUT.rglob("*.geojson")):
         if f.name == "manifest.json":
@@ -551,9 +746,14 @@ def main():
     import shutil
     shutil.rmtree(STAGE, ignore_errors=True)
     only_prices = len(sys.argv) > 1 and sys.argv[1] == "prices"
+    only_lines = len(sys.argv) > 1 and sys.argv[1] == "lines"
     mpath = OUT / "manifest.json"
     manifest = json.loads(mpath.read_text()) if mpath.exists() else {}
     zones = read_zones()
+    if only_lines:
+        build_lines(manifest)
+        finish(manifest)
+        return
     if not only_prices:
         n = build_zones(zones)
         manifest["zones"] = {"points": n, "lookup": "power-build/zones.csv (reviewed PTID lookup, kept apart from geometry)",
@@ -562,6 +762,7 @@ def main():
         counties = build_boundaries(manifest)
         build_plants(counties, manifest)
         build_projects(manifest)
+        build_lines(manifest)
     build_prices(zones, manifest)
     finish(manifest)
 

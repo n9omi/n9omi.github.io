@@ -260,8 +260,8 @@
  "prices": {
   "source": "NYISO P-2A Day-Ahead Market LBMP - Zonal",
   "index_url": "https://mis.nyiso.com/public/P-2Alist.htm",
-  "index_sha256": "19efcd827a517206e463a444048bcdf5dd2015549978e6bf105c54048f8afae4",
-  "index_retrieved_utc": "2026-12-30T03:35:52Z",
+  "index_sha256": "13987f1a61bb8809379c6f7cb6a51800b4a152e3502021fb921a7dc1f116f0e2",
+  "index_retrieved_utc": "2026-12-31T03:49:48Z",
   "nyiso_marked_days": {
    "corrected": [],
    "updated": []
@@ -270,7 +270,7 @@
    "2026-11": {
     "path": "prices/2026-11.json",
     "bytes": 568379,
-    "sha256": "65aa3ffd7dc87010fdb0e5b13845622b20d77cb81ba4c15b0b03277946f6cc53",
+    "sha256": "2750d9bb8c7f8f55d2bde7c8dec1b7d3d0e146b07ee5c4b2e9dd8b33ed71e564",
     "complete_month": true,
     "days": [
      "2026-11-01",
@@ -310,7 +310,7 @@
     "source": {
      "url": "https://mis.nyiso.com/public/csv/damlbmp/20261101damlbmp_zone_csv.zip",
      "file": "20261101damlbmp_zone_csv.zip",
-     "retrieved_utc": "2026-12-30T03:35:52Z",
+     "retrieved_utc": "2026-12-31T03:49:48Z",
      "bytes": 103399,
      "sha256": "8e5f54101d117bdff72d2e751402d17b99dfacdbf118ed090d3c0fab4a5527fc",
      "external_proxy_rows": 2884,
@@ -321,8 +321,8 @@
    },
    "2026-12": {
     "path": "prices/2026-12.json",
-    "bytes": 550713,
-    "sha256": "5d4757edcd0b043355d3483417f667b3e37ee2bd50f2d1ae01ae4b515443649d",
+    "bytes": 569648,
+    "sha256": "75a745bbe79e8e301bd5299e6d05f15b98d18823355ab488ddebf164b4612207",
     "complete_month": false,
     "days": [
      "2026-12-01",
@@ -353,42 +353,43 @@
      "2026-12-26",
      "2026-12-27",
      "2026-12-28",
-     "2026-12-29"
+     "2026-12-29",
+     "2026-12-30"
     ],
     "first_day": "2026-12-01",
-    "last_day": "2026-12-29",
-    "rows": 7656,
+    "last_day": "2026-12-30",
+    "rows": 7920,
     "source": {
      "url": "https://mis.nyiso.com/public/csv/damlbmp/20261201damlbmp_zone_csv.zip",
      "file": "20261201damlbmp_zone_csv.zip",
-     "retrieved_utc": "2026-12-30T03:35:52Z",
-     "bytes": 104993,
-     "sha256": "7ab9870d01fa35d4a7c4f9c0062c1e256bfc44ad36ebc3e9678efc90ba1aea5d",
-     "external_proxy_rows": 2784,
+     "retrieved_utc": "2026-12-31T03:49:49Z",
+     "bytes": 108363,
+     "sha256": "dfafedc6608ffd7456031745c55d2725c35a6bb42fc03b3fc98d43aa0cf914db",
+     "external_proxy_rows": 2880,
      "quarantined": [],
-     "days": 29,
-     "rows": 7656
+     "days": 30,
+     "rows": 7920
     }
    }
   },
   "first_day": "2026-11-01",
-  "latest_complete_day": "2026-12-29",
+  "latest_complete_day": "2026-12-30",
   "html_sample_check": {
-   "day": "2026-12-29",
-   "url": "https://mis.nyiso.com/public/htm/damlbmp/20261229damlbmp_zone.htm",
+   "day": "2026-12-30",
+   "url": "https://mis.nyiso.com/public/htm/damlbmp/20261230damlbmp_zone.htm",
    "values_compared": 264,
    "hour_labels": "00:00 EST to 23:00 EST",
    "result": "match",
-   "sha256": "13c010f1a96cfabf7680032879de729a62d124e586cfe7a2dd5a729fc3c89da4"
+   "sha256": "fcf8992414431ab7d7008274aa785b38affbe9f4fd6f35d67427ed52cd7aae9b"
   },
   "license_review": "NYISO's legal notice (nyiso.com/legal-notice) grants no license to site content and bars republishing its images; it says nothing specific about market data. This release republishes numeric prices, which are facts, with attribution and links to the source files, and reproduces no NYISO images or maps. Review before any commercial use.",
   "rule": "Delivery days up to today (New York time) whose files pass every check. The latest complete calendar month comes from NYISO's corrected monthly archive; the current month is refreshed each weekday."
  },
  "schema": "mapping-power/1",
- "version": "2026.12.30.2016",
- "release_id": "r20261230T2016Z",
- "built_utc": "2026-12-30T20:16:16Z",
- "build_commit": "94b1099",
+ "version": "2026.12.31.0349",
+ "release_id": "r20261231T0349Z",
+ "built_utc": "2026-12-31T03:49:50Z",
+ "build_commit": "aceb60c",
  "lines": {
   "published": true,
   "source": "OpenStreetMap, through the Overpass API",
@@ -466,11 +467,11 @@
  "assets": {
   "prices/2026-11.json": {
    "bytes": 568379,
-   "sha256": "65aa3ffd7dc87010fdb0e5b13845622b20d77cb81ba4c15b0b03277946f6cc53"
+   "sha256": "2750d9bb8c7f8f55d2bde7c8dec1b7d3d0e146b07ee5c4b2e9dd8b33ed71e564"
   },
   "prices/2026-12.json": {
-   "bytes": 550713,
-   "sha256": "5d4757edcd0b043355d3483417f667b3e37ee2bd50f2d1ae01ae4b515443649d"
+   "bytes": 569648,
+   "sha256": "75a745bbe79e8e301bd5299e6d05f15b98d18823355ab488ddebf164b4612207"
   },
   "projects.json": {
    "bytes": 3088,

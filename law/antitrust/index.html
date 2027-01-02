@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting antitrust intervention in M&amp;A | Law | Naomi Luna-Tinga</title>
+<meta name="description" content="How likely is a second request, which agency reviews the deal, and how long until a challenge arrives: Bayesian base rates from the Hart-Scott-Rodino reports, a naive Bayes text classifier and survival analysis on 30 years of Federal Register merger notices.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<link rel="stylesheet" href="/assets/study.css">
+<style>
+  .words { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .words li { padding: 1px 8px; border: 1px solid var(--rule); border-radius: 10px; color: var(--ink-2); }
+  .calc { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); padding: 14px 0 18px; margin-top: 18px; }
+  .calc .grid { margin-top: 10px; }
+</style>
+</head>
+<body class="dash study">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Law</h1>
+<nav class="subnav" aria-label="Law sections">
+  <a href="/law/">Federal actions</a>
+  <a href="/law/legislation-tracker/">Legislation Tracker<span class="tag-ml">ML project</span></a>
+  <a href="/law/nyc-local-laws/">NYC Local Laws<span class="tag-ml">coming soon</span></a>
+  <a href="/law/ai-laws-and-cases/">AI Laws and Cases<span class="tag-ml">coming soon</span></a>
+  <a href="/law/antitrust/" aria-current="page">Merger review</a>
+  <a href="/law/notes/">Notes</a>
+</nav>
+<p class="published">Published <time datetime="2027-01-02">January 2, 2027</time></p>
+
+<h2 class="title">Predicting antitrust intervention in M&amp;A</h2>
+<p class="lede">A merger spread prices three things: whether the agencies will look closely, which agency it will be, and how long the answer takes. Each can be estimated from public records, and each needs a different method.</p>
+<p class="asof" id="asof">Loading…</p>
+<nav class="toc" aria-label="On this page">
+  <a href="#calc">Calculator</a><a href="#odds">Second requests</a><a href="#agency">Which agency</a><a href="#timing">Timing</a><a href="#methods">Methods</a>
+</nav>
+
+<div class="calc" id="calc">
+  <div class="ctl-row"><label>Deal size <select id="band"></select></label></div>
+  <div class="grid four" id="calc-out"></div>
+</div>
+
+<h2 id="odds">How likely is a second request</h2>
+<p>Every deal above the Hart-Scott-Rodino threshold is notified to both agencies. A second request is the formal demand for documents that turns a 30-day wait into an investigation of many months. The agencies publish how many they issue in each size band, which is enough for a Bayesian estimate: start from the overall rate, and let each band’s own record move the estimate as far as its sample size justifies.</p>
+<p class="headline" id="h-odds"></p>
+<div class="two" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+  <div class="tbl-wrap">
+    <table class="data" id="size">
+      <thead><tr><th>Deal size</th><th>Deals</th><th>Second requests</th><th>Posterior rate</th><th>90% interval</th><th>Against the average</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" id="size-note"></p>
+  </div>
+  <div>
+    <div class="chart-box" id="yearly"></div>
+    <p class="note">Second requests as a share of notified transactions in which one could have been issued, by fiscal year.</p>
+  </div>
+</div>
+
+<h2 id="agency">Which agency gets the deal</h2>
+<p>The FTC and the Antitrust Division divide deals between them by industry experience, through a clearance process that is not public. The division of labour is visible in the record, though. A naive Bayes classifier reads the few words that follow phrases such as “market for” in each past merger notice and learns which words belong to which agency.</p>
+<p class="headline" id="h-agency"></p>
+<div class="two even">
+  <div><h3>Words that point to the FTC</h3><ul class="words" id="w-ftc"></ul></div>
+  <div><h3>Words that point to the Antitrust Division</h3><ul class="words" id="w-doj"></ul></div>
+</div>
+<p class="note" id="nb-note"></p>
+
+<h2 id="timing">If a challenge is coming, when</h2>
+<p id="t-p"></p>
+<p class="headline" id="h-timing"></p>
+<div class="filters" id="split" role="toolbar" aria-label="Curves shown">
+  <button type="button" data-k="eras" aria-pressed="true">By period</button>
+  <button type="button" data-k="agency" aria-pressed="false">By agency</button>
+</div>
+<ul class="legend" id="leg"></ul>
+<div class="chart-box" id="curve"></div>
+<p class="note">Share of challenged deals in which the agency had acted, by months since the merger agreement.</p>
+
+<div class="two" style="margin-top:28px">
+  <div>
+    <div class="chart-box" id="byyear"></div>
+    <p class="note">Median months from agreement to agency action, by year of the action. Years with fewer than five dated notices are left out.</p>
+  </div>
+  <div class="tbl-wrap">
+    <table class="data" id="wait">
+      <caption>For a deal that will be challenged and has not been yet</caption>
+      <thead><tr><th>Months since signing</th><th>Share still waiting</th><th>Median further wait</th><th>Action within three months</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <table class="data" id="cox" style="margin-top:24px">
+      <caption>Cox model: rate of agency action relative to an FTC matter in 1994–2004</caption>
+      <thead><tr><th>Term</th><th>Hazard ratio</th><th>95% interval</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<h2 id="read">How the three fit together</h2>
+<p id="read-p"></p>
+
+<details class="methods" id="methods">
+  <summary>Methods and data</summary>
+  <h3>Second requests</h3>
+  <p id="m-sr"></p>
+  <h3>Merger notices</h3>
+  <p id="m-notices"></p>
+  <h3>Classifier</h3>
+  <p id="m-nb"></p>
+  <h3>Timing</h3>
+  <p id="m-time"></p>
+  <h3>Limits</h3>
+  <p>The size table is the only deal-level predictor the agencies publish for all notified deals, so the second-request estimate does not see market shares or overlaps, which drive the decision in any one case. The notices cover challenges that ended in a consent settlement. Deals that were litigated to judgment or abandoned without a filed settlement do not appear, and those take longer. The product of the second-request rate and the challenge rate treats the two as independent of size once a second request is issued.</p>
+  <h3>Sources</h3>
+  <ol class="refs">
+    <li id="r1">Federal Trade Commission and Department of Justice Antitrust Division. <i>Hart-Scott-Rodino Annual Report, Fiscal Year 2025</i>, Appendix A and Exhibit A, Table I. <a href="https://www.ftc.gov/system/files/ftc_gov/pdf/fy_2025_hsr_annual_report_for_transmittal_to_congress.pdf">ftc.gov</a></li>
+    <li id="r2">Federal Trade Commission and Department of Justice Antitrust Division. <i>Hart-Scott-Rodino Annual Report, Fiscal Year 2024</i>, Appendix A and Exhibit A, Table I. <a href="https://www.ftc.gov/system/files/ftc_gov/pdf/FY24-HSR-ANNUAL-REPORT-FOR-TRANSMITTAL-TO-CONGRESS.pdf">ftc.gov</a></li>
+    <li id="r3">Office of the Federal Register. Federal Register API, notices of the Antitrust Division and the Federal Trade Commission. <a href="https://www.federalregister.gov/developers/documentation/api/v1">federalregister.gov/developers</a></li>
+    <li id="r4">US Government Publishing Office. Federal Register, full text. <a href="https://www.govinfo.gov/app/collection/fr">govinfo.gov/app/collection/fr</a></li>
+  </ol>
+  <p>Code: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/law/antitrust/build.py">build.py</a>.</p>
+</details>
+
+<script src="/assets/charts.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var f = Charts.fmtNum;
+  function pct(v, d) { return f(v * 100, d === undefined ? 0 : d) + "%"; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var COL = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)"];
+
+  fetch("data.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+    var H = d.hsr, N = d.notices, C = d.classifier, T = d.timing, all = T.groups.all;
+    var eraLast = T.eras[T.eras.length - 1], eraFirst = T.eras[0];
+    $("asof").textContent = "Hart-Scott-Rodino filings for fiscal years 2015–2025, and " + N.merger + " merger consent notices published in the Federal Register from " + N.first.slice(0, 4) + " to " + N.last.slice(0, 4) + ".";
+
+    // calculator
+    $("band").innerHTML = H.size.map(function (s, i) { return '<option value="' + i + '">' + esc(s.band) + "</option>"; }).join("");
+    $("band").value = 4;
+    function calc() {
+      var s = H.size[+$("band").value];
+      $("calc-out").innerHTML = [
+        ["Second request", pct(s.post, 1), "90% interval " + pct(s.lo, 1) + " to " + pct(s.hi, 1) + "."],
+        ["Enforcement action", pct(s.challenge, 1), "Second-request rate times the " + pct(H.challenge_given_sr) + " of second requests that end in a challenge."],
+        ["If challenged, median wait", f(eraLast.median, 1) + "<small>months</small>", "From signing to agency action, " + eraLast.era + ". A quarter took more than " + f(eraLast.p75, 1) + "."],
+        ["If cleared without one", "30<small>days</small>", "The statutory waiting period after filing, for the " + pct(1 - s.post, 0) + " of deals this size with no second request."]
+      ].map(function (k) { return '<div class="panel"><h3>' + k[0] + '</h3><p class="big">' + k[1] + '</p><p class="read">' + k[2] + "</p></div>"; }).join("");
+    }
+    $("band").addEventListener("change", calc); calc();
+
+    // second requests
+    var big = H.size[H.size.length - 1], small = H.size[0];
+    $("h-odds").textContent = pct(H.overall, 1) + " of notified deals draw a second request. For deals over $10 billion the estimate is " + pct(big.post) + ", about " + f(big.lift, 0) + " times the average. Under $200 million it is " + pct(small.post, 1) + ".";
+    $("size").querySelector("tbody").innerHTML = H.size.map(function (s) {
+      return "<tr><td>" + esc(s.band) + "</td><td>" + f(s.n, 0) + "</td><td>" + s.second_requests + "</td><td>" + pct(s.post, 1) + "</td><td>" + pct(s.lo, 1) + " to " + pct(s.hi, 1) + "</td><td>" + f(s.lift, 1) + "×</td></tr>";
+    }).join("");
+    $("size-note").textContent = "Fiscal years 2024 and 2025 together: " + f(H.n, 0) + " deals, " + H.k + " second requests. For the largest band the raw rate is " + pct(big.raw) + " on " + big.n + " deals, and the posterior is pulled toward the average because the sample is small.";
+    Charts.line($("yearly"), { kind: "cat", series: [{ name: "Second-request rate", color: "var(--series-1)", points: H.years.map(function (y) { return [String(y.fy), y.rate * 100]; }) }],
+      bands: [{ lo: H.years.map(function (y) { return [String(y.fy), y.lo * 100]; }), hi: H.years.map(function (y) { return [String(y.fy), y.hi * 100]; }), color: "var(--series-1)", opacity: 0.15 }],
+      fmt: function (v) { return f(v, 1) + "%"; }, height: 260, zero: true, label: "Second-request rate by fiscal year with 90% interval" });
+
+    // agency
+    $("h-agency").textContent = "Trained on notices before 2015 and tested on " + C.test_n + " published since, the classifier names the right agency " + pct(C.accuracy) + " of the time. Always guessing the busier agency would score " + pct(C.baseline) + ".";
+    $("w-ftc").innerHTML = C.ftc_words.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("");
+    $("w-doj").innerHTML = C.doj_words.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("");
+    $("nb-note").textContent = "The eighteen most telling words on each side, among words used at least 25 times in the training notices. It finds " + pct(C.ftc_recall) + " of FTC matters and " + pct(C.doj_recall) + " of Antitrust Division matters. Most are industries: drugs, groceries and fuel on one side, telecoms, broadcasting, waste, dairy and building materials on the other. A few are leftover legal phrasing.";
+
+    // timing
+    $("t-p").textContent = "When a challenge ends in a settlement, the agency publishes a notice that recites the date of the merger agreement. Reading that date out of " + N.dated + " notices gives the time from signing to agency action for three decades of challenged deals.";
+    $("h-timing").textContent = "The median challenged deal in " + eraFirst.era + " drew its action " + f(eraFirst.median, 1) + " months after signing. In " + eraLast.era + " the median is " + f(eraLast.median, 1) + " months, and one in ten took more than " + f(eraLast.p90, 0) + ".";
+    function curves(kind) {
+      var sets = kind === "eras" ? T.eras.map(function (e) { return { name: e.era + " (" + e.n + ")", curve: e.curve }; })
+        : ["FTC", "DOJ"].map(function (a) { return { name: (a === "DOJ" ? "Antitrust Division" : a) + " (" + T.groups[a].n + ")", curve: T.groups[a].curve }; });
+      $("leg").innerHTML = sets.map(function (s, i) { return '<li><i style="background:' + COL[i] + '"></i>' + esc(s.name) + "</li>"; }).join("");
+      Charts.line($("curve"), { kind: "cat", series: sets.map(function (s, i) {
+        return { name: s.name.replace(/ \(.*/, ""), color: COL[i], points: T.grid.filter(function (g) { return g <= 24; }).map(function (g, j) { return [String(g), s.curve[j] * 100]; }) };
+      }), fmt: function (v) { return f(v, 0) + "%"; }, xFmt: function (x) { return x + " mo"; }, height: 300, zero: true, label: "Cumulative share of challenged deals acted on" });
+    }
+    curves("eras");
+    $("split").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      [].forEach.call(this.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      curves(b.dataset.k);
+    });
+    Charts.bars($("byyear"), { points: T.by_year.map(function (y) { return [y[0], y[1]]; }), fmt: function (v) { return f(v, 1) + " mo"; }, height: 260, label: "Median months to action by year" });
+    $("wait").querySelector("tbody").innerHTML = T.waiting.map(function (w) { return "<tr><td>" + w.waited + "</td><td>" + pct(w.still_open) + "</td><td>" + f(w.median_more, 1) + " months</td><td>" + pct(w.within_3) + "</td></tr>"; }).join("");
+    $("cox").querySelector("tbody").innerHTML = T.cox.map(function (c) {
+      var sig = c.hi < 1 || c.lo > 1;
+      return "<tr><td>" + esc(c.term.replace("DOJ", "Antitrust Division")) + "</td><td" + (sig ? ' class="down"' : "") + ">" + f(c.hr, 2) + "</td><td>" + f(c.lo, 2) + " to " + f(c.hi, 2) + "</td></tr>";
+    }).join("");
+
+    var mid = H.size[4], doj = T.cox[0];
+    $("read-p").textContent = "Take a $1–10 billion deal. The base rate says " + pct(mid.post, 1) + " draw a second request and about " + pct(mid.challenge, 1) + " end in an enforcement action. The words in its market description say which agency is likely to take it, and the timing curves say that if a settlement is where it ends, half arrive within " + f(eraLast.median, 1) + " months of signing. Which agency takes it barely moves the clock: the rate of action at the Antitrust Division is " + f(doj.hr, 2) + " times the FTC’s, an interval of " + f(doj.lo, 2) + " to " + f(doj.hi, 2) + " that includes no difference. The period matters far more. Reviews that end in action now run at " + f(T.cox[T.cox.length - 1].hr, 2) + " times the speed of those before 2005.";
+
+    $("m-sr").innerHTML = "Counts of notified transactions and second requests by size of transaction are from Exhibit A, Table I of the fiscal year 2024 and 2025 Hart-Scott-Rodino annual reports <a class=\"cite\" href=\"#r1\">[1]</a> <a class=\"cite\" href=\"#r2\">[2]</a>, with the bands below $200 million combined. Each band’s rate has a beta prior centred on the overall rate with the weight of " + f(H.prior_strength, 0) + " deals, updated with that band’s counts. Intervals are the 5th and 95th percentiles of the posterior. The share of second requests that end in an enforcement action is " + H.challenges + " actions reported for the two years over " + H.challenge_srs + " second requests. Annual rates are from Appendix A.";
+    $("m-notices").innerHTML = "The Federal Register API <a class=\"cite\" href=\"#r3\">[3]</a> lists " + f(N.listed, 0) + " notices: Antitrust Division notices containing “Competitive Impact Statement” and FTC notices containing “Aid Public Comment.” The text of each is read from govinfo.gov <a class=\"cite\" href=\"#r4\">[4]</a>. A notice is kept if it cites Section 7 of the Clayton Act and is not a response to comments, and repeated notices for one deal are merged, leaving " + N.merger + " deals (" + N.ftc + " FTC, " + N.doj + " Antitrust Division).";
+    $("m-nb").textContent = "Multinomial naive Bayes with add-one smoothing on the words in the 70 characters after phrases that introduce a line of business (“market for,” “manufacturer of,” “provider of” and similar), with procedural vocabulary removed. " + C.train_n + " notices before 2015 train the model on a vocabulary of " + f(C.vocab, 0) + " words, and " + C.test_n + " from 2015 on test it.";
+    $("m-time").textContent = "The agreement date is the first date in the notice attached to a phrase such as “agreement dated” or “agreed to acquire.” The end date is the complaint date recited in Antitrust Division notices, and the Federal Register publication date for FTC notices, which follows the Commission’s vote by a week or two. " + N.dated + " of the " + N.merger + " deals yield both dates. " + N.over_3y + " with gaps over three years, which are challenges to completed mergers, are set aside, leaving " + N.timed + ". Every deal in the sample was acted on, so the curves are empirical distributions with no censoring, and the Cox model compares rates of action across agencies and periods.";
+  }).catch(function () { $("asof").textContent = "The data could not be loaded."; });
+})();
+</script>
+</body>
+</html>

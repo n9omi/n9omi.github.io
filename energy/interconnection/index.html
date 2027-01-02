@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interconnection delays | Energy | Naomi Luna-Tinga</title>
+<meta name="description" content="How long new power supply waits to connect to the grid in the three markets where US data centers cluster: a survival analysis of 12,000 interconnection requests in PJM, ERCOT and CAISO, mapped against data center locations.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<link rel="stylesheet" href="/assets/study.css">
+<link rel="stylesheet" href="/maps/assets/leaflet/leaflet.css">
+<style>
+  .leaflet-container { background: #fff; font: inherit; }
+  table.data td.rule { white-space: normal; min-width: 220px; text-align: left; }
+</style>
+</head>
+<body class="dash study">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Energy</h1>
+<nav class="subnav" aria-label="Energy sections">
+  <a href="/energy/">Transmission 101</a>
+  <a href="/maps/mapping-power/">Mapping Power <span class="tag-ml">map</span></a>
+  <a href="/energy/ll97/">Building emissions</a>
+  <a href="/energy/interconnection/" aria-current="page">Interconnection delays</a>
+</nav>
+<p class="published">Published <time datetime="2027-01-02">January 2, 2027</time></p>
+
+<h2 class="title">How long does the grid take?</h2>
+<p class="lede">A data center can be built in two years. The power plant meant to serve it has to clear an interconnection queue first. This study measures that wait with survival models on every dated interconnection request in PJM, ERCOT and CAISO, the three markets that hold the largest US data center clusters, and maps the queue against where the data centers are.</p>
+<p class="asof" id="asof">Loading…</p>
+<nav class="toc" aria-label="On this page">
+  <a href="#odds">Odds of getting built</a><a href="#trend">The wait is growing</a><a href="#model">What predicts speed</a><a href="#gis">Where the data centers are</a><a href="#rules">Rules since 2024</a><a href="#methods">Methods</a>
+</nav>
+
+<div class="grid four" id="keys"></div>
+
+<h2 id="odds">Most requests never become power plants</h2>
+<p>A request ends in one of two ways: the project comes online, or it withdraws. Counting only finished projects overstates speed, because the slow ones are still waiting. Cumulative incidence curves handle both problems. They give, for a request filed today, the probability of being online and the probability of having withdrawn by each anniversary.</p>
+<p class="headline" id="h-odds"></p>
+<div class="filters" id="which" role="toolbar" aria-label="Curve shown">
+  <button type="button" data-k="online" aria-pressed="true">Online</button>
+  <button type="button" data-k="withdrawn_ci" aria-pressed="false">Withdrawn</button>
+</div>
+<ul class="legend" id="leg"></ul>
+<div class="chart-box" id="cif"></div>
+<p class="note" id="cif-note"></p>
+
+<div class="tbl-wrap">
+  <table class="data" id="cohorts">
+    <caption>Share of requests online three and five years after filing, by the year the request was filed</caption>
+    <thead><tr><th rowspan="2">Filed</th><th colspan="3">PJM</th><th colspan="3">ERCOT</th><th colspan="3">CAISO</th></tr>
+    <tr><th>Requests</th><th>3 yr</th><th>5 yr</th><th>Requests</th><th>3 yr</th><th>5 yr</th><th>Requests</th><th>3 yr</th><th>5 yr</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<h2 id="trend">The wait is growing</h2>
+<p class="headline" id="h-trend"></p>
+<ul class="legend" id="leg2"></ul>
+<div class="chart-box" id="trendc"></div>
+<p class="note">Median years from interconnection request to commercial operation, for projects that came online in each year. Years with fewer than eight completions are left out.</p>
+
+<h2 id="model">What predicts a fast connection</h2>
+<p>A Cox proportional hazards model estimates how each trait of a request changes its rate of reaching operation, holding the others fixed. A hazard ratio of 2 means the project reaches operation at twice the rate. Below 1 is slower.</p>
+<p class="headline" id="h-model"></p>
+<div class="two">
+  <div class="tbl-wrap">
+    <table class="data" id="cox">
+      <thead><tr><th>Trait of the request</th><th>Hazard ratio</th><th>95% interval</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" id="cox-note"></p>
+  </div>
+  <div>
+    <div class="tbl-wrap">
+      <table class="data" id="types">
+        <caption>Requests filed 2015–19, five years after filing</caption>
+        <thead><tr><th>Technology</th><th>Requests</th><th>Online</th><th>Withdrawn</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3 style="margin-top:28px">Does it predict?</h3>
+    <p id="val" style="margin-top:6px"></p>
+  </div>
+</div>
+
+<h2 id="gis">The queue is not where the data centers are</h2>
+<p id="gis-p"></p>
+<p class="headline" id="h-gis"></p>
+<div id="map" class="map" role="img" aria-label="Map of US data center facilities"></div>
+<ul class="legend"><li><i class="sq" style="background:#f47230"></i>Facility in a data center county</li><li><i class="sq" style="background:#257de0"></i>Other mapped facility</li></ul>
+<div class="tbl-wrap" style="margin-top:20px">
+  <table class="data" id="counties">
+    <caption>The twenty counties with the most mapped data center facilities, and the generation interconnection requests filed in each</caption>
+    <thead><tr><th>County</th><th>Facilities</th><th>Floor area<span class="unit">million sq ft</span></th><th>Grid region</th><th>Active requests</th><th>Active capacity<span class="unit">GW</span></th><th>Built</th><th>Withdrawn</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<h2 id="rules">What has changed since the data end</h2>
+<p>The queue records stop at the end of 2024. The rules that govern the queues, and now the loads themselves, have moved since. Each change below alters an input to the model, so forecasts for requests filed from 2025 onward should be read as the old regime’s base rate.</p>
+<div class="tbl-wrap">
+  <table class="data">
+    <thead><tr><th>Rule</th><th class="l">What it does</th><th class="l">What it changes in the model</th></tr></thead>
+    <tbody>
+      <tr><td>FERC Order No. 2023<span class="unit">July 2023</span></td><td class="rule">Replaces first-come, first-served serial studies with first-ready, first-served cluster studies, and adds deposits, site-control tests and withdrawal penalties.</td><td class="rule">Fewer speculative entries and earlier withdrawals. The withdrawal curve should steepen in the first two years.</td></tr>
+      <tr><td>PJM cycle process<span class="unit">transition began July 10, 2023</span></td><td class="rule">PJM stopped studying new requests while it cleared its backlog in two transition cycles. Applications for Cycle 1 of the reformed process closed on April 27, 2026, with 811 projects and about 220 GW applying <a class="cite" href="#r5">[5]</a>.</td><td class="rule">Requests filed from October 2021 onward were held for Cycle 1 <a class="cite" href="#r8">[8]</a>, which is why almost none of PJM’s 2020–24 cohort is online.</td></tr>
+      <tr><td>Texas Senate Bill 6<span class="unit">signed June 20, 2025</span></td><td class="rule">Directs the Public Utility Commission of Texas to set interconnection standards for loads of 75 MW or more. The commission adopted its rule on September 18, 2026 <a class="cite" href="#r6">[6]</a>.</td><td class="rule">Adds a formal queue on the load side in ERCOT, where the generation side is the fastest of the three.</td></tr>
+      <tr><td>FERC large-load docket RM26-4<span class="unit">opened October 23, 2025</span></td><td class="rule">Opened at the direction of the Secretary of Energy. On June 18, 2026, FERC issued show cause orders directing six grid operators to revise their large-load interconnection tariffs or defend them <a class="cite" href="#r7">[7]</a>.</td><td class="rule">Load interconnection becomes a federally supervised process with its own timelines, which would need its own survival data.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<details class="methods" id="methods">
+  <summary>Methods and data</summary>
+  <h3>Data</h3>
+  <p id="m-data"></p>
+  <h3>What the queue measures</h3>
+  <p>These are requests by power plants and storage projects to connect to the transmission system. Requests by data centers themselves are handled by utilities and are not published project by project, so the generation queue is the measurable half of the same constraint: the time it takes to add the supply a new large load needs, whether that supply is sited beside the load or elsewhere in the region.</p>
+  <h3>Survival methods</h3>
+  <p>Time runs from the request date to commercial operation or withdrawal. Requests still active or suspended on December 31, 2024 are censored on that date. Cumulative incidence is estimated with the Aalen–Johansen estimator, treating operation and withdrawal as competing risks. The Cox model is cause-specific for operation, with withdrawals censored at the withdrawal date and ties handled by Efron’s method. Size is the log of capacity relative to 100 MW. The baseline is a solar project in PJM filed in 2000–09 outside a data center county.</p>
+  <h3>Out-of-time test</h3>
+  <p>The model is refitted on PJM and CAISO requests filed before 2015, without the filing-period terms, and used to rank requests filed in 2015–19. Harrell’s concordance index is the share of comparable pairs in which the request ranked faster did come online first.</p>
+  <h3>Data center counties</h3>
+  <p id="m-dc"></p>
+  <h3>Limits</h3>
+  <p>ERCOT’s withdrawal dates are reliable only from 2018, so ERCOT enters the incidence curves and the Cox model from that year. Operation dates are reliable throughout and are used for the trend chart. The other US regions are left out because most of their records lack operation or withdrawal dates. OpenStreetMap coverage of data centers is incomplete and uneven, so facility counts are a floor.</p>
+  <h3>Sources</h3>
+  <ol class="refs">
+    <li id="r1">Rand, J., Manderlink, N., Gorman, W., Wiser, R., Seel, J., Mulvaney Kemp, J. and Kahrl, F. <i>Queued Up: 2025 Edition, Characteristics of Power Plants Seeking Transmission Interconnection As of the End of 2024</i>, data file. Lawrence Berkeley National Laboratory. <a href="https://emp.lbl.gov/queues">emp.lbl.gov/queues</a></li>
+    <li id="r2">Mongird, K., Vernon, C., Burleyson, C., Akdemir, K. Z. and Rice, J. <i>IM3 Open Source Data Center Atlas</i>. Pacific Northwest National Laboratory, MSD-LIVE. Facility locations derived from OpenStreetMap, © OpenStreetMap contributors, Open Database License. <a href="https://github.com/IMMM-SFA/datacenter-atlas">github.com/IMMM-SFA/datacenter-atlas</a></li>
+    <li id="r3">Federal Energy Regulatory Commission. <i>Improvements to Generator Interconnection Procedures and Agreements</i>, Order No. 2023, 184 FERC ¶ 61,054 (July 28, 2023).</li>
+    <li id="r4">Federal Energy Regulatory Commission. <i>PJM Interconnection, L.L.C.</i>, 181 FERC ¶ 61,162 (2022), accepting PJM’s first-ready, first-served cycle process.</li>
+    <li id="r5">PJM Interconnection. “Over 800 New Generation Projects Seek To Connect Under PJM’s Reformed Process,” April 29, 2026. <a href="https://insidelines.pjm.com/over-800-new-generation-projects-seek-to-connect-under-pjms-reformed-process/">insidelines.pjm.com</a></li>
+    <li id="r6">White &amp; Case. “PUCT sets financial commitments for data center interconnection as governor pauses permit approvals,” 2026. <a href="https://www.whitecase.com/insight-alert/puct-sets-financial-commitments-data-center-interconnection-governor-pauses-permit">whitecase.com</a></li>
+    <li id="r7">Federal Energy Regulatory Commission. Docket No. RM26-4-000, Interconnection of Large Loads to the Interstate Transmission System. <a href="https://www.ferc.gov/RM26-4">ferc.gov/RM26-4</a>. Summary of the June 18, 2026 orders: Foley &amp; Lardner, <a href="https://www.foley.com/insights/publications/2026/06/ferc-issues-six-tailored-show-cause-orders-to-accelerate-large-load-interconnection/">“FERC Issues Six Tailored ‘Show Cause’ Orders to Accelerate Large Load Interconnection.”</a></li>
+    <li id="r8">Federal Energy Regulatory Commission. <i>PJM Interconnection, L.L.C.</i>, Docket No. ER26-403-001, order of January 29, 2026. <a href="https://www.pjm.com/pjmfiles/directory/etariff/FercOrders/8585/20260129-er26-403-001.pdf">pjm.com</a></li>
+  </ol>
+  <p>Code: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/energy/interconnection/build.py">build.py</a>.</p>
+</details>
+
+<script src="/assets/charts.js"></script>
+<script src="/maps/assets/leaflet/leaflet.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var f = Charts.fmtNum;
+  function pct(v, d) { return v === null || v === undefined ? "–" : f(v * 100, d === undefined ? 0 : d) + "%"; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var COLORS = { PJM: "var(--series-1)", ERCOT: "var(--series-2)", CAISO: "var(--series-3)" };
+
+  fetch("data.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+    var R = {}; d.regions.forEach(function (r) { R[r.region] = r; });
+    var at = function (r, key, yrs) { return r[key][d.grid.indexOf(yrs)]; };
+    $("asof").textContent = f(d.n, 0) + " interconnection requests filed from 2000 through 2024 in PJM, ERCOT and CAISO. Sources: Lawrence Berkeley National Laboratory, Pacific Northwest National Laboratory.";
+
+    var lastPJM = d.trend[0].points[d.trend[0].points.length - 1];
+    var gas = d.cox.filter(function (c) { return c.term === "Gas"; })[0];
+    var hub = d.cox.filter(function (c) { return c.term === "Data center county"; })[0];
+    $("keys").innerHTML = [
+      ["Online within five years", pct(at(R.PJM, "online", 5)), "Of requests filed in PJM. " + pct(at(R.ERCOT, "online", 5)) + " in ERCOT and " + pct(at(R.CAISO, "online", 5)) + " in CAISO."],
+      ["Withdrawn within five years", pct(at(R.PJM, "withdrawn_ci", 5)), "Of requests filed in PJM. " + pct(at(R.CAISO, "withdrawn_ci", 5)) + " in CAISO."],
+      ["Median wait, built in " + lastPJM[0], f(lastPJM[1], 1) + "<small>years</small>", "PJM projects that reached operation in " + lastPJM[0] + ", from request to power."],
+      ["Gas against solar", f(gas.hr, 1) + "×", "Rate at which a gas request reaches operation, relative to solar of the same size."]
+    ].map(function (k) { return '<div class="panel"><h3>' + k[0] + '</h3><p class="big">' + k[1] + '</p><p class="read">' + k[2] + "</p></div>"; }).join("");
+
+    $("h-odds").textContent = "Five years after filing, " + pct(at(R.PJM, "online", 5)) + " of PJM requests are online and " + pct(at(R.PJM, "withdrawn_ci", 5)) + " have withdrawn. In CAISO, " + pct(at(R.CAISO, "online", 5)) + " and " + pct(at(R.CAISO, "withdrawn_ci", 5)) + ".";
+    var legend = d.regions.map(function (r) { return '<li><i style="background:' + COLORS[r.region] + '"></i>' + r.region + "</li>"; }).join("");
+    $("leg").innerHTML = legend; $("leg2").innerHTML = legend;
+    function cif(key) {
+      Charts.line($("cif"), { kind: "cat", series: d.regions.map(function (r) {
+        var pts = d.grid.map(function (g, i) { return [String(g), r[key][i] * 100]; });
+        if (r.region === "ERCOT") pts = pts.filter(function (p) { return +p[0] <= 2024 - d.ercot_from; });
+        return { name: r.region, color: COLORS[r.region], points: pts };
+      }), fmt: function (v) { return f(v, 0) + "%"; }, xFmt: function (x) { return (+x % 1 === 0 ? x : f(+x, 2)) + " yr"; }, height: 300, zero: true, label: "Cumulative incidence by years since request" });
+    }
+    cif("online");
+    $("which").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      [].forEach.call(this.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      cif(b.dataset.k);
+    });
+    $("cif-note").textContent = "Cumulative incidence by years since the interconnection request. " + d.regions.map(function (r) { return r.region + ": " + f(r.n, 0) + " requests, " + f(r.operational, 0) + " online, " + f(r.withdrawn, 0) + " withdrawn, " + f(r.active, 0) + " still waiting"; }).join(". ") + ". ERCOT from requests filed in " + d.ercot_from + ".";
+
+    $("cohorts").querySelector("tbody").innerHTML = d.cohorts.map(function (c) {
+      return "<tr><td>" + c.cohort + "</td>" + ["PJM", "ERCOT", "CAISO"].map(function (r) {
+        var x = c[r]; return x ? "<td>" + f(x.n, 0) + "</td><td>" + pct(x.online3, 1) + "</td><td>" + pct(x.online5, 1) + "</td>" : "<td>–</td><td>–</td><td>–</td>";
+      }).join("") + "</tr>";
+    }).join("");
+
+    var p0 = d.trend[0].points[0], c = d.trend[2].points;
+    $("h-trend").textContent = "A PJM project that came online in " + p0[0] + " had waited a median of " + f(p0[1], 1) + " years. One that came online in " + lastPJM[0] + " had waited " + f(lastPJM[1], 1) + ". In CAISO the latest figure is " + f(c[c.length - 1][1], 1) + " years.";
+    Charts.line($("trendc"), { kind: "cat", series: d.trend.map(function (t) { return { name: t.region, color: COLORS[t.region], points: t.points.map(function (p) { return [p[0], p[1]]; }) }; }).sort(function (a, b) { return b.points.length - a.points.length; }),
+      fmt: function (v) { return f(v, 1) + " yr"; }, height: 280, zero: true, label: "Median years from request to operation" });
+
+    var size = d.cox.filter(function (c) { return c.term === "Size (log MW)"; })[0];
+    $("h-model").textContent = "Gas reaches operation at " + f(gas.hr, 1) + " times the rate of solar, batteries at " + f(d.cox.filter(function (c) { return c.term === "Battery"; })[0].hr, 1) + " times. Each doubling of size cuts the rate by " + f((1 - Math.pow(2, Math.log(size.hr))) * 100, 0) + "%.";
+    $("cox").querySelector("tbody").innerHTML = d.cox.map(function (c) {
+      var sig = c.hi < 1 || c.lo > 1;
+      return "<tr><td>" + esc(c.term === "Size (log MW)" ? "Size, per e-fold in MW" : c.term) + "</td><td" + (sig ? (c.hr < 1 ? ' class="down"' : ' class="up"') : "") + ">" + f(c.hr, 2) + "</td><td>" + f(c.lo, 2) + " to " + f(c.hi, 2) + "</td></tr>";
+    }).join("");
+    $("cox-note").textContent = f(d.cox_n, 0) + " requests, " + f(d.cox_events, 0) + " reaching operation. Baseline: solar, PJM, filed 2000–09, outside a data center county.";
+    $("types").querySelector("tbody").innerHTML = d.by_type.map(function (t) { return "<tr><td>" + esc(t.type) + "</td><td>" + f(t.n, 0) + "</td><td>" + pct(t.online5, 1) + "</td><td>" + pct(t.wd5, 0) + "</td></tr>"; }).join("");
+    var v = d.validation;
+    $("val").textContent = "Fitted on " + f(v.train_n, 0) + " requests filed before 2015 and tested on " + f(v.test_n, 0) + " filed in 2015–19, the model ranks which requests come online first with a concordance of " + f(v.c_index, 2) + ", where 0.5 is chance. Of the fifth it rated fastest, " + pct(v.top_fifth_online) + " were online by the end of 2024. Of the fifth it rated slowest, " + pct(v.bottom_fifth_online) + ".";
+
+    $("gis-p").textContent = "The PNNL atlas maps " + f(d.dc_sites, 0) + " data center buildings and sites in " + f(d.dc_counties, 0) + " US counties. " + f(d.hub_sites, 0) + " of them sit in just " + d.hub_counties + " counties with " + d.hub_min + " or more facilities each. Matching those counties to the queue by FIPS code asks two things: is new supply being proposed where the load is, and do requests there move at a different speed?";
+    $("h-gis").textContent = "The " + d.hub_counties + " data center counties hold " + pct(d.hub_sites / d.dc_sites) + " of mapped facilities and " + pct(d.active_hub_gw / d.active_us_gw) + " of the capacity in active US requests (" + f(d.active_hub_gw, 0) + " of " + f(d.active_us_gw, 0) + " GW). Once region, technology and size are held fixed, a request there moves at " + f(hub.hr, 2) + " times the rate of one elsewhere (95% interval " + f(hub.lo, 2) + " to " + f(hub.hi, 2) + "), a difference the data cannot tell from zero. The delay is regional.";
+    $("counties").querySelector("tbody").innerHTML = d.counties.map(function (c) {
+      return "<tr><td>" + esc(c.county) + ", " + c.state + "</td><td>" + c.facilities + "</td><td>" + f(c.sqft_m, 1) + "</td><td>" + esc(c.region || "–") + "</td><td>" + c.active_n + "</td><td>" + f(c.active_gw, 1) + "</td><td>" + c.built + "</td><td>" + c.withdrawn + "</td></tr>";
+    }).join("");
+    $("m-data").innerHTML = "Interconnection requests are from Lawrence Berkeley National Laboratory’s <i>Queued Up</i> data file <a class=\"cite\" href=\"#r1\">[1]</a>, which holds " + f(d.n_total_us, 0) + " requests filed in US queues through the end of 2024. The analysis keeps the " + f(d.n, 0) + " requests in PJM, ERCOT and CAISO that have a request date and, if finished, an operation or withdrawal date. Data center locations are from the PNNL IM3 Open Source Data Center Atlas <a class=\"cite\" href=\"#r2\">[2]</a>.";
+    $("m-dc").textContent = "A data center county is one with at least " + d.hub_min + " mapped buildings or point sites in the atlas. Campus outlines are not counted, because they overlap their own buildings. Requests are matched to counties by the FIPS code in the queue data.";
+
+    var map = L.map("map", { zoomSnap: 0.25, attributionControl: false, scrollWheelZoom: false, preferCanvas: true }).fitBounds([[24.5, -125], [49.5, -66.5]]);
+    fetch("/assets/geo/us-states.json").then(function (r) { return r.json(); }).then(function (g) {
+      L.geoJSON(g, { style: { color: "#bbb", weight: 1, fillColor: "#f6f6f6", fillOpacity: 1 }, interactive: false }).addTo(map);
+      d.points.slice().sort(function (a, b) { return a[2] - b[2]; }).forEach(function (p) {
+        L.circleMarker([p[1], p[0]], { radius: 3, stroke: false, fillColor: p[2] ? "#f47230" : "#257de0", fillOpacity: 0.55, interactive: false }).addTo(map);
+      });
+    });
+  }).catch(function () { $("asof").textContent = "The data could not be loaded."; });
+})();
+</script>
+</body>
+</html>

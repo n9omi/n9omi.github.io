@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critical mineral supply disruptions | Commodities | Naomi Luna-Tinga</title>
+<meta name="description" content="Who produces 23 critical minerals, how concentrated and geographically clustered that production is, which countries sit at the centre of the supply network, and how well a sharp fall in a producer's output can be forecast a year ahead.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<link rel="stylesheet" href="/assets/study.css">
+<link rel="stylesheet" href="/maps/assets/leaflet/leaflet.css">
+<style>
+  .leaflet-container { background: #fff; font: inherit; }
+  table.heat td { width: 26px; height: 24px; font-size: 10px; }
+  table.heat thead th { height: 120px; }
+  table.data td.over { color: var(--ink-2); font-size: 14px; white-space: normal; min-width: 200px; }
+  #tbl thead th, #central thead th { white-space: normal; }
+  #tbl td:first-child, #central td:first-child { white-space: nowrap; }
+</style>
+</head>
+<body class="dash study">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>Commodities</h1>
+<nav class="subnav" aria-label="Commodities sections">
+  <a href="/commodities/">Dashboard</a>
+  <a href="/commodities/critical-minerals/" aria-current="page">Critical minerals</a>
+</nav>
+<p class="published">Published <time datetime="2027-01-02">January 2, 2027</time></p>
+
+<h2 class="title">Forecasting critical mineral supply disruptions</h2>
+<p class="lede">Two questions that are usually asked as one. Where is the supply of a critical mineral exposed, which is a matter of geography and network structure. And when will a producer’s output fall, which is a forecast that has to be tested against years it never saw.</p>
+<p class="asof" id="asof">Loading…</p>
+<nav class="toc" aria-label="On this page">
+  <a href="#map">Map</a><a href="#conc">Concentration</a><a href="#network">Network</a><a href="#forecast">Forecast</a><a href="#record">Record</a><a href="#methods">Methods</a>
+</nav>
+
+<div class="grid four" id="keys"></div>
+
+<h2 id="map">Where it comes from</h2>
+<p>Each circle is a producing country, sized by its share of world output. Colour is the model’s probability that the country’s output of that mineral falls by a quarter or more next year.</p>
+<div class="ctl-row">
+  <label>Mineral <select id="pick"></select></label>
+  <span id="map-note"></span>
+</div>
+<div id="mapbox" class="map" role="img" aria-label="World map of producers of the selected mineral"></div>
+<div class="scale"><span id="lo-p"></span><span class="ramp" style="background:linear-gradient(90deg,#9dc8f7,#f47230,#b3261e)"></span><span id="hi-p"></span><span>probability of a fall of 25% or more next year</span></div>
+
+<h2 id="conc">Concentration, and how close the producers sit</h2>
+<p>The Herfindahl index sums the squared country shares: 1 means one country produces everything, and US antitrust practice calls a market above 0.18 highly concentrated. Country shares miss one thing a map shows, which is that neighbours share ports, power grids, weather and wars. The last column adds up the output within 2,000 km of the largest producer.</p>
+<p class="headline" id="h-conc"></p>
+<div class="tbl-wrap">
+  <table class="data" id="tbl">
+    <thead><tr>
+      <th><button type="button" data-s="name">Mineral</button></th>
+      <th class="l">Largest producers</th>
+      <th><button type="button" data-s="hhi">Herfindahl</button></th>
+      <th><button type="button" data-s="chg">Change in ten years</button></th>
+      <th><button type="button" data-s="within_km">Within 2,000 km of the leader</button></th>
+      <th><button type="button" data-s="stability">Political stability, output-weighted</button></th>
+      <th><button type="button" data-s="expected_loss">Expected share of output at a producer that falls</button></th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+<p class="note">Political stability is the World Bank estimate, from about −2.5 (least stable) to +2.5, averaged over producers by their share of output. “Mine” and “refined” are separate stages for cobalt, nickel and copper.</p>
+
+<h2 id="network">The supply network</h2>
+<p>Treat countries and minerals as the two sides of a network, with an edge wherever a country produces a mineral, weighted by its share. Two readings follow. A country is central if it carries large shares of many minerals at once. Two minerals are linked if the same countries produce them, so one event in one place moves both.</p>
+<p class="headline" id="h-net"></p>
+<div class="tbl-wrap">
+  <table class="data" id="central">
+    <thead><tr><th>Country</th><th>Sum of shares<span class="unit">across 23 series</span></th><th>Leads in</th><th class="l">Minerals with 30% or more of world output</th><th>Political stability</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+<h3 style="margin-top:36px">Minerals that share producers</h3>
+<p>Cosine similarity between each pair of minerals’ country-share vectors. At 1 the two come from the same countries in the same proportions. A portfolio long several dark-blue minerals holds one country risk several times over.</p>
+<div class="tbl-wrap"><table class="heat" id="sim"></table></div>
+
+<h2 id="forecast">Can a fall in output be forecast?</h2>
+<p id="fc-p"></p>
+<p class="headline" id="h-fc"></p>
+<div class="two">
+  <div class="tbl-wrap">
+    <table class="data" id="sel">
+      <caption>Candidate models. The predictor set is chosen on 2010–15, inside the training years, and scored once on the test years.</caption>
+      <thead><tr><th>Predictors</th><th>AUC, 2010–15</th><th>AUC, test years</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" id="sel-note"></p>
+  </div>
+  <div class="tbl-wrap">
+    <table class="data" id="cal">
+      <caption>Calibration of the chosen model on the test years, in fifths by forecast probability</caption>
+      <thead><tr><th>Fifth</th><th>Forecast</th><th>Happened</th><th>Cases</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+<div class="tbl-wrap" style="margin-top:28px">
+  <table class="data" id="coef">
+    <caption>All seven predictors together, per one standard deviation, fitted on the training years</caption>
+    <thead><tr><th>Predictor, known a year ahead</th><th>Odds ratio</th><th>95% interval</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+<p id="fc-read" style="margin-top:16px"></p>
+
+<h2 id="record">The record</h2>
+<p id="rec-p"></p>
+<div class="two even">
+  <div>
+    <div class="chart-box" id="rate"></div>
+    <p class="note">Share of producers with at least 1% of world output whose output fell by a quarter or more, by year.</p>
+  </div>
+  <div class="tbl-wrap">
+    <table class="data" id="events">
+      <caption>Largest falls in the test years, by share of world output lost</caption>
+      <thead><tr><th>Mineral</th><th class="l">Country</th><th>Year</th><th>Change</th><th>World output lost</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+<p class="note">Falls are as recorded in the production statistics. Some reflect mine closures, export bans and conflict. Others reflect a change in what a country reports.</p>
+
+<details class="methods" id="methods">
+  <summary>Methods and data</summary>
+  <h3>Data</h3>
+  <p>Production by country and year is from the British Geological Survey’s World Mineral Statistics <a class="cite" href="#r1">[1]</a>, 1970 onward, for 23 series: 14 mined and 9 refined or smelted. Political stability is the World Bank’s Worldwide Governance Indicators estimate of political stability and absence of violence <a class="cite" href="#r2">[2]</a>, available from 1996. Country coordinates are the interior points published with the BGS records. Lithium is left out because producers report it in forms that cannot be added together (ore, carbonate, hydroxide, contained metal).</p>
+  <h3>Disruption</h3>
+  <p id="m-def"></p>
+  <h3>Model</h3>
+  <p>Logistic regression with a small ridge penalty, predictors standardized on the fitting sample. Every predictor is measured at the end of the year before the one being forecast: the producer’s share of world output, the standard deviation of its annual log changes in output over five years, whether it fell by a quarter in the previous year, its two-year growth, its political stability score, the share of the same country’s other minerals that fell the year before (the network term), and the share of producers within 2,000 km that fell the year before (the spatial term). AUC is the probability that the model ranks a producer-year that fell above one that did not.</p>
+  <h3>Network measures</h3>
+  <p>Shares are of world output in the latest full year. “Leads in” counts the series in which a country is the largest producer. Expected share of output at a producer that falls is the sum, over producers with at least 1% of output, of share times forecast probability.</p>
+  <h3>Limits</h3>
+  <p>Annual country totals cannot see a single mine, a port closure or an export licence, and a disruption that is made up within the year does not appear. Production statistics for minor metals are partly estimated. The forecast is for output, not price or availability to a given buyer: an export restriction can cut supply abroad while output at home is unchanged.</p>
+  <h3>Sources</h3>
+  <ol class="refs">
+    <li id="r1">British Geological Survey. World Mineral Statistics dataset. Contains British Geological Survey materials © UKRI. <a href="https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/">bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics</a></li>
+    <li id="r2">World Bank. Worldwide Governance Indicators. <a href="https://www.worldbank.org/en/publication/worldwide-governance-indicators">worldbank.org/en/publication/worldwide-governance-indicators</a></li>
+  </ol>
+  <p>Code: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/commodities/critical-minerals/build.py">build.py</a>.</p>
+</details>
+
+<script src="/assets/charts.js"></script>
+<script src="/maps/assets/leaflet/leaflet.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var f = Charts.fmtNum;
+  function pct(v, d) { return v === null || v === undefined ? "–" : f(v * 100, d === undefined ? 0 : d) + "%"; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function neg(s) { return String(s).replace("-", "−"); }
+  function label(m) { return m.name + (/^(Cobalt|Nickel|Copper)$/.test(m.name) ? " (" + m.stage + ")" : ""); }
+
+  fetch("data.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+    var M = d.minerals, t = d.model.test, tr = d.model.train;
+    M.forEach(function (m) { m.chg = m.hhi - m.hhi_10y_ago; });
+    var high = M.filter(function (m) { return m.hhi > 0.18; }).length;
+    var china = d.countries[0];
+    $("asof").textContent = "Production in " + d.year + ", and a forecast model tested on " + t.years[0] + "–" + t.years[1] + ". Sources: British Geological Survey, World Bank.";
+    $("keys").innerHTML = [
+      ["Highly concentrated", high + "<small>of " + M.length + "</small>", "Series with a Herfindahl index above 0.18."],
+      [esc(china.name) + " leads in", china.lead_in + "<small>of " + M.length + "</small>", "Series in which it is the largest producer."],
+      ["Chance of a sharp fall", pct(t.base_rate), "A producer’s output fell by a quarter or more in " + pct(t.base_rate) + " of producer-years, " + t.years[0] + "–" + t.years[1] + "."],
+      ["Forecast skill", f(t.auc, 2) + "<small>AUC</small>", "On years the model never saw. 0.5 is chance, 1 is perfect."]
+    ].map(function (k) { return '<div class="panel"><h3>' + k[0] + '</h3><p class="big">' + k[1] + '</p><p class="read">' + k[2] + "</p></div>"; }).join("");
+
+    // map
+    var map = L.map("mapbox", { zoomSnap: 0.25, attributionControl: false, scrollWheelZoom: false, worldCopyJump: false, minZoom: 1 }).setView([20, 10], 1.6);
+    var layer = L.layerGroup().addTo(map);
+    fetch("/assets/geo/world.json").then(function (r) { return r.json(); }).then(function (g) {
+      L.geoJSON(g, { style: { color: "#ccc", weight: 0.6, fillColor: "#f4f4f4", fillOpacity: 1 }, interactive: false }).addTo(map);
+      layer.eachLayer(function (l) { l.bringToFront(); });
+    });
+    var ps = []; M.forEach(function (m) { m.producers.forEach(function (p) { if (p[5] !== null) ps.push(p[5]); }); });
+    var pLo = Math.min.apply(null, ps), pHi = Math.max.apply(null, ps);
+    $("lo-p").textContent = pct(pLo); $("hi-p").textContent = pct(pHi);
+    function colour(p) {
+      if (p === null) return "#999";
+      var x = (p - pLo) / (pHi - pLo), a = x < 0.5 ? [157, 200, 247] : [244, 114, 48], b = x < 0.5 ? [244, 114, 48] : [179, 38, 30], k = x < 0.5 ? x * 2 : (x - 0.5) * 2;
+      return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * k); }).join(",") + ")";
+    }
+    $("pick").innerHTML = M.map(function (m, i) { return '<option value="' + i + '">' + esc(label(m)) + "</option>"; }).join("");
+    function draw() {
+      var m = M[+$("pick").value];
+      layer.clearLayers();
+      m.producers.slice().sort(function (a, b) { return b[4] - a[4]; }).forEach(function (p) {
+        L.circleMarker([p[3], p[2]], { radius: 3 + 34 * Math.sqrt(p[4]), color: "#fff", weight: 1, fillColor: colour(p[5]), fillOpacity: 0.8 })
+          .bindTooltip(esc(p[1]) + "<br>" + pct(p[4], 1) + " of world output" + (p[5] === null ? "" : "<br>" + pct(p[5], 1) + " chance of a sharp fall"), { sticky: true }).addTo(layer);
+      });
+      $("map-note").textContent = m.top.map(function (x) { return x[0] + " " + pct(x[1]); }).join(", ") + ". " + m.producers_n + " producing countries.";
+    }
+    $("pick").addEventListener("change", draw); draw();
+
+    // concentration table
+    var top = M.slice().sort(function (a, b) { return b.hhi - a.hhi; });
+    var risen = M.filter(function (m) { return m.chg > 0.05; }).length;
+    $("h-conc").textContent = high + " of " + M.length + " series are highly concentrated. " + label(top[0]) + " is the extreme, with " + pct(top[0].top[0][1]) + " from " + top[0].top[0][0] + ". Concentration has risen by more than 0.05 in " + risen + " series over ten years, most in " + M.slice().sort(function (a, b) { return b.chg - a.chg; }).slice(0, 3).map(function (m) { return label(m).toLowerCase(); }).join(", ") + ".";
+    var sortKey = "hhi", sortDir = -1;
+    function table() {
+      var rows = M.slice().sort(function (a, b) { var x = a[sortKey], y = b[sortKey]; return (typeof x === "string" ? x.localeCompare(y) : x - y) * sortDir; });
+      var maxH = 1;
+      $("tbl").querySelector("tbody").innerHTML = rows.map(function (m) {
+        return "<tr><td>" + esc(label(m)) + '</td><td class="l over">' + m.top.map(function (x) { return esc(x[0]) + " " + pct(x[1]); }).join(", ") + '</td><td class="barcell"><i class="bar" style="width:' + (m.hhi / maxH * 80) + 'px"></i><span>' + f(m.hhi, 2) + "</span></td><td" + (m.chg > 0.05 ? ' class="down"' : m.chg < -0.05 ? ' class="up"' : "") + ">" + neg((m.chg > 0 ? "+" : "") + f(m.chg, 2)) + "</td><td>" + pct(m.within_km) + "</td><td>" + neg(f(m.stability, 2)) + "</td><td>" + pct(m.expected_loss, 1) + "</td></tr>";
+      }).join("");
+      [].forEach.call($("tbl").querySelectorAll("thead th"), function (th) { var b = th.querySelector("button"); if (b && b.dataset.s === sortKey) th.setAttribute("aria-sort", sortDir < 0 ? "descending" : "ascending"); else th.removeAttribute("aria-sort"); });
+    }
+    $("tbl").querySelector("thead").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.s === sortKey) sortDir = -sortDir; else { sortKey = b.dataset.s; sortDir = sortKey === "name" ? 1 : -1; }
+      table();
+    });
+    table();
+
+    // network
+    $("h-net").textContent = china.name + " is the largest producer in " + china.lead_in + " of the " + M.length + " series and holds 30% or more of world output in " + china.over_30.length + ". No other country holds that much in more than " + Math.max.apply(null, d.countries.slice(1).map(function (c) { return c.over_30.length; })) + ".";
+    $("central").querySelector("tbody").innerHTML = d.countries.slice(0, 10).map(function (c) {
+      return "<tr><td>" + esc(c.name) + "</td><td>" + f(c.sum_share, 2) + "</td><td>" + c.lead_in + '</td><td class="l over">' + (c.over_30.map(function (x) { return esc(x[0]) + " " + pct(x[1]); }).join(", ") || "–") + "</td><td>" + (c.stability === null ? "–" : neg(f(c.stability, 2))) + "</td></tr>";
+    }).join("");
+    var h = "<thead><tr><th></th>" + M.map(function (m) { return "<th>" + esc(label(m)) + "</th>"; }).join("") + "</tr></thead><tbody>";
+    M.forEach(function (m, i) {
+      h += "<tr><th>" + esc(label(m)) + "</th>" + d.similarity[i].map(function (v, j) { return i === j ? "<td></td>" : '<td style="background:' + Charts.diverging(v) + '"' + (v > 0.6 ? ' class="light"' : "") + ">" + (v * 100).toFixed(0) + "</td>"; }).join("") + "</tr>";
+    });
+    $("sim").innerHTML = h + "</tbody>";
+
+    // forecast
+    var sel = d.model.selection, chosen = sel.filter(function (s) { return s.chosen; })[0], volOnly = sel[0], full = sel[sel.length - 1];
+    $("fc-p").textContent = "The event is a fall of a quarter or more in one year at a producer with at least 1% of world output. The model is fitted on " + tr.years[0] + "–" + tr.years[1] + " (" + f(tr.n, 0) + " producer-years, " + tr.events + " falls) and tested on " + t.years[0] + "–" + t.years[1] + " (" + f(t.n, 0) + " producer-years, " + t.events + " falls).";
+    $("h-fc").textContent = "Only weakly. The chosen model scores an AUC of " + f(t.auc, 2) + " on the test years. Among the tenth of producers it rated riskiest, " + pct(t.top_tenth_rate) + " fell, against " + pct(t.base_rate) + " overall.";
+    $("sel").querySelector("tbody").innerHTML = sel.map(function (s) { return "<tr" + (s.chosen ? ' class="on"' : "") + "><td>" + esc(s.model) + "</td><td>" + f(s.auc_validation, 3) + "</td><td>" + f(s.auc_test, 3) + "</td></tr>"; }).join("");
+    $("sel-note").textContent = "The highlighted model had the best score on 2010–15 and is the one used for the map. On the test years the one-predictor model did better, " + f(volOnly.auc_test, 2) + " against " + f(chosen.auc_test, 2) + ": adding predictors did not add skill.";
+    $("cal").querySelector("tbody").innerHTML = d.model.quintiles.map(function (q, i) { return "<tr><td>" + ["Lowest", "Second", "Third", "Fourth", "Highest"][i] + "</td><td>" + pct(q.predicted, 1) + "</td><td>" + pct(q.observed, 1) + "</td><td>" + q.n + "</td></tr>"; }).join("");
+    $("coef").querySelector("tbody").innerHTML = d.model.coef.map(function (c) {
+      var sig = c.lo > 1 || c.hi < 1;
+      return "<tr><td>" + esc(c.term) + "</td><td" + (sig ? ' class="sig"' : "") + (sig ? ' style="font-weight:700"' : "") + ">" + f(c.odds, 2) + "</td><td>" + f(c.lo, 2) + " to " + f(c.hi, 2) + "</td></tr>";
+    }).join("");
+    $("fc-read").textContent = "What predicts a fall is the producer’s own history: output that has been volatile, a fall the year before, and a small share of the world market. Political stability, the network term and the spatial term have odds ratios whose intervals include 1. The forecasts are well calibrated, so a stated " + pct(d.model.quintiles[4].predicted) + " is about " + pct(d.model.quintiles[4].observed) + " in practice, but they separate producers only modestly. The practical reading is to size positions on exposure, which the map and the network measure with little error, and to treat the timing of a disruption as close to a base rate.";
+
+    // record
+    var worst = d.rate_by_year.reduce(function (a, b) { return b[1] > a[1] ? b : a; });
+    $("rec-p").textContent = "Across " + d.rate_by_year[0][0] + "–" + d.year + ", the worst year was " + worst[0] + ", when " + pct(worst[1]) + " of material producers saw output fall by a quarter or more.";
+    Charts.bars($("rate"), { points: d.rate_by_year.map(function (r) { return [r[0], r[1] * 100]; }), fmt: function (v) { return f(v, 1) + "%"; }, height: 260, label: "Share of producers with a sharp fall, by year" });
+    $("events").querySelector("tbody").innerHTML = d.events.slice(0, 10).map(function (e) { return "<tr><td>" + esc(e.mineral) + '</td><td class="l">' + esc(e.country) + "</td><td>" + e.year + "</td><td>" + neg(pct(e.change)) + "</td><td>" + pct(e.world_loss) + "</td></tr>"; }).join("");
+    $("m-def").textContent = "A producer-year counts if the country produced at least " + pct(d.min_share) + " of world output of that mineral in the previous year and reported output in both years. It is a disruption if output fell by " + pct(-d.drop) + " or more.";
+  }).catch(function () { $("asof").textContent = "The data could not be loaded."; });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidden correlation in quantitative models | ML | Naomi Luna-Tinga</title>
+<meta name="description" content="Fifteen equity signals with fifteen different names carry about seven independent bets. Covariance analysis, PCA and an out-of-sample test of four risk models on Kenneth French's factor data, 1963 to today.">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/dash.css">
+<link rel="stylesheet" href="/assets/study.css">
+<style>
+  table.heat td { width: 34px; height: 28px; font-size: 11px; }
+  table.heat tbody th .fam { margin-left: 6px; }
+</style>
+</head>
+<body class="dash study">
+<p class="home"><a href="/">Naomi Luna-Tinga</a></p>
+
+<h1>ML</h1>
+<nav class="subnav" aria-label="ML sections">
+  <a href="/ml/">Overview</a>
+  <a href="/ml/validation/">ML Validation</a>
+  <a href="/ml/hidden-correlation/" aria-current="page">Hidden correlation</a>
+</nav>
+<p class="published">Published <time datetime="2027-01-02">January 2, 2027</time></p>
+
+<h2 class="title">Fifteen signals, how many bets?</h2>
+<p class="lede">A quantitative model that blends many signals is only as diversified as the signals are different. This study takes fifteen long-short equity signals that carry fifteen different names, measures how many independent bets they really hold, and tests which risk models see the overlap before it costs money.</p>
+<p class="asof" id="asof">Loading…</p>
+<nav class="toc" aria-label="On this page">
+  <a href="#matrix">Correlation</a><a href="#pca">Principal components</a><a href="#time">Through time</a><a href="#validation">Model validation</a><a href="#methods">Methods</a>
+</nav>
+
+<div class="grid four" id="keys"></div>
+
+<h2 id="matrix">Same bet, different name</h2>
+<p>Each signal is a portfolio that buys one fifth of US stocks and sells another fifth. A blend of fifteen such portfolios looks diversified on a factor list. The correlation matrix says otherwise: signals inside one family move together, and the low-risk family moves with value and quality as well.</p>
+<p class="headline" id="h-matrix"></p>
+<div class="filters" id="regime" role="toolbar" aria-label="Months shown">
+  <button type="button" data-k="all" aria-pressed="true">All months</button>
+  <button type="button" data-k="calm" aria-pressed="false">Calm months</button>
+  <button type="button" data-k="stress" aria-pressed="false">Stressed months</button>
+</div>
+<div class="tbl-wrap"><table class="heat" id="heat"></table></div>
+<div class="scale"><span>−1</span><span class="ramp"></span><span>+1</span><span id="regime-note"></span></div>
+
+<h2 id="pca">What the first two components are</h2>
+<p>Principal component analysis rotates the fifteen return series into fifteen uncorrelated ones, ordered by how much of the total variance each carries. If the signals were independent, each component would carry one fifteenth, about 6.7 percent.</p>
+<p class="headline" id="h-pca"></p>
+<div class="two">
+  <div>
+    <div class="chart-box" id="eigen"></div>
+    <p class="note">Share of total variance in each principal component of the correlation matrix. With independent signals every bar would stand at 6.7%.</p>
+  </div>
+  <div class="tbl-wrap">
+    <table class="data" id="loadings">
+      <thead><tr><th>Signal</th><th>First</th><th>Second</th><th>Market beta</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note">Loadings on the first two components, and each signal’s beta to the market’s excess return. A long-short signal is often called market neutral. Several here are not.</p>
+  </div>
+</div>
+
+<h2 id="time">The number of bets is not constant</h2>
+<p>The effective number of bets is the exponential of the entropy of the variance shares: fifteen if every component matters equally, one if a single component carries everything. Measured over rolling five-year windows, it falls when one theme takes over the market.</p>
+<p class="headline" id="h-time"></p>
+<div class="chart-box" id="roll"></div>
+<p class="note">Effective number of independent bets among the fifteen signals, trailing 60 months.</p>
+
+<h2 id="validation">Which risk model sees it coming</h2>
+<p>The test is out of sample. Each month, four risk models look at the previous 60 months and forecast the volatility of two portfolios built from the signals: one that gives every signal equal risk, and one that minimizes forecast variance. The next month’s return is divided by the forecast. If a model is right, those ratios have a standard deviation of 1. Above 1, the model understated risk.</p>
+<p class="headline" id="h-val"></p>
+<div class="tbl-wrap">
+  <table class="data" id="val">
+    <thead>
+      <tr><th rowspan="2">Risk model</th><th colspan="3">Equal-risk portfolio</th><th colspan="3">Minimum-variance portfolio</th></tr>
+      <tr><th>All</th><th>Calm</th><th>Stress</th><th>All</th><th>Calm</th><th>Stress</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+<p class="note" id="val-note"></p>
+
+<div class="two even">
+  <div>
+    <ul class="legend"><li><i style="background:var(--series-2)"></i>Signals assumed independent</li><li><i style="background:var(--series-1)"></i>Ledoit–Wolf shrinkage</li></ul>
+    <div class="chart-box" id="bias"></div>
+    <p class="note">Realized risk divided by forecast risk for the equal-risk portfolio, trailing ten years. A well-specified model sits at 1.</p>
+  </div>
+  <div class="tbl-wrap">
+    <table class="data" id="worst">
+      <caption>The six worst months for the equal-risk portfolio, in forecast standard deviations</caption>
+      <thead><tr><th>Month</th><th>Return</th><th>Independent</th><th>Shrinkage</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<h2 id="read">What to take from it</h2>
+<ul>
+  <li><b>Count bets, not signals.</b> A model’s breadth is the effective number of independent components in its signals, and that number should be reported next to the signal count.</li>
+  <li><b>Check the market exposure of “neutral” signals.</b> Low-beta and low-variance portfolios are short the market by construction unless they are levered to beta neutrality, and the first principal component inherits that.</li>
+  <li><b>Validate the risk model on the portfolio the optimizer builds.</b> The sample covariance matrix forecasts a simple blend well and an optimized portfolio badly, because the optimizer selects the combinations whose risk was most underestimated. Shrinkage holds up on both.</li>
+  <li><b>Every model here understates risk in stressed months.</b> A five-year window of monthly data reacts slowly when volatility jumps. A validation report should show the bias in calm and stressed months separately.</li>
+</ul>
+
+<details class="methods" id="methods">
+  <summary>Methods and data</summary>
+  <h3>Data</h3>
+  <p>Monthly value-weighted returns for US stocks from the Kenneth R. French Data Library. Five signals are French’s published factors (book-to-market, profitability, investment, size, momentum) plus the short-term and long-term reversal factors. The other eight are the top fifth minus the bottom fifth of his univariate sorts on earnings yield, cash-flow yield, dividend yield, accruals, net share issuance, market beta, variance and residual variance, signed so that the historically rewarded side is held long. Returns are before trading costs.</p>
+  <h3>Measures</h3>
+  <p>Effective number of bets: exp(−Σ p<sub>i</sub> ln p<sub>i</sub>), where p<sub>i</sub> is the share of variance in the i-th principal component of the correlation matrix. Stressed months are those in which the market’s volatility over the trailing twelve months is in the top fifth of the sample.</p>
+  <h3>Risk models</h3>
+  <p>All four use the trailing 60 months. <i>Independent</i> keeps each signal’s variance and sets every correlation to zero. <i>Sample</i> is the sample covariance matrix. <i>Shrinkage</i> is the Ledoit and Wolf (2004) estimator, which pulls the sample matrix toward a scaled identity by an amount estimated from the data. <i>Three components</i> keeps the first three principal components and treats the rest as signal-specific variance. The equal-risk portfolio weights each signal by the inverse of its forecast volatility. The minimum-variance portfolio is the fully invested portfolio with the lowest forecast variance under the model being tested, with short positions in signals allowed.</p>
+  <h3>Limits</h3>
+  <p>These are academic portfolios of US stocks, not a fund’s proprietary signals, and monthly data hide the intramonth moves in which crowded positions unwind. The bias statistic stays above 1 for every model because volatility clusters and monthly returns have fat tails. The comparison between models is the result, not the level.</p>
+  <h3>Sources</h3>
+  <ol class="refs">
+    <li>Kenneth R. French, Data Library, Tuck School of Business at Dartmouth. <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html</a></li>
+    <li>Ledoit, O. and Wolf, M. (2004). A well-conditioned estimator for large-dimensional covariance matrices. <i>Journal of Multivariate Analysis</i> 88(2), 365–411.</li>
+    <li>Meucci, A. (2009). Managing diversification. <i>Risk</i> 22(5), 74–79.</li>
+    <li>Kritzman, M., Li, Y., Page, S. and Rigobon, R. (2011). Principal components as a measure of systemic risk. <i>Journal of Portfolio Management</i> 37(4), 112–126.</li>
+  </ol>
+  <p>Code: <a href="https://github.com/n9omi/n9omi.github.io/blob/main/ml/hidden-correlation/build.py">build.py</a>.</p>
+</details>
+
+<script src="/assets/charts.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var f = Charts.fmtNum;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function pct(v, d) { return f(v * 100, d === undefined ? 0 : d) + "%"; }
+  function monthName(s) { return Charts.fmtDay(s); }
+
+  fetch("data.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (d) {
+    var N = d.signals.length, ind = d.validation[0], shr = d.validation[2], smp = d.validation[1];
+    $("asof").textContent = "Monthly returns, " + monthName(d.start) + " to " + monthName(d.end) + " (" + f(d.months, 0) + " months). Source: " + d.source + ".";
+
+    $("keys").innerHTML = [
+      ["Effective bets", f(d.eff_bets, 1) + "<small>of " + N + "</small>", "Independent bets the " + N + " signals amount to over the full sample."],
+      ["First two components", pct(d.eigen_share[0] + d.eigen_share[1]), "Share of all variance carried by two of " + N + " components."],
+      ["Correlation inside a family", f(d.within_family, 2), "Average for two signals in the same family. Across families it is " + f(d.across_family, 2) + "."],
+      ["Risk understated", f(ind.risk_parity.bias, 1) + "×", "Realized over forecast volatility when the signals are assumed independent."]
+    ].map(function (k) { return '<div class="panel"><h3>' + k[0] + '</h3><p class="big">' + k[1] + '</p><p class="read">' + k[2] + "</p></div>"; }).join("");
+
+    $("h-matrix").textContent = "Two signals from the same family have an average correlation of " + f(d.within_family, 2) + ". Two from different families, " + f(d.across_family, 2) + ".";
+
+    function heat(key) {
+      var m = key === "all" ? d.corr : d[key].corr;
+      var h = "<thead><tr><th></th>" + d.signals.map(function (s) { return "<th>" + esc(s.name) + "</th>"; }).join("") + "</tr></thead><tbody>";
+      d.signals.forEach(function (s, i) {
+        h += "<tr><th>" + esc(s.name) + '<span class="fam">' + esc(s.family) + "</span></th>";
+        m[i].forEach(function (v, j) {
+          h += i === j ? "<td></td>" : '<td style="background:' + Charts.diverging(v) + '"' + (Math.abs(v) > 0.6 ? ' class="light"' : "") + ">" + (v < 0 ? "−" : "") + Math.abs(v).toFixed(2).replace(/^0/, "") + "</td>";
+        });
+        h += "</tr>";
+      });
+      $("heat").innerHTML = h + "</tbody>";
+      var r = key === "all" ? null : d[key];
+      $("regime-note").textContent = r ? f(r.months, 0) + " months · " + f(r.eff_bets, 1) + " effective bets · average absolute correlation " + f(r.mean_abs_corr, 2)
+        : f(d.months, 0) + " months · " + f(d.eff_bets, 1) + " effective bets";
+    }
+    heat("all");
+    $("regime").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      [].forEach.call(this.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      heat(b.dataset.k);
+    });
+
+    $("h-pca").textContent = "The first component carries " + pct(d.eigen_share[0]) + " of the variance and the second " + pct(d.eigen_share[1]) + ". The first is a defensive tilt: it loads on low risk, value and quality together, and its correlation with the market is " + f(d.pc1_mkt_corr, 2).replace("-", "−") + ".";
+    Charts.bars($("eigen"), { points: d.eigen_share.map(function (v, i) { return [String(i + 1), v * 100]; }), fmt: function (v) { return f(v, 1) + "%"; }, height: 240, label: "Share of variance by principal component" });
+    $("loadings").querySelector("tbody").innerHTML = d.signals.map(function (s) {
+      function c(v) { return '<td style="background:' + Charts.diverging(v * 1.6) + '">' + f(v, 2).replace("-", "−") + "</td>"; }
+      return "<tr><td>" + esc(s.name) + ' <span class="fam">' + esc(s.family) + "</span></td>" + c(s.pc1) + c(s.pc2) + "<td>" + f(s.mkt_beta, 2).replace("-", "−") + "</td></tr>";
+    }).join("");
+
+    var lo = d.rolling.reduce(function (a, b) { return b[1] < a[1] ? b : a; }), last = d.rolling[d.rolling.length - 1];
+    $("h-time").textContent = "Over five-year windows the fifteen signals have held between " + f(lo[1], 1) + " and " + f(Math.max.apply(null, d.rolling.map(function (r) { return r[1]; })), 1) + " effective bets. The low was the window ending " + monthName(lo[0]) + ". The latest, ending " + monthName(last[0]) + ", is " + f(last[1], 1) + ".";
+    Charts.line($("roll"), { kind: "date", series: [{ name: "Effective bets", color: "var(--series-1)", points: d.rolling.map(function (r) { return [r[0], r[1]]; }) }], fmt: function (v) { return f(v, 1); }, height: 280, label: "Effective number of bets, trailing 60 months", yDomain: [0, 15] });
+
+    $("h-val").textContent = "Treating the signals as independent understates the risk of an equal-risk blend by a factor of " + f(ind.risk_parity.bias, 1) + ", and by " + f(ind.risk_parity.bias_stress, 1) + " in stressed months. Shrinkage is the only model of the four that holds up on both portfolios.";
+    $("val").querySelector("tbody").innerHTML = d.validation.map(function (v) {
+      function c(x) { return "<td" + (x > 1.5 ? ' class="down"' : "") + ">" + f(x, 2) + "</td>"; }
+      var a = v.risk_parity, b = v.min_var;
+      return "<tr" + (v.key === "shrunk" ? ' class="on"' : "") + "><td>" + esc(v.model) + "</td>" + c(a.bias) + c(a.bias_calm) + c(a.bias_stress) + c(b.bias) + c(b.bias_calm) + c(b.bias_stress) + "</tr>";
+    }).join("");
+    $("val-note").textContent = "Bias statistic: standard deviation of next-month return divided by forecast volatility, " + monthName(d.oos_start) + " to " + monthName(d.end) + " (" + f(d.oos_months, 0) + " monthly forecasts). With independent signals assumed, " + pct(ind.risk_parity.beyond_2sd) + " of months fell more than two forecast standard deviations from zero, against about 5% for a correct normal model. With shrinkage, " + pct(shr.risk_parity.beyond_2sd) + ". The sample covariance matrix scores " + f(smp.risk_parity.bias, 2) + " on the blend and " + f(smp.min_var.bias, 2) + " on the portfolio optimized against it.";
+
+    Charts.line($("bias"), { kind: "date", series: [
+      { name: "Independent", color: "var(--series-2)", points: d.rolling_bias.map(function (r) { return [r[0], r[1]]; }) },
+      { name: "Shrinkage", color: "var(--series-1)", points: d.rolling_bias.map(function (r) { return [r[0], r[2]]; }) }
+    ], fmt: function (v) { return f(v, 2); }, height: 260, label: "Rolling bias statistic", ref: { y: 1, label: "well specified" }, zero: true });
+
+    $("worst").querySelector("tbody").innerHTML = d.worst.map(function (w) {
+      return "<tr><td>" + monthName(w.month) + "</td><td>" + f(w.ret, 1).replace("-", "−") + "%</td><td>" + f(w.z_independent, 1).replace("-", "−") + "</td><td>" + f(w.z_shrunk, 1).replace("-", "−") + "</td></tr>";
+    }).join("");
+  }).catch(function () { $("asof").textContent = "The data could not be loaded."; });
+})();
+</script>
+</body>
+</html>

@@ -260,8 +260,8 @@
  "prices": {
   "source": "NYISO P-2A Day-Ahead Market LBMP - Zonal",
   "index_url": "https://mis.nyiso.com/public/P-2Alist.htm",
-  "index_sha256": "4ba3d5efbe8e694eb21a93fd3f73177b5910078f7260844ffacd47ceb9375497",
-  "index_retrieved_utc": "2027-01-01T03:56:06Z",
+  "index_sha256": "afbfd5a3546cdad858028ee446c05d2eb6c53a85b7f9c6f1c6f75c17fa393f71",
+  "index_retrieved_utc": "2027-01-02T03:37:33Z",
   "nyiso_marked_days": {
    "corrected": [],
    "updated": []
@@ -322,7 +322,7 @@
    "2026-12": {
     "path": "prices/2026-12.json",
     "bytes": 588554,
-    "sha256": "2eef1cb37fe85987ba89cea9999d30f67239b3e1b185254b41d3195938f89f56",
+    "sha256": "6008e8ba34a65527d8ea00e7440b2f74cb47470d976a1781ec8634ad6138c3f1",
     "complete_month": true,
     "days": [
      "2026-12-01",
@@ -363,7 +363,7 @@
     "source": {
      "url": "https://mis.nyiso.com/public/csv/damlbmp/20261201damlbmp_zone_csv.zip",
      "file": "20261201damlbmp_zone_csv.zip",
-     "retrieved_utc": "2027-01-01T03:56:07Z",
+     "retrieved_utc": "2027-01-02T03:37:33Z",
      "bytes": 108363,
      "sha256": "dfafedc6608ffd7456031745c55d2725c35a6bb42fc03b3fc98d43aa0cf914db",
      "external_proxy_rows": 2976,
@@ -371,26 +371,49 @@
      "days": 31,
      "rows": 8184
     }
+   },
+   "2027-01": {
+    "path": "prices/2027-01.json",
+    "bytes": 19627,
+    "sha256": "32b739ab97900c2db8471faf2cc64490abd87a92bee79d5fa17e36bfbbeb90e5",
+    "complete_month": false,
+    "days": [
+     "2027-01-01"
+    ],
+    "first_day": "2027-01-01",
+    "last_day": "2027-01-01",
+    "rows": 264,
+    "source": {
+     "url": "https://mis.nyiso.com/public/csv/damlbmp/20270101damlbmp_zone_csv.zip",
+     "file": "20270101damlbmp_zone_csv.zip",
+     "retrieved_utc": "2027-01-02T03:37:34Z",
+     "bytes": 6868,
+     "sha256": "5f02428b2ef43b13e9a762d86c185726f2abc2c575756ec4b4488d4690d1989f",
+     "external_proxy_rows": 96,
+     "quarantined": [],
+     "days": 1,
+     "rows": 264
+    }
    }
   },
   "first_day": "2026-11-01",
-  "latest_complete_day": "2026-12-31",
+  "latest_complete_day": "2027-01-01",
   "html_sample_check": {
-   "day": "2026-12-31",
-   "url": "https://mis.nyiso.com/public/htm/damlbmp/20261231damlbmp_zone.htm",
+   "day": "2027-01-01",
+   "url": "https://mis.nyiso.com/public/htm/damlbmp/20270101damlbmp_zone.htm",
    "values_compared": 264,
    "hour_labels": "00:00 EST to 23:00 EST",
    "result": "match",
-   "sha256": "92c9e4f96a7bdba098555338cc851d74e8c3523521eedf1f612101c2a97e8882"
+   "sha256": "e07056567de4b88c594a7b8f88b383726b4458ad92f0fc98671d6224e902610b"
   },
   "license_review": "NYISO's legal notice (nyiso.com/legal-notice) grants no license to site content and bars republishing its images; it says nothing specific about market data. This release republishes numeric prices, which are facts, with attribution and links to the source files, and reproduces no NYISO images or maps. Review before any commercial use.",
   "rule": "Delivery days up to today (New York time) whose files pass every check. The latest complete calendar month comes from NYISO's corrected monthly archive; the current month is refreshed each weekday."
  },
  "schema": "mapping-power/1",
- "version": "2027.01.01.0356",
- "release_id": "r20270101T0356Z",
- "built_utc": "2027-01-01T03:56:07Z",
- "build_commit": "453890b",
+ "version": "2027.01.02.0337",
+ "release_id": "r20270102T0337Z",
+ "built_utc": "2027-01-02T03:37:35Z",
+ "build_commit": "1ffd4bd",
  "lines": {
   "published": true,
   "source": "OpenStreetMap, through the Overpass API",
@@ -472,7 +495,11 @@
   },
   "prices/2026-12.json": {
    "bytes": 588554,
-   "sha256": "2eef1cb37fe85987ba89cea9999d30f67239b3e1b185254b41d3195938f89f56"
+   "sha256": "6008e8ba34a65527d8ea00e7440b2f74cb47470d976a1781ec8634ad6138c3f1"
+  },
+  "prices/2027-01.json": {
+   "bytes": 19627,
+   "sha256": "32b739ab97900c2db8471faf2cc64490abd87a92bee79d5fa17e36bfbbeb90e5"
   },
   "projects.json": {
    "bytes": 3088,
